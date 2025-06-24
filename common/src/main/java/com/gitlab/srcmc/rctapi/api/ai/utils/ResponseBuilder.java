@@ -44,6 +44,9 @@ import com.gitlab.srcmc.rctapi.api.ai.utils.BattleEffects.Custom;
 import com.gitlab.srcmc.rctapi.api.battle.BattleManager.TrainerEntityBattleActor;
 
 import io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue.Consumer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
 
 public class ResponseBuilder {
     private Supplier<Stream<BattlePokemon>> switchCandidates = Stream::empty;
@@ -95,7 +98,7 @@ public class ResponseBuilder {
                     if(pkmn.getActor().canFitForcedAction() && pkmn.getActor() instanceof TrainerEntityBattleActor actor) {
                         builder.itemCandidates = () -> actor.getBag().getItems().stream()
                             .flatMap(bi -> pkmn.getActor().getPokemonList().stream()
-                                .filter(p -> bi.canUse(pkmn.getBattle(), p))
+                                .filter(p -> bi.canUse(BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(bi.getItemName())).orElse(Items.AIR).getDefaultInstance(), pkmn.getBattle(), p))
                                 .map(p -> new Pair<>(bi, p)));
                     }
                 }
