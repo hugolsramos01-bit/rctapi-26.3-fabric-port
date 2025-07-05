@@ -1,10 +1,16 @@
 # Changelog
 
-## [0.14.0-beta] - 2025-06-24
+## [0.14.0-beta] - 2025-07-05
 
 **Changed:**
 
-- *#80* Bumped minimum required version of Cobblemon to `1.7`
+- *#81* Bumped minimum required version of Cobblemon to `1.7`
+
+## [0.13.7-beta] - 2025-07-05
+
+**Fixed:**
+
+- *#80* Issues with multiturn moves
 
 ## [0.13.6-beta] - 2025-06-17
 
