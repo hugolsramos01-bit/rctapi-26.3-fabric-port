@@ -22,7 +22,6 @@ import org.slf4j.LoggerFactory;
 
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
-import com.cobblemon.mod.common.api.events.battles.BattleFaintedEvent;
 import com.cobblemon.mod.common.api.events.battles.BattleFledEvent;
 import com.cobblemon.mod.common.api.events.battles.BattleVictoryEvent;
 import com.cobblemon.mod.common.api.events.battles.instruction.TerastallizationEvent;
@@ -55,7 +54,6 @@ public class ModCommon {
 
         TickEvent.SERVER_POST.register(ModCommon::handleServerTick);
         CobblemonEvents.POKEMON_ENTITY_SAVE_TO_WORLD.subscribe(Priority.HIGH, ModCommon::handlePokemonEntitySaveToWorld);
-        CobblemonEvents.BATTLE_FAINTED.subscribe(Priority.HIGH, ModCommon::handleBattleFainted);
         CobblemonEvents.BATTLE_VICTORY.subscribe(Priority.NORMAL, ModCommon::handleBattleVictory);
         CobblemonEvents.BATTLE_FLED.subscribe(Priority.NORMAL, ModCommon::handleBattleFled);
         CobblemonEvents.TERASTALLIZATION.subscribe(Priority.NORMAL, ModCommon::handleTerastallization);
@@ -84,12 +82,7 @@ public class ModCommon {
         
         return Unit.INSTANCE;
     }
-
-    static Unit handleBattleFainted(BattleFaintedEvent event) {
-        BattleStates.notifyPokemonFainted(event.getBattle(), event.getKilled());
-        return Unit.INSTANCE;
-    }
-
+    
     static Unit handleBattleVictory(BattleVictoryEvent event) {
         // TODO: why does Cobblemon not do this?
         var battle = event.getBattle();

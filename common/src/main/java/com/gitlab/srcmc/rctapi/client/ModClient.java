@@ -18,6 +18,24 @@
 package com.gitlab.srcmc.rctapi.client;
 
 public class ModClient {
+    public static final BattleState BATTLE_STATE = new BattleState();
+
+    public static class BattleState {
+        private boolean locked;
+        
+        public void lock() {
+            this.locked = true;
+        }
+
+        public void unlock() {
+            this.locked = false;
+        }
+
+        public boolean isReady() {
+            return !this.locked;
+        }
+    }
+
     public static void init() {
     }
 }

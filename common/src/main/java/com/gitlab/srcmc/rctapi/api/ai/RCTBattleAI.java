@@ -63,6 +63,19 @@ public class RCTBattleAI implements BattleAI {
 
     @Override
     public ShowdownActionResponse choose(ActiveBattlePokemon pkmn, ShowdownMoveset moveset, boolean forceSwitch) {
+        Debug.log(1, () -> ModCommon.LOG.info(String.format(
+            "[REQUEST for %s]: noCancel: %b, wait: %b, must: %b, fitForced: %b, sending: %d, responses: %d, active: %d, forceSwitch: [%s ]",
+            pkmn.getActor().getName().getString(),
+            pkmn.getActor().getRequest().getNoCancel(),
+            pkmn.getActor().getRequest().getWait(),
+            pkmn.getActor().getMustChoose(),
+            pkmn.getActor().canFitForcedAction(),
+            pkmn.getActor().getStillSendingOutCount(),
+            pkmn.getActor().getResponses() != null ? pkmn.getActor().getResponses().size() : 0,
+            pkmn.getActor().getRequest().getActive() != null ? pkmn.getActor().getRequest().getActive().size() : 0,
+            pkmn.getActor().getRequest().getForceSwitch() != null ? pkmn.getActor().getRequest().getForceSwitch().stream().map(String::valueOf).reduce("", (a, b) -> a + " " + b) : ""
+        )));
+
         Debug.log(2, () -> {
             if(pkmn.isAlive()) {
                 BattleEffects.dump(pkmn.getBattlePokemon());
@@ -209,22 +222,25 @@ public class RCTBattleAI implements BattleAI {
 
         // double[] d = { (thRel > 0 ? thRel < fhRel ? (1.0 + thRel - fhRel)/4.0 : thRel - fhRel : 0.0) * fStat * tStat * fboost};
         double[] d = { fStat * tStat * fboost};
-
+        
+        var fromEP = from.hasPokemon() ? BattleStates.getTransformationOrEffected(from.getBattlePokemon()) : null;
+        var toEP = BattleStates.getTransformationOrEffected(to);
+        
         // (s)atk/(s)def and type effectiveness
-        var atkFrom = from.hasPokemon() ? from.getBattlePokemon().getEffectedPokemon().getAttack() : 0;
-        var spaFrom = from.hasPokemon() ? from.getBattlePokemon().getEffectedPokemon().getSpecialAttack() : 0;
-        var defFrom = from.hasPokemon() ? from.getBattlePokemon().getEffectedPokemon().getAttack() : 0;
-        var spdFrom = from.hasPokemon() ? from.getBattlePokemon().getEffectedPokemon().getSpecialAttack() : 0;
-        var atkTo = to.getEffectedPokemon().getAttack();
-        var spaTo = to.getEffectedPokemon().getSpecialAttack();
-        var defTo = to.getEffectedPokemon().getAttack();
-        var spdTo = to.getEffectedPokemon().getSpecialAttack();
+        var atkFrom = fromEP != null ? fromEP.getAttack() : 0;
+        var spaFrom = fromEP != null ? fromEP.getSpecialAttack() : 0;
+        var defFrom = fromEP != null ? fromEP.getAttack() : 0;
+        var spdFrom = fromEP != null ? fromEP.getSpecialAttack() : 0;
+        var atkTo = toEP.getAttack();
+        var spaTo = toEP.getSpecialAttack();
+        var defTo = toEP.getAttack();
+        var spdTo = toEP.getSpecialAttack();
 
         to.getActor().getSide().getOppositeSide().getActivePokemon().stream().filter(ActiveBattlePokemon::hasPokemon).forEach(pkmn -> {
-            var atkOpp = pkmn.getBattlePokemon().getEffectedPokemon().getAttack();
-            var spaOpp = pkmn.getBattlePokemon().getEffectedPokemon().getSpecialAttack();
-            var defOpp = pkmn.getBattlePokemon().getEffectedPokemon().getAttack();
-            var spdOpp = pkmn.getBattlePokemon().getEffectedPokemon().getSpecialAttack();
+            var atkOpp = BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()).getAttack();
+            var spaOpp = BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()).getSpecialAttack();
+            var defOpp = BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()).getAttack();
+            var spdOpp = BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()).getSpecialAttack();
             
             var fe1 = from.hasPokemon() ? TypeChart.getEffectiveness(from.getBattlePokemon(), pkmn.getBattlePokemon()) : 0;
             var fe2 = from.hasPokemon() ? TypeChart.getEffectiveness(pkmn.getBattlePokemon(), from.getBattlePokemon()) : 4;

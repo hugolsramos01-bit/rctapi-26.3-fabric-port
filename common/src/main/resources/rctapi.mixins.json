@@ -4,15 +4,21 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
+    "client.BattleFaintHandlerMixin",
+    "client.BattleGUIMixin",
+    "client.BattleMakeChoiceHandlerMixin"
   ],
   "mixins": [
-    "MoveInstructionMixin",
-    "BagItemInstructionMixin",
-    "EndItemInstructionMixin",
-    "SwitchInstructionMixin",
     "AIBattleActorMixin",
+    "BagItemInstructionMixin",
     "BattleActorMixin",
-    "PokemonMixin"
+    "EndItemInstructionMixin",
+    "MoveInstructionMixin",
+    "PokemonBattleMixin",
+    "PokemonMixin",
+    "RequestInstructionMixin",
+    "SwitchInstructionMixin",
+    "TransformInstructionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

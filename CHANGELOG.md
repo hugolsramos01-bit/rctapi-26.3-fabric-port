@@ -1,10 +1,22 @@
 # Changelog
 
-## [0.14.0-beta] - 2025-07-05
+## [0.14.0-beta] - 2025-08-29
 
 **Changed:**
 
-- *#81* Bumped minimum required version of Cobblemon to `1.7`
+- *#85* Bumped minimum required version of Cobblemon to `1.7`
+
+## [0.13.8-beta] - 2025-08-29
+
+**Changed:**
+
+- *#84* Improved AI awareness of many battle effects (like "Wish" being passed to a switched pokemon)
+
+**Fixed:**
+
+- *#83* Battle AI not taking all changes from transformed pokemon (ditto) into account, in some cases causing issues
+- *#82* Fixed dyna- and gmax failing for some status moves
+- *#81* Trainer pokemon fainting in certain situations at the end of a turn causing battles to softlock (e.g. by moves like "Perish Song")
 
 ## [0.13.7-beta] - 2025-07-05
 
