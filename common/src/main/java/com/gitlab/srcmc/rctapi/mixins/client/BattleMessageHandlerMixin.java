@@ -29,7 +29,6 @@ import com.cobblemon.mod.common.client.CobblemonClient;
 import com.cobblemon.mod.common.client.net.battle.BattleMessageHandler;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleMessagePacket;
 import com.gitlab.srcmc.rctapi.client.ModClient;
-
 import net.minecraft.client.Minecraft;
 
 @Mixin(BattleMessageHandler.class)
@@ -44,8 +43,10 @@ public abstract class BattleMessageHandlerMixin {
      * @see {@link BattleFaintHandlerMixin#injectHandle}
      * @see {@link BattleQueueRequestHandlerMixin#injectHandle}
      */
-    @Inject(method = "handle", at = @At("HEAD"), remap = false, cancellable = true)
-    private void injectHandle(BattleMessagePacket packet, Minecraft client, CallbackInfo ci) {
+    @Inject(method = "handle", at = @At("HEAD"), remap = false, order = 500)
+    // lower order to avoid conflict with "Cobblemon UI Tweaks", see also:
+    // https://github.com/landon-wills/cobblemon-ui-tweaks/blob/43fde30b1792ff37c81a265ebb6d20ec85547105/src/main/java/ca/landonjw/mixin/battle/log/BattleMessageHandlerMixin.java#L21
+    private void inject$handle(BattleMessagePacket packet, Minecraft client, CallbackInfo ci) {
         var battle = CobblemonClient.INSTANCE.getBattle();
 
         if(battle != null && Stream.of(battle.getSides()).anyMatch(s -> s.getActors().stream().anyMatch(a -> a.getType().equals(ActorType.NPC)))) {

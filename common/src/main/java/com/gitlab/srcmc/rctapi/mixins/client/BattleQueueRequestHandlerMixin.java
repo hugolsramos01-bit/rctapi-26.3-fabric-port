@@ -42,7 +42,7 @@ public abstract class BattleQueueRequestHandlerMixin {
      * @see {@link BattleFaintHandlerMixin#injectHandle}
      * @see {@link BattleGUIMixin#injectSelectAction}
      */
-    @Inject(method = "handle", at = @At("HEAD"), remap = false, cancellable = true)
+    @Inject(method = "handle", at = @At("HEAD"), remap = false)
     private void injectHandle(BattleQueueRequestPacket packet, Minecraft client, CallbackInfo ci) {
         var battle = CobblemonClient.INSTANCE.getBattle();
 

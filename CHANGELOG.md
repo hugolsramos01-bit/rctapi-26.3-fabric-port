@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.13.9-beta] - 2025-09-10
+
+**Fixed:**
+
+- *#85* Conflict with *Cobblemon UI Tweaks* (requires at least their version **1.0.8**)
+
 ## [0.13.8-beta] - 2025-09-09
 
 **Changed:**
