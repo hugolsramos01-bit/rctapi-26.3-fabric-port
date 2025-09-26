@@ -39,6 +39,7 @@ import com.cobblemon.mod.common.battles.dispatch.DispatchResult;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleSwapPokemonPacket;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 import com.gitlab.srcmc.rctapi.client.network.packet.BattleDispatchesCompletePacket;
+import com.gitlab.srcmc.rctapi.client.network.packet.BattleTurnPacket;
 import com.google.common.collect.Streams;
 
 import kotlin.Pair;
@@ -79,6 +80,11 @@ public abstract class PokemonBattleMixin {
     abstract List<ServerPlayer> getPlayers();
 
     private boolean $dispatchesComplete;
+
+    @Inject(method = "turn", at = @At("HEAD"), remap = false)
+    private void injectTurn(int n, CallbackInfo ci) {
+        CobblemonNetwork.INSTANCE.sendPacketToPlayers(this.getPlayers(), new BattleTurnPacket());
+    }
 
     @Inject(method = "tick", at = @At("TAIL"), remap = false)
     private void injectTick(CallbackInfo ci) {

@@ -4,7 +4,7 @@
 
 **Fixed:**
 
-- *#85* Conflict with *Cobblemon UI Tweaks* (requires at least their version **1.0.8**)
+- *#85* Conflict with *Cobblemon UI Tweaks*
 
 ## [0.13.8-beta] - 2025-09-09
 
