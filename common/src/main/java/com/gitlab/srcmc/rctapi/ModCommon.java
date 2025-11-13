@@ -35,7 +35,6 @@ import com.gitlab.srcmc.rctapi.api.ai.utils.BattleStates;
 import com.gitlab.srcmc.rctapi.api.battle.BattleManager;
 import com.gitlab.srcmc.rctapi.api.trainer.TrainerNPC;
 import dev.architectury.event.events.common.TickEvent;
-import kotlin.Unit;
 import net.minecraft.server.MinecraftServer;
 
 /**
@@ -67,33 +66,28 @@ public class ModCommon {
         BattleManager.tick();
     }
 
-    static Unit handleTerastallization(TerastallizationEvent e) {
+    static void handleTerastallization(TerastallizationEvent e) {
         // required to keep track of tera state for non-rctai battle actors for damage calculation purposes
         BattleStates.get(e.getBattle()).getPokemonState(e.getPokemon()).add(BattleEffects.Custom.TERA);
-        return Unit.INSTANCE;
     }
 
-    static Unit handlePokemonEntitySaveToWorld(PokemonEntitySaveToWorldEvent event) {
+    static void handlePokemonEntitySaveToWorld(PokemonEntitySaveToWorldEvent event) {
         var pkmn = event.getPokemonEntity().getPokemon();
 
         if(pkmn.getOriginalTrainer() != null && RCTApi.getInstances().map(e -> e.getValue()).anyMatch(api -> api.getTrainerRegistry().getByOT(pkmn) instanceof TrainerNPC)) {
             event.cancel();
         }
-        
-        return Unit.INSTANCE;
     }
     
-    static Unit handleBattleVictory(BattleVictoryEvent event) {
+    static void handleBattleVictory(BattleVictoryEvent event) {
         // TODO: why does Cobblemon not do this?
         var battle = event.getBattle();
         battle.setWinners(event.getWinners());
         battle.setLosers(event.getLosers());
         BattleManager.queryToEnd(event.getBattle());
-        return Unit.INSTANCE;
     }
 
-    static Unit handleBattleFled(BattleFledEvent event) {
+    static void handleBattleFled(BattleFledEvent event) {
         BattleStates.notifyBattleEnded(event.getBattle());
-        return Unit.INSTANCE;
     }
 }

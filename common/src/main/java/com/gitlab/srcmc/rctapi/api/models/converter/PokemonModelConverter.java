@@ -46,7 +46,7 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
             var species = Locations.withNamespace("cobblemon", model.getSpecies());
 
             errors.doif(
-                PokemonSpecies.INSTANCE.getByIdentifier(ResourceLocation.parse(species)),
+                PokemonSpecies.getByIdentifier(ResourceLocation.parse(species)),
                 v -> v != null, v -> pokemon.setSpecies(v),
                 "invalid species '" + species + "'");
         }
@@ -75,7 +75,7 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
             var nature = Locations.withoutNamespace(model.getNature());
 
             errors.doif(
-                Natures.INSTANCE.getNature(nature),
+                Natures.getNature(nature),
                 v -> v != null, v -> pokemon.setNature(v),
                 "invalid nature '" + nature + "'");
         }
@@ -84,7 +84,7 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
             var ability = Locations.withoutNamespace(model.getAbility());
 
             errors.doif(
-                Abilities.INSTANCE.get(ability),
+                Abilities.get(ability),
                 v -> v != null, v -> pokemon.updateAbility(v.create(true, Priority.NORMAL)),
                 "invalid ability '" + ability + "'");
         }
@@ -97,7 +97,7 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
             var move = Locations.withoutNamespace(m);
 
             errors.doif(
-                Moves.INSTANCE.getByName(move),
+                Moves.getByName(move),
                 v -> v != null, v -> pokemon.getMoveSet().add(v.create()),
                 "invalid move '" + move + "'");
         });
@@ -136,7 +136,7 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
             var rl = ResourceLocation.parse(item);
 
             if(BuiltInRegistries.ITEM.containsKey(rl)) {
-                pokemon.swapHeldItem(BuiltInRegistries.ITEM.get(rl).getDefaultInstance(), true);
+                pokemon.setHeldItem$common(BuiltInRegistries.ITEM.get(rl).getDefaultInstance());
                 itemValid = true;
                 break;
             }

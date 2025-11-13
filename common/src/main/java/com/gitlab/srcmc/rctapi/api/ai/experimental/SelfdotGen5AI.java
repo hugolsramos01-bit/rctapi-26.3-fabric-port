@@ -18,6 +18,7 @@
 package com.gitlab.srcmc.rctapi.api.ai.experimental;
 
 import com.cobblemon.mod.common.api.abilities.Ability;
+import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.ai.BattleAI;
 import com.cobblemon.mod.common.api.moves.Move;
 import com.cobblemon.mod.common.api.moves.Moves;
@@ -55,7 +56,7 @@ public class SelfdotGen5AI implements BattleAI {
 
     private static double typeEffectiveness(ElementalType attacker, ElementalType defender, Ability defenderAbility) {
         String defenderAbilityId = defenderAbility.getDisplayName();
-        if (attacker.equals(ElementalTypes.INSTANCE.getWATER())) {
+        if (attacker.equals(ElementalTypes.WATER)) {
             if (
                     defenderAbilityId.equals("cobblemon.ability.stormdrain") ||
                             defenderAbilityId.equals("cobblemon.ability.waterabsorb") ||
@@ -63,7 +64,7 @@ public class SelfdotGen5AI implements BattleAI {
             ) {
                 return 0;
             }
-        } else if (attacker.equals(ElementalTypes.INSTANCE.getELECTRIC())) {
+        } else if (attacker.equals(ElementalTypes.ELECTRIC)) {
             if (
                     defenderAbilityId.equals("cobblemon.ability.voltabsorb") ||
                             defenderAbilityId.equals("cobblemon.ability.lightningrod") ||
@@ -71,21 +72,21 @@ public class SelfdotGen5AI implements BattleAI {
             ) {
                 return 0;
             }
-        } else if (attacker.equals(ElementalTypes.INSTANCE.getGROUND())) {
+        } else if (attacker.equals(ElementalTypes.GROUND)) {
             if (
                     defenderAbilityId.equals("cobblemon.ability.levitate") ||
                             defenderAbilityId.equals("cobblemon.ability.eartheater")
             ) {
                 return 0;
             }
-        } else if (attacker.equals(ElementalTypes.INSTANCE.getFIRE())) {
+        } else if (attacker.equals(ElementalTypes.FIRE)) {
             if (
                     defenderAbilityId.equals("cobblemon.ability.wellbakedbody") ||
                             defenderAbilityId.equals("cobblemon.ability.flashfire")
             ) {
                 return 0;
             }
-        } else if (attacker.equals(ElementalTypes.INSTANCE.getGRASS())) {
+        } else if (attacker.equals(ElementalTypes.GRASS)) {
             if (defenderAbilityId.equals("cobblemon.ability.sapsipper")) {
                 return 0;
             }
@@ -134,7 +135,7 @@ public class SelfdotGen5AI implements BattleAI {
         boolean isAttackerBurned = false;
         PersistentStatusContainer statusContainer = attacker.getEffectedPokemon().getStatus();
         if (statusContainer != null && !statusContainer.isExpired()) {
-            isAttackerBurned = statusContainer.getStatus().equals(Statuses.INSTANCE.getBURN());
+            isAttackerBurned = statusContainer.getStatus().equals(Statuses.BURN);
         }
         return damage(
                 attacker.getOriginalPokemon().getLevel(),
@@ -167,6 +168,8 @@ public class SelfdotGen5AI implements BattleAI {
     @Override
     public ShowdownActionResponse choose(
             @NotNull ActiveBattlePokemon activeBattlePokemon,
+            PokemonBattle battle,
+            BattleSide aSide,
             @Nullable ShowdownMoveset showdownMoveset,
             boolean mustSwitch
     ) {
@@ -228,7 +231,7 @@ public class SelfdotGen5AI implements BattleAI {
         IntStream.range(0, inBattleMoves.size())
                 .forEach(i -> moveMap.put(
                         inBattleMoves.get(i),
-                        Moves.INSTANCE.all().stream().filter(move -> move.getName().equals(inBattleMoves.get(i).getId()))
+                        Moves.all().stream().filter(move -> move.getName().equals(inBattleMoves.get(i).getId()))
                                 .findFirst().get().create()
                 ));
 
@@ -256,25 +259,24 @@ public class SelfdotGen5AI implements BattleAI {
     }
 
     public static void initialiseTypeChart() {
-        ElementalTypes types = ElementalTypes.INSTANCE;
-        ElementalType NORMAL = types.getNORMAL();
-        ElementalType FIGHTING = types.getFIGHTING();
-        ElementalType FLYING = types.getFLYING();
-        ElementalType POISON = types.getPOISON();
-        ElementalType GROUND = types.getGROUND();
-        ElementalType ROCK = types.getROCK();
-        ElementalType BUG = types.getBUG();
-        ElementalType GHOST = types.getGHOST();
-        ElementalType STEEL = types.getSTEEL();
-        ElementalType FIRE = types.getFIRE();
-        ElementalType WATER = types.getWATER();
-        ElementalType GRASS = types.getGRASS();
-        ElementalType ELECTRIC = types.getELECTRIC();
-        ElementalType PSYCHIC = types.getPSYCHIC();
-        ElementalType ICE = types.getICE();
-        ElementalType DRAGON = types.getDRAGON();
-        ElementalType DARK = types.getDARK();
-        ElementalType FAIRY = types.getFAIRY();
+        ElementalType NORMAL = ElementalTypes.NORMAL;
+        ElementalType FIGHTING = ElementalTypes.FIGHTING;
+        ElementalType FLYING = ElementalTypes.FLYING;
+        ElementalType POISON = ElementalTypes.POISON;
+        ElementalType GROUND = ElementalTypes.GROUND;
+        ElementalType ROCK = ElementalTypes.ROCK;
+        ElementalType BUG = ElementalTypes.BUG;
+        ElementalType GHOST = ElementalTypes.GHOST;
+        ElementalType STEEL = ElementalTypes.STEEL;
+        ElementalType FIRE = ElementalTypes.FIRE;
+        ElementalType WATER = ElementalTypes.WATER;
+        ElementalType GRASS = ElementalTypes.GRASS;
+        ElementalType ELECTRIC = ElementalTypes.ELECTRIC;
+        ElementalType PSYCHIC = ElementalTypes.PSYCHIC;
+        ElementalType ICE = ElementalTypes.ICE;
+        ElementalType DRAGON = ElementalTypes.DRAGON;
+        ElementalType DARK = ElementalTypes.DARK;
+        ElementalType FAIRY = ElementalTypes.FAIRY;
 
         typeChart.put(NORMAL, Map.of(
                 FIGHTING, SUPER_EFFECTIVE,

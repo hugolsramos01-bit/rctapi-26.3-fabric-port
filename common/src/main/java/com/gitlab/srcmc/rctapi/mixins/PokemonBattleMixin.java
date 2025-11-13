@@ -83,7 +83,7 @@ public abstract class PokemonBattleMixin {
 
     @Inject(method = "turn", at = @At("HEAD"), remap = false)
     private void injectTurn(int n, CallbackInfo ci) {
-        CobblemonNetwork.INSTANCE.sendPacketToPlayers(this.getPlayers(), new BattleTurnPacket());
+        CobblemonNetwork.sendPacketToPlayers(this.getPlayers(), new BattleTurnPacket());
     }
 
     @Inject(method = "tick", at = @At("TAIL"), remap = false)
@@ -92,7 +92,7 @@ public abstract class PokemonBattleMixin {
             if(this.getDispatches().isEmpty() && this.getAfterDispatches().isEmpty() && this.getDispatchResult().canProceed()) {
                 if(!this.$dispatchesComplete) {
                     if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
-                        CobblemonNetwork.INSTANCE.sendPacketToPlayers(this.getPlayers(), new BattleDispatchesCompletePacket());
+                        CobblemonNetwork.sendPacketToPlayers(this.getPlayers(), new BattleDispatchesCompletePacket());
                     }
 
                     this.$dispatchesComplete = true;

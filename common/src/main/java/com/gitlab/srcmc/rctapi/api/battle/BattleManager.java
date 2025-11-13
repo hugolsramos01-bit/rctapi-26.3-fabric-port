@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.jetbrains.annotations.NotNull;
-import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.CobblemonSounds;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
@@ -33,6 +32,7 @@ import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.EntityBackedBattleActor;
 import com.cobblemon.mod.common.api.battles.model.ai.BattleAI;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
+import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.BattleSide;
 import com.cobblemon.mod.common.battles.ErroredBattleStart;
 import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
@@ -285,7 +285,7 @@ public class BattleManager {
         var uuid = new UUID[]{null};
 
         if(errors.isEmpty()) {
-            Cobblemon.INSTANCE.getBattleRegistry().startBattle(
+            BattleRegistry.startBattle(
                 battleFormat.getCobblemonBattleFormat(),
                 side1, side2, true
             ).ifErrored(error -> {
@@ -552,7 +552,7 @@ public class BattleManager {
 
     private static BattleActor toBattleActor(TrainerPlayer participant) {
         var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(participant.getTeam()));
-        actor.setBattleTheme(CobblemonSounds.PVN_BATTLE);
+        actor.setBattleTheme(CobblemonSounds.PVN_BATTLE.getLocation()); // TODO: look up trainer battle theme first
         return actor;
     }
 

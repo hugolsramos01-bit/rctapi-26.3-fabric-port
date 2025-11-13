@@ -201,11 +201,11 @@ public class ResponseBuilder {
 
         consumer.apply(this.moveCandidates.get()).forEach(choice -> {
             var move = choice.value.first;
-            var moveInstance = Moves.INSTANCE.getByName(move.id); // nulll for 'recharge' and similar
+            var moveInstance = Moves.getByName(move.id); // nulll for 'recharge' and similar
             var target = choice.value.second;
             var gimmickId = (moveInstance != null && gimmick != null && (!Gimmick.Z_POWER.equals(gimmick) || move.getGimmickMove() != null)) ? gimmick.getId() : null;
             var max = Gimmick.DYNAMAX.getId().equals(gimmickId);
-            var status = moveInstance == null ? false : Moves.INSTANCE.getByName(move.id).getDamageCategory().equals(DamageCategories.INSTANCE.getSTATUS());
+            var status = moveInstance == null ? false : Moves.getByName(move.id).getDamageCategory().equals(DamageCategories.INSTANCE.getSTATUS());
             var response = new MoveActionResponse(move.id, ((!max || !status) && target != null) ? target.getPNX() : null, gimmickId);
 
             this.choices.add(new Choice<>(choice.name,

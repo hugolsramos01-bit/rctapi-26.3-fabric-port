@@ -71,8 +71,8 @@ public class PokeMath {
         if(glaiveRush) baseDamage *= 2;
         if(burn && physical && !attackerAbility.getName().equals("guts")) baseDamage *= 0.5;
         if(attackerHasStatus && attackerAbility.getName().equals("guts")) baseDamage *= 1.5;
-        if(sun && moveType.equals(ElementalTypes.INSTANCE.getFIRE()) || rain && moveType.equals(ElementalTypes.INSTANCE.getWATER())) baseDamage *= 1.5;
-        if(sun && moveType.equals(ElementalTypes.INSTANCE.getWATER()) || rain && moveType.equals(ElementalTypes.INSTANCE.getFIRE())) baseDamage *= 0.5;
+        if(sun && moveType.equals(ElementalTypes.FIRE) || rain && moveType.equals(ElementalTypes.WATER)) baseDamage *= 1.5;
+        if(sun && moveType.equals(ElementalTypes.WATER) || rain && moveType.equals(ElementalTypes.FIRE)) baseDamage *= 0.5;
 
         // STAB
         double stab = 1.0;
@@ -116,12 +116,13 @@ public class PokeMath {
         var isPhysicalMove = damageCategory.equals(DamageCategories.INSTANCE.getPHYSICAL().getName());
         var isAttackerBurned = false;
         var statusContainer = attacker.getEffectedPokemon().getStatus();
+        // Note: ContextManager reworked is planned
         var weather = attacker.getContextManager().get(Type.WEATHER);
         var status = attacker.getContextManager().get(Type.STATUS);
         var acc = move.getAccuracy()/100;
 
         if(statusContainer != null && !statusContainer.isExpired()) {
-            isAttackerBurned = statusContainer.getStatus().equals(Statuses.INSTANCE.getBURN());
+            isAttackerBurned = statusContainer.getStatus().equals(Statuses.BURN);
         }
 
         // accuracy factor is a custom modification

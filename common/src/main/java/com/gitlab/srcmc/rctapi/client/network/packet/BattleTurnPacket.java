@@ -55,7 +55,7 @@ public class BattleTurnPacket implements NetworkPacket<BattleTurnPacket> {
 
     @Override
     public void sendToPlayers(Iterable<? extends ServerPlayer> arg0) {
-        CobblemonNetwork.INSTANCE.sendPacketToPlayers(arg0, this);
+        CobblemonNetwork.sendPacketToPlayers(arg0, this);
     }
 
     @Override

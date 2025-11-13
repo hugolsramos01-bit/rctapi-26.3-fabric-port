@@ -55,7 +55,7 @@ public class BattleDispatchesCompletePacket implements NetworkPacket<BattleDispa
 
     @Override
     public void sendToPlayers(Iterable<? extends ServerPlayer> arg0) {
-        CobblemonNetwork.INSTANCE.sendPacketToPlayers(arg0, this);
+        CobblemonNetwork.sendPacketToPlayers(arg0, this);
     }
 
     @Override

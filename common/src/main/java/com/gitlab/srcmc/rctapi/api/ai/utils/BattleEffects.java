@@ -183,7 +183,7 @@ public class BattleEffects {
                 }
 
                 for(var t : BattleStates.getTransformationOrEffected(pkmn).getTypes()) {
-                    if(t.equals(ElementalTypes.INSTANCE.getFLYING())) {
+                    if(t.equals(ElementalTypes.FLYING)) {
                         return true;
                     }
                 }

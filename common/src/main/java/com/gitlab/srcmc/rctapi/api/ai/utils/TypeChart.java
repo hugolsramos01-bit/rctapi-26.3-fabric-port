@@ -60,7 +60,7 @@ public final class TypeChart {
     public static double getEffectiveness(ElementalType attackerType, BattlePokemon defender) {
         var ep = BattleStates.getTransformationOrEffected(defender);
         var eff = BattleStates.get(defender.actor.battle).getPokemonState(defender).has(BattleEffects.Custom.TERA)
-            ? getEffectiveness(attackerType, ElementalTypes.INSTANCE.get(ep.getTeraType().showdownId()), defender)
+            ? getEffectiveness(attackerType, ElementalTypes.get(ep.getTeraType().showdownId()), defender)
             : ((getEffectiveness(attackerType, ep.getPrimaryType(), defender)) * (ep.getSecondaryType() != null ?  getEffectiveness(attackerType, ep.getSecondaryType(), defender) : 1.0));
 
         if(eff < 2.0 && ep.getAbility().getName().equals("wonderguard")) {
@@ -82,35 +82,35 @@ public final class TypeChart {
     private static double getEffectiveness(ElementalType attackerType, ElementalType defenderType, BattlePokemon defender) {
         var defenderAbilityId = BattleStates.getTransformationOrEffected(defender).getAbility().getName();
 
-        if(attackerType.equals(ElementalTypes.INSTANCE.getWATER())) {
+        if(attackerType.equals(ElementalTypes.WATER)) {
             if(defenderAbilityId.equals("stormdrain")
                 || defenderAbilityId.equals("waterabsorb")
                 || defenderAbilityId.equals("dryskin"))
             {
                 return 0;
             }
-        } else if(attackerType.equals(ElementalTypes.INSTANCE.getELECTRIC())) {
+        } else if(attackerType.equals(ElementalTypes.ELECTRIC)) {
             if(defenderAbilityId.equals("voltabsorb")
                 || defenderAbilityId.equals("lightningrod")
                 || defenderAbilityId.equals("motordrive"))
             {
                 return 0;
             }
-        } else if(attackerType.equals(ElementalTypes.INSTANCE.getGROUND())) {
+        } else if(attackerType.equals(ElementalTypes.GROUND)) {
             if(defenderAbilityId.equals("eartheater")) {
                 return 0;
             }
 
             if(BattleEffects.Pokemon.State.raised(defender)) {
                 return 0;
-            } else if(defenderType.equals(ElementalTypes.INSTANCE.getFLYING())) {
+            } else if(defenderType.equals(ElementalTypes.FLYING)) {
                 return 1.0;
             }
-        } else if(attackerType.equals(ElementalTypes.INSTANCE.getFIRE())) {
+        } else if(attackerType.equals(ElementalTypes.FIRE)) {
             if(defenderAbilityId.equals("wellbakedbody") || defenderAbilityId.equals("flashfire")) {
                 return 0;
             }
-        } else if(attackerType.equals(ElementalTypes.INSTANCE.getGRASS())) {
+        } else if(attackerType.equals(ElementalTypes.GRASS)) {
             if(defenderAbilityId.equals("sapsipper")) {
                 return 0;
             }
@@ -121,7 +121,7 @@ public final class TypeChart {
 
     public static Move getMove(InBattleMove move) {
         return MOVE_MAP.computeIfAbsent(move.id, key -> {
-            var m = Moves.INSTANCE.getByName(key);
+            var m = Moves.getByName(key);
 
             // In my experience this only happened with 'recharge' (not a problem).
             if(m == null) {
@@ -129,7 +129,7 @@ public final class TypeChart {
                     ModCommon.LOG.error("Failed to create move template for '" + key + "'");
                 }
 
-                m = Moves.INSTANCE.getExceptional();
+                m = Moves.getExceptional();
             }
 
             return m.create();
@@ -137,22 +137,22 @@ public final class TypeChart {
     }
 
     private static final ElementalType[] HIDDENPOWER_TYPES = new ElementalType[]{
-        ElementalTypes.INSTANCE.getFIGHTING(),
-        ElementalTypes.INSTANCE.getFLYING(),
-        ElementalTypes.INSTANCE.getPOISON(),
-        ElementalTypes.INSTANCE.getGROUND(),
-        ElementalTypes.INSTANCE.getROCK(),
-        ElementalTypes.INSTANCE.getBUG(),
-        ElementalTypes.INSTANCE.getGHOST(),
-        ElementalTypes.INSTANCE.getSTEEL(),
-        ElementalTypes.INSTANCE.getFIRE(),
-        ElementalTypes.INSTANCE.getWATER(),
-        ElementalTypes.INSTANCE.getGRASS(),
-        ElementalTypes.INSTANCE.getELECTRIC(),
-        ElementalTypes.INSTANCE.getPSYCHIC(),
-        ElementalTypes.INSTANCE.getICE(),
-        ElementalTypes.INSTANCE.getDRAGON(),
-        ElementalTypes.INSTANCE.getDARK()
+        ElementalTypes.FIGHTING,
+        ElementalTypes.FLYING,
+        ElementalTypes.POISON,
+        ElementalTypes.GROUND,
+        ElementalTypes.ROCK,
+        ElementalTypes.BUG,
+        ElementalTypes.GHOST,
+        ElementalTypes.STEEL,
+        ElementalTypes.FIRE,
+        ElementalTypes.WATER,
+        ElementalTypes.GRASS,
+        ElementalTypes.ELECTRIC,
+        ElementalTypes.PSYCHIC,
+        ElementalTypes.ICE,
+        ElementalTypes.DRAGON,
+        ElementalTypes.DARK
     };
 
     // see: https://bulbapedia.bulbagarden.net/wiki/Hidden_Power_(move)/Calculation
@@ -187,24 +187,24 @@ public final class TypeChart {
     public static final int FAIRY = 1<<18;
 
     private static final Map<ElementalType, Integer> TYPE_MASKS = Map.<ElementalType, Integer>ofEntries(
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getNORMAL(), NORMAL),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getFIGHTING(), FIGHTING),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getFLYING(), FLYING),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getPOISON(), POISON),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getGROUND(), GROUND),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getROCK(), ROCK),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getBUG(), BUG),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getGHOST(), GHOST),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getSTEEL(), STEEL),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getFIRE(), FIRE),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getWATER(), WATER),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getGRASS(), GRASS),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getELECTRIC(), ELECTRIC),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getPSYCHIC(), PSYCHIC),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getICE(), ICE),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getDRAGON(), DRAGON),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getDARK(), DARK),
-        Map.<ElementalType, Integer>entry(ElementalTypes.INSTANCE.getFAIRY(), FAIRY)
+        Map.<ElementalType, Integer>entry(ElementalTypes.NORMAL, NORMAL),
+        Map.<ElementalType, Integer>entry(ElementalTypes.FIGHTING, FIGHTING),
+        Map.<ElementalType, Integer>entry(ElementalTypes.FLYING, FLYING),
+        Map.<ElementalType, Integer>entry(ElementalTypes.POISON, POISON),
+        Map.<ElementalType, Integer>entry(ElementalTypes.GROUND, GROUND),
+        Map.<ElementalType, Integer>entry(ElementalTypes.ROCK, ROCK),
+        Map.<ElementalType, Integer>entry(ElementalTypes.BUG, BUG),
+        Map.<ElementalType, Integer>entry(ElementalTypes.GHOST, GHOST),
+        Map.<ElementalType, Integer>entry(ElementalTypes.STEEL, STEEL),
+        Map.<ElementalType, Integer>entry(ElementalTypes.FIRE, FIRE),
+        Map.<ElementalType, Integer>entry(ElementalTypes.WATER, WATER),
+        Map.<ElementalType, Integer>entry(ElementalTypes.GRASS, GRASS),
+        Map.<ElementalType, Integer>entry(ElementalTypes.ELECTRIC, ELECTRIC),
+        Map.<ElementalType, Integer>entry(ElementalTypes.PSYCHIC, PSYCHIC),
+        Map.<ElementalType, Integer>entry(ElementalTypes.ICE, ICE),
+        Map.<ElementalType, Integer>entry(ElementalTypes.DRAGON, DRAGON),
+        Map.<ElementalType, Integer>entry(ElementalTypes.DARK, DARK),
+        Map.<ElementalType, Integer>entry(ElementalTypes.FAIRY, FAIRY)
     );
 
     public static boolean is(BattlePokemon pkmn, int type) {
@@ -215,25 +215,24 @@ public final class TypeChart {
     }
 
     static {
-        var types = ElementalTypes.INSTANCE;
-        var NORMAL = types.getNORMAL();
-        var FIGHTING = types.getFIGHTING();
-        var FLYING = types.getFLYING();
-        var POISON = types.getPOISON();
-        var GROUND = types.getGROUND();
-        var ROCK = types.getROCK();
-        var BUG = types.getBUG();
-        var GHOST = types.getGHOST();
-        var STEEL = types.getSTEEL();
-        var FIRE = types.getFIRE();
-        var WATER = types.getWATER();
-        var GRASS = types.getGRASS();
-        var ELECTRIC = types.getELECTRIC();
-        var PSYCHIC = types.getPSYCHIC();
-        var ICE = types.getICE();
-        var DRAGON = types.getDRAGON();
-        var DARK = types.getDARK();
-        var FAIRY = types.getFAIRY();
+        var NORMAL = ElementalTypes.NORMAL;
+        var FIGHTING = ElementalTypes.FIGHTING;
+        var FLYING = ElementalTypes.FLYING;
+        var POISON = ElementalTypes.POISON;
+        var GROUND = ElementalTypes.GROUND;
+        var ROCK = ElementalTypes.ROCK;
+        var BUG = ElementalTypes.BUG;
+        var GHOST = ElementalTypes.GHOST;
+        var STEEL = ElementalTypes.STEEL;
+        var FIRE = ElementalTypes.FIRE;
+        var WATER = ElementalTypes.WATER;
+        var GRASS = ElementalTypes.GRASS;
+        var ELECTRIC = ElementalTypes.ELECTRIC;
+        var PSYCHIC = ElementalTypes.PSYCHIC;
+        var ICE = ElementalTypes.ICE;
+        var DRAGON = ElementalTypes.DRAGON;
+        var DARK = ElementalTypes.DARK;
+        var FAIRY = ElementalTypes.FAIRY;
 
         CHART.put(NORMAL, Map.of(
             FIGHTING, SUPER_EFFECTIVE,
