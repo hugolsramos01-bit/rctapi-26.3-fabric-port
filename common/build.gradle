@@ -1,5 +1,5 @@
 plugins {
-    id "org.jetbrains.kotlin.jvm" version "2.0.0"
+    id "org.jetbrains.kotlin.jvm" version "2.2.20"
 }
 
 architectury {
@@ -17,6 +17,6 @@ dependencies {
 
     modApi "com.cobblemon:mod:$rootProject.cobblemon_version"
 
-    implementation "org.jetbrains.kotlin:kotlin-reflect:2.0.0"
+    implementation "org.jetbrains.kotlin:kotlin-reflect:2.2.20"
     implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_stdlib_version"
 }
