@@ -21,6 +21,8 @@ import java.util.LinkedList;
 import java.util.Queue;
 import java.util.function.Supplier;
 
+import com.gitlab.srcmc.rctapi.ModCommon;
+
 import net.minecraft.client.Minecraft;
 
 public class ClientTasks {
@@ -40,8 +42,14 @@ public class ClientTasks {
     public void runIf(Runnable task, Supplier<Boolean> predicate, long maxTimeout) {
         this.addTask(() -> {
             try {
-                for(long t = 0; t < maxTimeout && !predicate.get(); t += PREDICATE_CHECK_TIMEOUT) {
+                long t = 0;
+
+                for(; t < maxTimeout && !predicate.get(); t += PREDICATE_CHECK_TIMEOUT) {
                     Thread.sleep(PREDICATE_CHECK_TIMEOUT);
+                }
+
+                if(t >= maxTimeout) {
+                    ModCommon.LOG.warn("battle got unexpectedly stuck, attempt to force continuation...");
                 }
             } catch(InterruptedException e) {}
             

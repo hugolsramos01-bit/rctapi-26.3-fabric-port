@@ -17,6 +17,8 @@
  */
 package com.gitlab.srcmc.rctapi.mixins.client;
 
+import java.util.stream.Stream;
+
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,51 +26,56 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import com.cobblemon.mod.common.api.battles.model.actor.ActorType;
 import com.cobblemon.mod.common.battles.ShowdownActionResponse;
 import com.cobblemon.mod.common.client.CobblemonClient;
 import com.cobblemon.mod.common.client.battle.SingleActionRequest;
+import com.cobblemon.mod.common.client.gui.CobblemonRenderable;
 import com.cobblemon.mod.common.client.gui.battle.BattleGUI;
 import com.cobblemon.mod.common.client.gui.battle.subscreen.BattleActionSelection;
 import com.gitlab.srcmc.rctapi.client.ClientTasks;
 import com.gitlab.srcmc.rctapi.client.ModClient;
 
 @Mixin(BattleGUI.class)
-public abstract class BattleGUIMixin {
-    // max delay is based of this and pokemon per side (faint softlock fix)
-    private static final long SELECT_DELAY = 5000;
+public abstract class BattleGUIMixin implements CobblemonRenderable {
+    private static final long MAX_SELECT_DELAY = 32000;
 
     @Shadow(remap = false)
-    public abstract void changeActionSelection(@Nullable BattleActionSelection arg0);
+    abstract void changeActionSelection(@Nullable BattleActionSelection arg0);
 
     /**
      * End of turn faint softlock 'fix'.
      * 
+     * Triggered by pokemon fainting at the end of turn on both sides and the player
+     * selecting a pokemon to switch in very quickly (tested with 'Perish Song').
+     * 
      * @see {@link BattleFaintHandlerMixin#injectHandle}
-     * @see {@link BattleMakeChoiceHandlerMixin#injectHandle}
+     * @see {@link BattleQueueRequestHandlerMixin#injectHandle}
      */
     @Inject(method = "selectAction", at = @At("HEAD"), remap = false, cancellable = true)
     private void injectSelectAction(@NotNull SingleActionRequest request, @Nullable ShowdownActionResponse response, CallbackInfo ci) {
         var battle = CobblemonClient.INSTANCE.getBattle();
 
-        if(battle != null && request.getResponse() == null) {
-            request.setResponse(response);
-            this.changeActionSelection(null);
+        if(Stream.of(battle.getSides()).anyMatch(s -> s.getActors().stream().anyMatch(a -> a.getType().equals(ActorType.NPC)))) {
+            if(battle != null && request.getResponse() == null) {
+                request.setResponse(response);
+                this.changeActionSelection(null);
 
-            if(request.getForceSwitch()) {
-                // delayed (waits for BattleMakeChoiceRequest)
-                ClientTasks.BATTLE_SELECTIONS.runIf(
-                    () -> {
-                        battle.checkForFinishedChoosing();
-                        ModClient.BATTLE_STATE.unlock();
-                    },
-                    ModClient.BATTLE_STATE::isReady,
-                    SELECT_DELAY + SELECT_DELAY * battle.getBattleFormat().getBattleType().getPokemonPerSide());
-            } else {
-                // immediately (normal)
-                ClientTasks.BATTLE_SELECTIONS.run(battle::checkForFinishedChoosing);
+                if(request.getForceSwitch() && ModClient.BATTLE_STATE.getFainted()) {
+                    // delayed (waits for 'DispatchesCompleted')
+                    ClientTasks.BATTLE_SELECTIONS.runIf(
+                        () -> battle.checkForFinishedChoosing(),
+                        () -> !ModClient.BATTLE_STATE.getForceSwitch() || ModClient.BATTLE_STATE.getDispatchesComplete(),
+                        // max delay (should not be reached but just in case try to continue anyways)
+                        MAX_SELECT_DELAY);
+                } else {
+                    // immediately (normal)
+                    battle.checkForFinishedChoosing();
+                }
             }
-        }
 
-        ci.cancel();
+            ci.cancel();
+        }
     }
 }

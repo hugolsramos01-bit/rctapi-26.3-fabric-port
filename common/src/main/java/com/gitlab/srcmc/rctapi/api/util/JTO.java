@@ -93,7 +93,7 @@ public class JTO<T> implements Serializable {
     }
 
     /**
-     * Parsers this JTO into an object of the target type and returns it. If the object
+     * Parses this JTO into an object of the target type and returns it. If the object
      * has been parsed before the same reference is returned. Returns null if no
      * appropriate parser could be found (see {@link JTO#registerParser(String,
      * Function)}).

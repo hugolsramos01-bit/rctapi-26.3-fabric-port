@@ -18,29 +18,119 @@
 package com.gitlab.srcmc.rctapi.mixins;
 
 import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.ConcurrentLinkedDeque;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import com.cobblemon.mod.common.CobblemonNetwork;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.net.NetworkPacket;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
+import com.cobblemon.mod.common.battles.BattleCaptureAction;
 import com.cobblemon.mod.common.battles.BattleFormat;
+import com.cobblemon.mod.common.battles.dispatch.BattleDispatch;
+import com.cobblemon.mod.common.battles.dispatch.DispatchResult;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleSwapPokemonPacket;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
+import com.gitlab.srcmc.rctapi.client.network.packet.BattleDispatchesCompletePacket;
+import com.gitlab.srcmc.rctapi.client.network.packet.BattleTurnPacket;
+import com.google.common.collect.Streams;
 
 import kotlin.Pair;
+import kotlin.Unit;
+import kotlin.jvm.functions.Function0;
+import net.minecraft.server.level.ServerPlayer;
 
 @Mixin(PokemonBattle.class)
 public abstract class PokemonBattleMixin {
     @Shadow(remap = false)
-    public abstract BattleFormat getFormat();
+    abstract BattleFormat getFormat();
 
     @Shadow(remap = false)
-    public abstract Pair<BattleActor, ActiveBattlePokemon> getActorAndActiveSlotFromPNX(String pnx);
+    abstract Iterable<BattleActor> getActors();
+
+    @Shadow(remap = false)
+    abstract List<BattleCaptureAction> getCaptureActions();
+
+    @Shadow(remap = false)
+    abstract Pair<BattleActor, ActiveBattlePokemon> getActorAndActiveSlotFromPNX(String pnx);
+
+    @Shadow(remap = false)
+    abstract boolean checkForfeit();
+
+    @Shadow(remap = false)
+    abstract boolean getStarted();
+
+    @Shadow(remap = false)
+    abstract ConcurrentLinkedDeque<BattleDispatch> getDispatches();
+
+    @Shadow(remap = false)
+    abstract List<Function0<Unit>> getAfterDispatches();
+
+    @Shadow(remap = false)
+    abstract DispatchResult getDispatchResult();
+
+    @Shadow(remap = false)
+    abstract List<ServerPlayer> getPlayers();
+
+    private boolean $dispatchesComplete;
+
+    @Inject(method = "turn", at = @At("HEAD"), remap = false)
+    private void injectTurn(int n, CallbackInfo ci) {
+        CobblemonNetwork.INSTANCE.sendPacketToPlayers(this.getPlayers(), new BattleTurnPacket());
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"), remap = false)
+    private void injectTick(CallbackInfo ci) {
+        if(this.getStarted()) {
+            if(this.getDispatches().isEmpty() && this.getAfterDispatches().isEmpty() && this.getDispatchResult().canProceed()) {
+                if(!this.$dispatchesComplete) {
+                    if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
+                        CobblemonNetwork.INSTANCE.sendPacketToPlayers(this.getPlayers(), new BattleDispatchesCompletePacket());
+                    }
+
+                    this.$dispatchesComplete = true;
+                }
+            } else {
+                this.$dispatchesComplete = false;
+            }
+        }
+    }
+
+    /**
+     * Ignores defeated actors and only sets the request to null
+     * for actors that actually have responses.
+     */
+    @Inject(method = "checkForInputDispatch", at = @At("HEAD"), remap = false, cancellable = true)
+    private void injectCheckForInputDispatch(CallbackInfo ci) {
+        if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
+            if(this.checkForfeit()) {
+                ci.cancel();
+                return;
+            }
+
+            var actors = Streams.stream(this.getActors()).filter(a -> a.getPokemonList().stream().anyMatch(p -> p.getHealth() > 0)).toList();        
+            var readyToInput = actors.stream().anyMatch(a -> !a.getMustChoose() && !a.getResponses().isEmpty()) && actors.stream().noneMatch(a -> a.getMustChoose());
+
+            if(readyToInput && this.getCaptureActions().isEmpty()) {
+                actors.stream()
+                    .filter(a -> !a.getResponses().isEmpty())
+                    .forEach(a -> {
+                        a.writeShowdownResponse();
+                        a.getResponses().clear();
+                        a.setRequest(null);
+                    });
+            }
+
+            ci.cancel();
+        }
+    }
 
     /**
      * Swaps pokemon in pokemonList of actors whenever they swap positions on
