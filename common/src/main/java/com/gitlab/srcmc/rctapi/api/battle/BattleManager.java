@@ -536,7 +536,8 @@ public class BattleManager {
                 Function1<? super PokemonEntity, Unit> post;
 
                 if(clone) {
-                    effected = pokemon.clone(true, null); // TODO: Cobblemon 1.7 something something... (see clone() description)
+                    effected = new Pokemon();
+                    effected.copyFrom(pokemon);
                     post = entity -> { entity.recallWithAnimation(); return Unit.INSTANCE; };
                 } else {
                     effected = pokemon;
