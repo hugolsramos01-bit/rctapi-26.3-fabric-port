@@ -74,7 +74,7 @@ public class JTO<T> implements Serializable {
                 this.target = parser.func.apply(this.data);
                 this.func = () -> this.target;
             } else {
-                ModCommon.LOG.error(String.format("No JTO parser registered for type '%s'", this.type));
+                ModCommon.LOG.warn(String.format("No JTO parser registered for type '%s'", this.type));
             }
             
             return this.target;

@@ -51,7 +51,7 @@ public abstract class AIBattleActorMixin extends BattleActor {
             if(this.getRequest() == null) {
                 // Something went wrong? Ignore it and try to continue (in my latest
                 // tests this never happened but no reason to remove this).
-                ModCommon.LOG.error("no showdown action request " + this.getName().getString());
+                ModCommon.LOG.warn("no showdown action request " + this.getName().getString());
                 ci.cancel();
             }
         }

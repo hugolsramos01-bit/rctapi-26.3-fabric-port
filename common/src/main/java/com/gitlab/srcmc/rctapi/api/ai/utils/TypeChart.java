@@ -126,7 +126,7 @@ public final class TypeChart {
             // In my experience this only happened with 'recharge' (not a problem).
             if(m == null) {
                 if(!key.equals("recharge")) {
-                    ModCommon.LOG.error("Failed to create move template for '" + key + "'");
+                    ModCommon.LOG.warn("Failed to create move template for '" + key + "'");
                 }
 
                 m = Moves.getExceptional();

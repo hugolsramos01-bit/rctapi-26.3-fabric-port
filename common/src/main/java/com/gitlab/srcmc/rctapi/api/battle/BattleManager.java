@@ -289,7 +289,7 @@ public class BattleManager {
                 battleFormat.getCobblemonBattleFormat(),
                 side1, side2, true
             ).ifErrored(error -> {
-                ModCommon.LOG.error("Failed to start battle: " + toBattleArgsString(participants1, participants2));
+                ModCommon.LOG.warn("Failed to start battle: " + toBattleArgsString(participants1, participants2));
                 sendErrors(error, participants1, participants2);
                 return Unit.INSTANCE;
             }).ifSuccessful(battle -> {
@@ -305,7 +305,7 @@ public class BattleManager {
                 return Unit.INSTANCE;
             });
         } else {
-            ModCommon.LOG.error("Failed to validate battle: " + toBattleArgsString(participants1, participants2));
+            ModCommon.LOG.warn("Failed to validate battle: " + toBattleArgsString(participants1, participants2));
             sendErrors(errors, participants1, participants2);
         }
 
@@ -514,7 +514,7 @@ public class BattleManager {
                 // note: registering trainers with the TrainerRegistry will already check if battle
                 // participants extend from TrainerPlayer or TrainerNPC and throw an exception if
                 // not. This check is just and additional safety measure.
-                ModCommon.LOG.error(String.format(
+                ModCommon.LOG.warn(String.format(
                     "invalid participant '%s', must extend from %s or %s",
                     participant.getName(), TrainerPlayer.class.getName(), TrainerNPC.class.getName()));
             }

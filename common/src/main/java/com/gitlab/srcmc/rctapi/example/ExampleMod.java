@@ -89,8 +89,7 @@ public class ExampleMod {
                     trainerRegistry.registerNPC(trainerId, GSON.fromJson(rd, TrainerModel.class));
                 } catch(RCTException errors) {
                     // This will log all issues that the model may has (the trainer was registered regardless).
-                    ModCommon.LOG.error("Model validation failure in: " + trainerFile.getPath());
-                    errors.getErrors().forEach(error -> ModCommon.LOG.error(error.message));
+                    ModCommon.LOG.warn("Model validation failure in: " + trainerFile.getPath() + errors.getErrors().stream().map(e -> e.message).reduce("", (a, b) -> a + "\n  " + b));
                 } catch(IOException e) {
                     // The trainer was not registered.
                     ModCommon.LOG.error("Failed to parse trainer", e);
