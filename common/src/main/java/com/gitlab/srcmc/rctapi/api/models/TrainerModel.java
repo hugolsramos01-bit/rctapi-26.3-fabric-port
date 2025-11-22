@@ -94,7 +94,7 @@ public class TrainerModel implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.name, this.team);
+        return Objects.hash(this.name, this.bag, this.team);
     }
 
     @Override
