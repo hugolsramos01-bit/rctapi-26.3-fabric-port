@@ -1,10 +1,11 @@
 # Changelog
 
-## [0.14.0-beta] - 2025-11-13
+## [0.14.0-beta] - 2025-11-22
 
 **Changed:**
 
-- *#86* Bumped minimum required version of Cobblemon to `1.7`
+- *#87* Increased minimum required version of Cobblemon to `1.7`
+- *#86* Replaced some log errors with warnings
 
 ## [0.13.9-beta] - 2025-09-26
 
