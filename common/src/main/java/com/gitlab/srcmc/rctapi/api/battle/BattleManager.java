@@ -20,9 +20,13 @@ package com.gitlab.srcmc.rctapi.api.battle;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
+import java.util.stream.Stream;
+
 import org.jetbrains.annotations.NotNull;
 import com.cobblemon.mod.common.CobblemonSounds;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
@@ -52,8 +56,10 @@ import com.gitlab.srcmc.rctapi.api.trainer.TrainerBag;
 import com.gitlab.srcmc.rctapi.api.trainer.TrainerNPC;
 import com.gitlab.srcmc.rctapi.api.trainer.TrainerPlayer;
 import com.gitlab.srcmc.rctapi.api.util.Text;
+import com.google.common.collect.Streams;
 
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -67,6 +73,7 @@ public class BattleManager {
     private Map<UUID, BattleState> battleStates = new HashMap<>();
     private BattleRules defaultRules = new BattleRules.Builder().build();
     private EventContext eventContext;
+    private Random rng = new Random();
 
     /**
      * Constructs a new {@link BattleManager} with its own {@link EventContext}.
@@ -285,6 +292,27 @@ public class BattleManager {
         var uuid = new UUID[]{null};
 
         if(errors.isEmpty()) {
+            var battleThemes = new HashSet<String>();
+
+            // find a random battle them from npc battle actors
+            Streams.concat(participants1.stream(), participants2.stream())
+                .filter(t -> t instanceof TrainerNPC).map(t -> (TrainerNPC)t)
+                .forEach(t -> battleThemes.addAll(t.getBattleThemes()));
+
+            // select a random battle theme (or fall back to PVN_BATTLE)
+            var battleTheme = battleThemes.size() > 0
+                ? ResourceLocation.parse(battleThemes.stream().toList().get(this.rng.nextInt(battleThemes.size()))) // TODO: sound event resource is expected (not an audio file)
+                : CobblemonSounds.PVN_BATTLE.getLocation();
+
+            // set battle theme for all participating players
+            Streams.concat(Stream.of(side1.getActors()), Stream.of(side2.getActors()))
+                .filter(a -> a instanceof PlayerBattleActor).map(a -> (PlayerBattleActor)a)
+                .forEach(a -> a.setBattleTheme(battleTheme));
+
+            // TODO: remove debugging
+            ModCommon.LOG.info("BATTLE_THEME: " + battleTheme);
+
+            // start the battle
             BattleRegistry.startBattle(
                 battleFormat.getCobblemonBattleFormat(),
                 side1, side2, true
@@ -551,9 +579,7 @@ public class BattleManager {
     }
 
     private static BattleActor toBattleActor(TrainerPlayer participant) {
-        var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(participant.getTeam()));
-        actor.setBattleTheme(CobblemonSounds.PVN_BATTLE.getLocation()); // TODO: look up trainer battle theme first
-        return actor;
+        return new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(participant.getTeam()));
     }
 
     private static BattleActor toBattleActor(TrainerNPC participant) {

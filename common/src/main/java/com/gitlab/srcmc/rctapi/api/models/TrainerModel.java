@@ -37,6 +37,7 @@ public class TrainerModel implements Serializable {
     private JTO<BattleAI> ai;
     private List<BagItemModel> bag;
     private List<PokemonModel> team;
+    private List<String> battleThemes;
 
     /**
      * Creates a new TrainerModel.
@@ -66,10 +67,24 @@ public class TrainerModel implements Serializable {
      * @param team Pokemon party of the trainer.
      */
     public TrainerModel(@NotNull Text name, @NotNull JTO<BattleAI> ai, @NotNull List<BagItemModel> bag, @NotNull List<PokemonModel> team) {
+        this(name, ai, bag, team, List.of());
+    }
+
+    /**
+     * Creates a new TrainerModel with the given properties.
+     * 
+     * @param name Name of the trainer.
+     * @param battleThemes Name of the trainer.
+     * @param ai Battle AI type used by the trainer.
+     * @param bag Bag of items the trainer may use in a battle.
+     * @param team Pokemon party of the trainer.
+     */
+    public TrainerModel(@NotNull Text name, @NotNull JTO<BattleAI> ai, @NotNull List<BagItemModel> bag, @NotNull List<PokemonModel> team, @NotNull List<String> battleThemes) {
         this.name = name;
         this.ai = ai;
         this.bag = bag;
         this.team = team;
+        this.battleThemes = battleThemes;
     }
 
     @NotNull
@@ -88,13 +103,18 @@ public class TrainerModel implements Serializable {
     }
 
     @NotNull
+    public List<String> getBattleThemes() {
+        return this.battleThemes;
+    }
+
+    @NotNull
     public JTO<BattleAI> getAI() {
         return this.ai;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.name, this.team);
+        return Objects.hash(this.name, this.team, this.bag, this.battleThemes);
     }
 
     @Override
@@ -102,6 +122,7 @@ public class TrainerModel implements Serializable {
         return (obj instanceof TrainerModel other)
             && this.name.equals(other.name)
             && this.bag.equals(other.bag)
+            && this.battleThemes.equals(other.battleThemes)
             && this.team.equals(other.team);
     }
 }

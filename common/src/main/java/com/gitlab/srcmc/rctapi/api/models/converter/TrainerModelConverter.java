@@ -78,6 +78,6 @@ public class TrainerModelConverter implements Converter<TrainerModel, TrainerNPC
             }
         });
 
-        return new TrainerNPC(model.getName(), team, gimmicks, bag, battleAI, TrainerNPC.getDummyEntity(this.server));
+        return new TrainerNPC(model.getName(), team, gimmicks, bag, model.getBattleThemes(), battleAI, TrainerNPC.getDummyEntity(this.server));
     }
 }
