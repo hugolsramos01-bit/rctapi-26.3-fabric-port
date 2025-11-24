@@ -1,10 +1,10 @@
 # Changelog
 
-## [0.14.1-beta] - 2025-11-22
+## [0.14.1-beta] - 2025-11-24
 
 **Changed:**
 
-- *#88* Replaced `Pokemon#clone()` invocations with `Pokemon#copyFrom()`
+- *#88* Replaced `Pokemon#clone()` invocations with `Pokemon#copyFrom()` (this might have been the cause for some battle related issues)
 
 ## [0.14.0-beta] - 2025-11-22
 
