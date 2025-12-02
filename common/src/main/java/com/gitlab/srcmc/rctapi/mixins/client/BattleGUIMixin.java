@@ -57,8 +57,8 @@ public abstract class BattleGUIMixin implements CobblemonRenderable {
     private void injectSelectAction(@NotNull SingleActionRequest request, @Nullable ShowdownActionResponse response, CallbackInfo ci) {
         var battle = CobblemonClient.INSTANCE.getBattle();
 
-        if(Stream.of(battle.getSides()).anyMatch(s -> s.getActors().stream().anyMatch(a -> a.getType().equals(ActorType.NPC)))) {
-            if(battle != null && request.getResponse() == null) {
+        if(battle != null && Stream.of(battle.getSides()).anyMatch(s -> s.getActors().stream().anyMatch(a -> a.getType().equals(ActorType.NPC)))) {
+            if(request.getResponse() == null) {
                 request.setResponse(response);
                 this.changeActionSelection(null);
 

@@ -10,7 +10,6 @@
   ],
   "mixins": [
     "CobblemonNetworMixin",
-    "AIBattleActorMixin",
     "BagItemInstructionMixin",
     "BattleActorMixin",
     "EndItemInstructionMixin",
