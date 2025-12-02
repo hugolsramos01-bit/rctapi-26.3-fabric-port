@@ -201,7 +201,7 @@ public class ResponseBuilder {
 
         consumer.apply(this.moveCandidates.get()).forEach(choice -> {
             var move = choice.value.first;
-            var moveInstance = Moves.getByName(move.id); // nulll for 'recharge' and similar
+            var moveInstance = Moves.getByName(move.id); // null for 'recharge' and similar
             var target = choice.value.second;
             var gimmickId = (moveInstance != null && gimmick != null && (!Gimmick.Z_POWER.equals(gimmick) || move.getGimmickMove() != null)) ? gimmick.getId() : null;
             var max = Gimmick.DYNAMAX.getId().equals(gimmickId);
@@ -244,7 +244,7 @@ public class ResponseBuilder {
             .filter(c -> c.forced || c.value.isValid(this.pkmn, this.moveset, this.forceSwitch))
             .toList();
 
-        var response = this.response != null
+        var response = this.response != null // && this.pkmn.hasPokemon() // shouldn't be necessary
             ? this.response
             : choices.isEmpty()
                 ? this.forceMove && this.mustChoose && this.pkmn.hasPokemon()

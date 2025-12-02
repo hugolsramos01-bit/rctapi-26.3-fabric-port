@@ -19,33 +19,23 @@ package com.gitlab.srcmc.rctapi.mixins;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.ConcurrentLinkedDeque;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.cobblemon.mod.common.CobblemonNetwork;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.net.NetworkPacket;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
 import com.cobblemon.mod.common.battles.BattleCaptureAction;
 import com.cobblemon.mod.common.battles.BattleFormat;
-import com.cobblemon.mod.common.battles.dispatch.BattleDispatch;
-import com.cobblemon.mod.common.battles.dispatch.DispatchResult;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleSwapPokemonPacket;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
-import com.gitlab.srcmc.rctapi.client.network.packet.BattleDispatchesCompletePacket;
-import com.gitlab.srcmc.rctapi.client.network.packet.BattleTurnPacket;
 import com.google.common.collect.Streams;
 
 import kotlin.Pair;
-import kotlin.Unit;
-import kotlin.jvm.functions.Function0;
-import net.minecraft.server.level.ServerPlayer;
 
 @Mixin(PokemonBattle.class)
 public abstract class PokemonBattleMixin {
@@ -63,45 +53,6 @@ public abstract class PokemonBattleMixin {
 
     @Shadow(remap = false)
     abstract boolean checkForfeit();
-
-    @Shadow(remap = false)
-    abstract boolean getStarted();
-
-    @Shadow(remap = false)
-    abstract ConcurrentLinkedDeque<BattleDispatch> getDispatches();
-
-    @Shadow(remap = false)
-    abstract List<Function0<Unit>> getAfterDispatches();
-
-    @Shadow(remap = false)
-    abstract DispatchResult getDispatchResult();
-
-    @Shadow(remap = false)
-    abstract List<ServerPlayer> getPlayers();
-
-    private boolean $dispatchesComplete;
-
-    @Inject(method = "turn", at = @At("HEAD"), remap = false)
-    private void injectTurn(int n, CallbackInfo ci) {
-        CobblemonNetwork.sendPacketToPlayers(this.getPlayers(), new BattleTurnPacket());
-    }
-
-    @Inject(method = "tick", at = @At("TAIL"), remap = false)
-    private void injectTick(CallbackInfo ci) {
-        if(this.getStarted()) {
-            if(this.getDispatches().isEmpty() && this.getAfterDispatches().isEmpty() && this.getDispatchResult().canProceed()) {
-                if(!this.$dispatchesComplete) {
-                    if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
-                        CobblemonNetwork.sendPacketToPlayers(this.getPlayers(), new BattleDispatchesCompletePacket());
-                    }
-
-                    this.$dispatchesComplete = true;
-                }
-            } else {
-                this.$dispatchesComplete = false;
-            }
-        }
-    }
 
     /**
      * Ignores defeated actors and only sets the request to null

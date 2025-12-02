@@ -3,20 +3,13 @@
   "package": "com.gitlab.srcmc.rctapi.mixins",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
-  "client": [
-    "client.BattleGUIMixin",
-    "client.BattleFaintHandlerMixin",
-    "client.BattleQueueRequestHandlerMixin"
-  ],
   "mixins": [
-    "CobblemonNetworMixin",
     "BagItemInstructionMixin",
     "BattleActorMixin",
     "EndItemInstructionMixin",
     "MoveInstructionMixin",
     "PokemonBattleMixin",
     "PokemonMixin",
-    "RequestInstructionMixin",
     "SwitchInstructionMixin",
     "TransformInstructionMixin"
   ],

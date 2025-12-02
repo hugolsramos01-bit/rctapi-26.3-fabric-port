@@ -18,44 +18,6 @@
 package com.gitlab.srcmc.rctapi.client;
 
 public class ModClient {
-    public static final BattleState BATTLE_STATE = new BattleState();
-
-    public static class BattleState {
-        private boolean dispatchesComplete;
-        private boolean forceSwitch;
-        private boolean fainted;
-
-        public void reset() {
-            this.dispatchesComplete = false;
-            this.forceSwitch = false;
-            this.fainted = false;
-        }
-
-        public void setDispatchesComplete(boolean dispatchesComplete) {
-            this.dispatchesComplete = dispatchesComplete;
-        }
-
-        public boolean getDispatchesComplete() {
-            return this.dispatchesComplete;
-        }
-
-        public void setForceSwitch() {
-            this.forceSwitch = true;
-        }
-
-        public boolean getForceSwitch() {
-            return this.forceSwitch;
-        }
-
-        public void setFainted() {
-            this.fainted = true;
-        }
-
-        public boolean getFainted() {
-            return this.fainted;
-        }
-    }
-
     public static void init() {
     }
 }

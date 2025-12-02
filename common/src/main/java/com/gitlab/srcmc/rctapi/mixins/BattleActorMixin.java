@@ -49,11 +49,12 @@ public abstract class BattleActorMixin {
     @Shadow(remap = false)
     abstract UUID getUuid();
 
-    // Updates active pokemon turns.
+    // Updates active pokemon turns and actor states.
     @Inject(method = "turn", at = @At("HEAD"), remap = false, cancellable = true)
     private void injectTurn(CallbackInfo ci) {
         if(BattleState.findFirst(this.getBattle()) != null) {
             var bs = BattleStates.get(this.getBattle());
+            this.getBattle().getActors().forEach(a -> bs.getActorState(a).nextRequest());
             this.getActivePokemon().stream()
                 .filter(ActiveBattlePokemon::hasPokemon)
                 .forEach(pkmn  -> bs.getPokemonState(pkmn.getBattlePokemon()).nextTurn());
