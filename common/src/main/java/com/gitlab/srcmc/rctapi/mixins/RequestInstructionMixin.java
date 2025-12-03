@@ -29,7 +29,6 @@ import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.ShowdownActionRequest;
-import com.cobblemon.mod.common.battles.dispatch.DispatchResultKt;
 import com.cobblemon.mod.common.battles.interpreter.instructions.RequestInstruction;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleMakeChoicePacket;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleQueueRequestPacket;
@@ -80,10 +79,10 @@ public abstract class RequestInstructionMixin {
                     // If the last choice request is not send to a player (but to an AI actor instead) the battle
                     // softlocks. For this reason choice requests for AIBattleActors are dispatched normally.
                     if(battleActor instanceof AIBattleActor) {
-                        battle.dispatch(() -> {
+                        battle.dispatchGo(() -> {
                             battleActor.setMustChoose(true);
                             battleActor.sendUpdate(new BattleMakeChoicePacket());
-                            return DispatchResultKt.getGO();
+                            return Unit.INSTANCE;
                         });
                     } else {
                         battle.doWhenClear(() -> {

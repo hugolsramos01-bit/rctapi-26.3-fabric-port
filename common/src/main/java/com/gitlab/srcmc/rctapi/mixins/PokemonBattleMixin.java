@@ -19,6 +19,8 @@ package com.gitlab.srcmc.rctapi.mixins;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ConcurrentLinkedDeque;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,16 +28,20 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
+import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.net.NetworkPacket;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
 import com.cobblemon.mod.common.battles.BattleCaptureAction;
 import com.cobblemon.mod.common.battles.BattleFormat;
+import com.cobblemon.mod.common.battles.dispatch.BattleDispatch;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleSwapPokemonPacket;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 import com.google.common.collect.Streams;
 
 import kotlin.Pair;
+import kotlin.Unit;
+import kotlin.jvm.functions.Function0;
 
 @Mixin(PokemonBattle.class)
 public abstract class PokemonBattleMixin {
@@ -53,10 +59,65 @@ public abstract class PokemonBattleMixin {
 
     @Shadow(remap = false)
     abstract boolean checkForfeit();
+    
+    @Shadow(remap = false)
+    abstract int getTurn();
+
+    @Shadow(remap = false)
+    abstract ConcurrentLinkedDeque<BattleDispatch> getDispatches();
+
+    @Shadow(remap = false)
+    abstract List<Function0<Unit>> getAfterDispatches();
+
+    @Shadow(remap = false)
+    abstract void checkForInputDispatch();
+
+    // to detect if battle got stuck
+    private int _prevDispatches, _prevAfterDispatches, _turn = -1;
+
+    /**
+     * Fallback in case (multi) battles get stuck.
+     */
+    @Inject(method = "tick", at = @At("TAIL"), remap = false)
+    private void inject$tick(CallbackInfo ci) {
+        var hadDispatches = _prevDispatches != 0 || this._prevAfterDispatches != 0;
+
+        if(this._prevDispatches != this.getDispatches().size()) {
+            this._prevDispatches = this.getDispatches().size();
+        }
+
+        if(this._prevAfterDispatches != this.getAfterDispatches().size()) {
+            this._prevAfterDispatches = this.getAfterDispatches().size();
+        }
+
+        if(hadDispatches && this._prevDispatches == 0 && this._prevAfterDispatches == 0) {            
+            if(this.getTurn() == this._turn) { // stuck? (so far only happened in multi-battles)
+                var wasStuck = false;
+
+                for(var a : this.getActors()) {
+                    if(a instanceof AIBattleActor) {
+                        if(a.getMustChoose()) {
+                            // not sure why/where this happened, responses where set without issues
+                            // (but I would assume due to adjustments in RequestInstructionMixin).
+                            a.setMustChoose(false);
+                            wasStuck = true;
+                        }
+                    }
+                }
+
+                if(wasStuck) {
+                    this.checkForInputDispatch();
+                }
+            }
+
+            this._turn = this.getTurn();
+        }
+    }
 
     /**
      * Ignores defeated actors and only sets the request to null
-     * for actors that actually have responses.
+     * for actors that actually have responses. This is to avoid
+     * issues in multi-battles with and against ai actors.
      */
     @Inject(method = "checkForInputDispatch", at = @At("HEAD"), remap = false, cancellable = true)
     private void injectCheckForInputDispatch(CallbackInfo ci) {
