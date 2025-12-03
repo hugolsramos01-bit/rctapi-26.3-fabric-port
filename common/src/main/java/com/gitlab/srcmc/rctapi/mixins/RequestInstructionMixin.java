@@ -29,9 +29,11 @@ import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.ShowdownActionRequest;
+import com.cobblemon.mod.common.battles.dispatch.DispatchResultKt;
 import com.cobblemon.mod.common.battles.interpreter.instructions.RequestInstruction;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleMakeChoicePacket;
 import com.cobblemon.mod.common.net.messages.client.battle.BattleQueueRequestPacket;
+import com.gitlab.srcmc.rctapi.api.ai.utils.BattleStates;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 
 import kotlin.Unit;
@@ -62,8 +64,10 @@ public abstract class RequestInstructionMixin {
             // Parse Json message and update state info for actor
             var request = BattleRegistry.INSTANCE.getGson().fromJson(this.getMessage().getRawMessage().split("\\|request\\|")[1], ShowdownActionRequest.class);
             var battleActor = this.getBattleActor();
-
             request.sanitize(battle, battleActor);
+
+            // reset responses
+            BattleStates.get(battle).getActorState(battleActor).nextRequest();
 
             battle.dispatchGo(() -> {
                 // This request won't be acted on until the start of next turn
@@ -74,10 +78,13 @@ public abstract class RequestInstructionMixin {
                 // We need to send this out because 'upkeep' isn't received until the request is handled since the turn won't swap
                 if(request.getForceSwitch().contains(true)) {
                     // If the last choice request is not send to a player (but to an AI actor instead) the battle
-                    // softlocks. For this reason choice requests for AIBattleActors are send immediately.
+                    // softlocks. For this reason choice requests for AIBattleActors are dispatched normally.
                     if(battleActor instanceof AIBattleActor) {
-                        battleActor.setMustChoose(true);
-                        battleActor.sendUpdate(new BattleMakeChoicePacket());
+                        battle.dispatch(() -> {
+                            battleActor.setMustChoose(true);
+                            battleActor.sendUpdate(new BattleMakeChoicePacket());
+                            return DispatchResultKt.getGO();
+                        });
                     } else {
                         battle.doWhenClear(() -> {
                             battleActor.setMustChoose(true);
