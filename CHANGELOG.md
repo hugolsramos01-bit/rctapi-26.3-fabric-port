@@ -1,10 +1,10 @@
 # Changelog
 
-## [0.14.2-beta] - 2025-12-02
+## [0.14.2-beta] - 2025-12-04
 
 **Fixed:**
 
-- *#89* Some circumstances causing battles to softlock (removed and reworked old patchwork). Apart from having removed some outdated code there is no guaruantee that this fix resolves all battle related issues (it was *only* confirmed to work within certain test scenarios).
+- *#89* Different scenarios leading to battles getting softlocked
 
 ## [0.14.1-beta] - 2025-12-02
 
