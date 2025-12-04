@@ -26,6 +26,8 @@ import java.util.UUID;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.pokemon.PokemonPropertyExtractor;
+import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
+import com.cobblemon.mod.common.battles.ShowdownActionResponse;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 
@@ -34,7 +36,7 @@ import com.cobblemon.mod.common.pokemon.Pokemon;
  */
 public final class BattleStates {
     public static class ActorState {
-        // private final Map<ActiveBattlePokemon, ShowdownActionResponse> responses = new HashMap<>();
+        private final Map<ActiveBattlePokemon, ShowdownActionResponse> responses = new HashMap<>();
         private final Set<BattlePokemon> switchChoices = new HashSet<>();
         private final Set<String> gimmicks = new HashSet<>();
 
@@ -62,25 +64,25 @@ public final class BattleStates {
             return this.switchChoices.contains(pkmn);
         }
 
-        // public void setResponse(ActiveBattlePokemon pkmn, ShowdownActionResponse response) {
-        //     if(response != null) {
-        //         this.responses.put(pkmn, response);
-        //     } else {
-        //         this.responses.remove(pkmn);
-        //     }
-        // }
+        public void setResponse(ActiveBattlePokemon pkmn, ShowdownActionResponse response) {
+            if(response != null) {
+                this.responses.put(pkmn, response);
+            } else {
+                this.responses.remove(pkmn);
+            }
+        }
 
-        // public ShowdownActionResponse getResponse(ActiveBattlePokemon pkmn) {
-        //     return this.responses.get(pkmn);
-        // }
+        public ShowdownActionResponse getResponse(ActiveBattlePokemon pkmn) {
+            return this.responses.get(pkmn);
+        }
 
-        // public boolean hasResponse(ActiveBattlePokemon pkmn) {
-        //     return this.responses.containsKey(pkmn);
-        // }
+        public boolean hasResponse(ActiveBattlePokemon pkmn) {
+            return this.responses.containsKey(pkmn);
+        }
         
         public void nextRequest() {
             this.switchChoices.clear();
-            // this.responses.clear();
+            this.responses.clear();
         }
     }
 
