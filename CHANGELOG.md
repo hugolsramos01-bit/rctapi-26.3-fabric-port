@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.14.3-beta] - 2025-12-05
+
+**Fixed:**
+
+- *#90* Battles tending to get softlocked when AI switches
+
 ## [0.14.2-beta] - 2025-12-04
 
 **Fixed:**

@@ -80,37 +80,41 @@ public abstract class PokemonBattleMixin {
      */
     @Inject(method = "tick", at = @At("TAIL"), remap = false)
     private void inject$tick(CallbackInfo ci) {
-        var hadDispatches = _prevDispatches != 0 || this._prevAfterDispatches != 0;
+        if(this.getFormat() == BattleFormat.Companion.getGEN_9_MULTI()) {
+            var hadDispatches = _prevDispatches != 0 || this._prevAfterDispatches != 0;
 
-        if(this._prevDispatches != this.getDispatches().size()) {
-            this._prevDispatches = this.getDispatches().size();
-        }
+            if(this._prevDispatches != this.getDispatches().size()) {
+                this._prevDispatches = this.getDispatches().size();
+            }
 
-        if(this._prevAfterDispatches != this.getAfterDispatches().size()) {
-            this._prevAfterDispatches = this.getAfterDispatches().size();
-        }
+            if(this._prevAfterDispatches != this.getAfterDispatches().size()) {
+                this._prevAfterDispatches = this.getAfterDispatches().size();
+            }
 
-        if(hadDispatches && this._prevDispatches == 0 && this._prevAfterDispatches == 0) {            
-            if(this.getTurn() == this._turn) { // stuck? (so far only happened in multi-battles)
-                var wasStuck = false;
+            // TODO: this is unreliable
+            if(hadDispatches && this._prevDispatches == 0 && this._prevAfterDispatches == 0) {            
+                if(this.getTurn() == this._turn) { // stuck? (so far only happened in multi-battles)
+                    var wasStuck = false;
 
-                for(var a : this.getActors()) {
-                    if(a instanceof AIBattleActor) {
-                        if(a.getMustChoose()) {
-                            // not sure why/where this happened, responses where set without issues
-                            // (but I would assume due to adjustments in RequestInstructionMixin).
-                            a.setMustChoose(false);
-                            wasStuck = true;
+                    for(var a : this.getActors()) {
+                        if(a instanceof AIBattleActor) {
+                            if(a.getMustChoose()) {
+                                // not sure why/where this happened, responses where set without issues
+                                // (but I would assume due to adjustments in RequestInstructionMixin).
+                                a.setMustChoose(false);
+                                wasStuck = true;
+                            }
                         }
+                    }
+
+                    if(wasStuck) {
+                        // TODO: ensure all bots made their choices
+                        this.checkForInputDispatch();
                     }
                 }
 
-                if(wasStuck) {
-                    this.checkForInputDispatch();
-                }
+                this._turn = this.getTurn();
             }
-
-            this._turn = this.getTurn();
         }
     }
 
