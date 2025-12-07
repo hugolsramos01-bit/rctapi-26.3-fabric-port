@@ -39,45 +39,12 @@ public abstract class RequestInstructionMixin {
     public abstract BattleActor getBattleActor();
 
     /**
-     * Resets some actor related states for the next request. (deprecated?)
+     * Resets actor related states for the next request.
      */
     @Inject(method = "invoke", at = @At("HEAD"), remap = false, cancellable = true)
     private void inject$invoke(PokemonBattle battle, CallbackInfo ci) {
         if(BattleState.findFirst(battle) != null) {
-            // reset responses
             BattleStates.get(battle).getActorState(this.getBattleActor()).nextRequest();
-
-            // battle.log("Request Instruction");
-
-            // if(this.getMessage().getRawMessage().contains("teamPreview")) {
-            //     ci.cancel();
-            //     return;
-            // }
-
-            // // Parse Json message and update state info for actor
-            // var request = BattleRegistry.INSTANCE.getGson().fromJson(this.getMessage().getRawMessage().split("\\|request\\|")[1], ShowdownActionRequest.class);
-            // var battleActor = this.getBattleActor();
-            // request.sanitize(battle, battleActor);
-
-            // battle.dispatchGo(() -> {
-            //     // This request won't be acted on until the start of next turn
-            //     battleActor.sendUpdate(new BattleQueueRequestPacket(request));
-            //     battleActor.setRequest(request);
-            //     battleActor.getResponses().clear();
-
-            //     // We need to send this out because 'upkeep' isn't received until the request is handled since the turn won't swap
-            //     if(request.getForceSwitch().contains(true)) {
-            //         battle.doWhenClear(() -> {
-            //             battleActor.setMustChoose(true);
-            //             battleActor.sendUpdate(new BattleMakeChoicePacket());
-            //             return Unit.INSTANCE;
-            //         });
-            //     }
-
-            //     return Unit.INSTANCE;
-            // });
-
-            // ci.cancel();
         }
     }
 }

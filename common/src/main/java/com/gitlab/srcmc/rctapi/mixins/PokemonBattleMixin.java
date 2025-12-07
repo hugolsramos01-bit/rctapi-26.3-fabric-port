@@ -70,13 +70,13 @@ public abstract class PokemonBattleMixin {
     @Shadow(remap = false)
     abstract void checkForInputDispatch();
 
-    // to detect if battle got stuck
+    // to detect if dispatched actions have completed
     private int _prevDispatches, _prevAfterDispatches;
 
     /**
-     * Battles did in certain circumstances got out-of-sync(?), which appears to be related
-     * with the timing of checkForInputDispatches(). To avoid this a check is now only made
-     * whenever all dispatched actions have completed (workaround).
+     * Battles did in certain circumstances execute actions out of order (?), which appears to
+     * be related to the timing of checkForInputDispatches(). To avoid this a check is now
+     * only made (possible) whenever all dispatched actions have completed (workaround).
      */
     @Inject(method = "tick", at = @At("TAIL"), remap = false)
     private void inject$tick(CallbackInfo ci) {
@@ -130,37 +130,4 @@ public abstract class PokemonBattleMixin {
             ci.cancel();
         }
     }
-
-    /**
-     * Swaps pokemon in pokemonList of actors whenever they swap positions on
-     * field (e.g. by 'Ally Switch'). Fixes issues with follow up switch responses.
-     * 
-     * Note that this is not synchronized with clients. It does not appear to be
-     * an issue other than in triple battles. Although 'Ally Switch' appears to
-     * cause issues in triples anyway (so I'll leave it at that for now).
-     * 
-     * @deprecated Fixed in Cobblemon 1.7
-     */
-    // @Inject(method = "sendUpdate", at = @At("HEAD"), remap = false)
-    // private void injectSendUpdate(NetworkPacket<?> packet, CallbackInfo ci) {
-    //     if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
-    //         if(packet instanceof BattleSwapPokemonPacket swPacket) {
-    //             if(this.getFormat().component2().getPokemonPerSide() < 3) {
-    //                 var pnxB = swPacket.getPnx(); // positions have already been swapped (so this actually refers to the target)
-    //                 var actorAndSlotB = this.getActorAndActiveSlotFromPNX(pnxB);
-                    
-    //                 var actor = actorAndSlotB.component1();
-    //                 var pkmnB = actorAndSlotB.component2();
-    //                 var pkmnA = (ActiveBattlePokemon)pkmnB.getAdjacentAllies().stream().findFirst().get();
-    //                 var actorPkmn = actor.getPokemonList();
-    //                 Collections.swap(actorPkmn, actorPkmn.indexOf(pkmnA.getBattlePokemon()), actorPkmn.indexOf(pkmnB.getBattlePokemon()));
-    //                 // ModCommon.LOG.info(String.format("==> SWAP FIX: pnx: %s, %s <=> %s", pnxB, pkmnA.getBattlePokemon().getName().getString(), pkmnB.getBattlePokemon().getName().getString()));
-    //             } else {
-    //                 // Ally switch in triple battles kinda messes things up.
-    //                 // Applying this 'fix' here does not help the cause.
-    //                 // ModCommon.LOG.info("==> SWAP FIX SKIPPED (too many pokemon per side)");
-    //             }
-    //         }
-    //     }
-    // }
 }

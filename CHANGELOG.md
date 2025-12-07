@@ -4,7 +4,7 @@
 
 **Fixed:**
 
-- *#92* Tweaked Cobblemon battle action dispatch logic and some other stuff to avoid issues related to battles getting off-sync, causing all sorts of mayham (often caused by trainers switching pokemon). This change will only apply to battles started by rctapi
+- *#92* Tweaked Cobblemon battle action dispatch logic and some other stuff to avoid issues related to battles getting executing actions in the wrong order, causing all sorts of mayham (often caused by trainers switching pokemon). This change will only apply to battles started by rctapi
 
 **Removed:**
 

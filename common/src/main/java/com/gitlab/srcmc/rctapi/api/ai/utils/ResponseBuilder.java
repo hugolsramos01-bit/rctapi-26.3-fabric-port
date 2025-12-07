@@ -64,8 +64,6 @@ public class ResponseBuilder {
     private ShowdownActionResponse response;
 
     public static ResponseBuilder create(ActiveBattlePokemon pkmn, ShowdownMoveset moveset, boolean forceSwitch) {
-        // var actorSt = BattleStates.get(pkmn.getBattle()).getActorState(pkmn.getActor());
-        // var response = actorSt.getResponse(pkmn);
         var builder = new ResponseBuilder();
         builder.mustChoose = pkmn.getActor().getMustChoose();
         builder.forceSwitch = forceSwitch;
@@ -73,11 +71,7 @@ public class ResponseBuilder {
         builder.moveset = moveset;
         builder.pkmn = pkmn;
 
-        // if(response != null && response.isValid(pkmn, moveset, forceSwitch)) {
-        //     builder.response = response;
-        // }
-
-        if(builder.response == null && (forceSwitch || !pkmn.getActor().getRequest().getForceSwitch().contains(true))) {
+        if(forceSwitch || !pkmn.getActor().getRequest().getForceSwitch().contains(true)) {
             if(!builder.forceSwitch) {
                 if(pkmn.hasPokemon()) {
                     selectMoves(pkmn, builder); // might set builder.forceMove to true
@@ -148,7 +142,6 @@ public class ResponseBuilder {
             this.choices.add(new Choice<>(
                 choice.name, response, choice.weight, () -> {
                     actorSt.setWillBeSwitchedIn(choice.value);
-                    actorSt.setResponse(this.pkmn, response);
 
                     if(this.pkmn.hasPokemon()) {
                         actorSt.setWillBeSwitchedIn(this.pkmn.getBattlePokemon(), false);
@@ -161,8 +154,6 @@ public class ResponseBuilder {
 
     public ResponseBuilder suggestItems(Function<Stream<Pair<BagItem, BattlePokemon>>, Stream<Choice<Pair<BagItem, BattlePokemon>>>> consumer) {
         if(this.pkmn.getActor() instanceof TrainerEntityBattleActor actor) {
-            // var actorSt = BattleStates.get(this.pkmn.getBattle()).getActorState(this.pkmn.getActor());
-
             consumer.apply(this.itemCandidates.get()).forEach(choice -> {
                 var response = new ForcePassActionResponse();
 
@@ -171,7 +162,6 @@ public class ResponseBuilder {
                         var item = choice.value.first;
                         var pkmn = choice.value.second;
                         this.pkmn.getActor().forceChoose(new BagItemActionResponse(actor.getBag().use(item), pkmn, pkmn.getUuid().toString()));
-                        // actorSt.setResponse(this.pkmn, response);
                     }, true));
             });
         }
@@ -223,8 +213,6 @@ public class ResponseBuilder {
                         
                         actorSt.addGimmick(gimmickId);
                     }
-                    
-                    // actorSt.setResponse(this.pkmn, response);
                 })); // TODO: getSideState()?
         });
 
