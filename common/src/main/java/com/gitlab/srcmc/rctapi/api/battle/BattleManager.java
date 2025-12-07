@@ -281,6 +281,21 @@ public class BattleManager {
     {
         var side1 = toBattleSide(participants1);
         var side2 = toBattleSide(participants2);
+        var adjustLevel = battleFormat.getCobblemonBattleFormat().getAdjustLevel();
+
+        if (adjustLevel > 0) {
+            var actors = new ArrayList<>(List.of(side1.getActors()));
+            actors.addAll(List.of(side2.getActors()));
+
+            for (BattleActor battleActor : actors) {
+                for (BattlePokemon battlePokemon : battleActor.getPokemonList()) {
+                    var effectedPokemon = battlePokemon.getEffectedPokemon();
+                    effectedPokemon.setLevel(adjustLevel);
+                    effectedPokemon.heal();
+                }
+            }
+        }
+
         var errors = this.validator.validate(new ErroredBattleStart(), new BattleContext(participants1, participants2, side1, side2, battleFormat));
         var uuid = new UUID[]{null};
 
