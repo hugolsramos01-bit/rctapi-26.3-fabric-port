@@ -249,7 +249,7 @@ public class BattleManager {
      * @param battleFormat {@link BattleFormat} to use.
      * @param battleRules {@link BattleRules} enforced on the battle.
      * @return {@link UUID} of the started battle or null on failure.
-     * @deprecated Use {@link BattleManager#startBattleBattle(List, List, BattleFormat, BattleRules)} instead.
+     * @deprecated Use {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)} instead.
      */
     @Deprecated(since = "0.11.0")
     public boolean start(
@@ -279,9 +279,9 @@ public class BattleManager {
         @NotNull BattleFormat battleFormat,
         @NotNull BattleRules battleRules)
     {
-        var side1 = toBattleSide(participants1);
-        var side2 = toBattleSide(participants2);
         var adjustLevel = battleFormat.getCobblemonBattleFormat().getAdjustLevel();
+        var side1 = toBattleSide(adjustLevel > 0, participants1);
+        var side2 = toBattleSide(adjustLevel > 0, participants2);
 
         if (adjustLevel > 0) {
             var actors = new ArrayList<>(List.of(side1.getActors()));
@@ -518,11 +518,15 @@ public class BattleManager {
     }
 
     private static BattleSide toBattleSide(List<Trainer> participants) {
+        return toBattleSide(false, participants);
+    }
+
+    private static BattleSide toBattleSide(boolean clone, List<Trainer> participants) {
         var battleActors = new ArrayList<BattleActor>();
 
         for(var participant : participants) {
             if(participant instanceof TrainerPlayer trainerPlayer) {
-                battleActors.add(toBattleActor(trainerPlayer));
+                battleActors.add(toBattleActor(clone, trainerPlayer));
             } else if(participant instanceof TrainerNPC aiParticipant) {
                 battleActors.add(toBattleActor(aiParticipant));
             } else {
@@ -567,7 +571,11 @@ public class BattleManager {
     }
 
     private static BattleActor toBattleActor(TrainerPlayer participant) {
-        var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(participant.getTeam()));
+        return toBattleActor(false, participant);
+    }
+
+    private static BattleActor toBattleActor(boolean clone, TrainerPlayer participant) {
+        var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(clone, participant.getTeam()));
         actor.setBattleTheme(CobblemonSounds.PVN_BATTLE.getLocation()); // TODO: look up trainer battle theme first
         return actor;
     }
