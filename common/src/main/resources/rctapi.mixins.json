@@ -4,9 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": [
-    "ShowdownInterpreterMixin",
     "AIBattleActorMixin",
-    "UpkeepInstructionMixin",
     "RequestInstructionMixin",
     "BagItemInstructionMixin",
     "BattleActorMixin",

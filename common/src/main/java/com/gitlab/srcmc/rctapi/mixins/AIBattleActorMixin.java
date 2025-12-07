@@ -28,10 +28,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
-import com.cobblemon.mod.common.api.net.NetworkPacket;
 import com.cobblemon.mod.common.battles.ShowdownActionRequest;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
-import com.cobblemon.mod.common.net.messages.client.battle.BattleQueueRequestPacket;
 import com.gitlab.srcmc.rctapi.ModCommon;
 
 @Mixin(AIBattleActor.class)
@@ -50,25 +48,15 @@ public abstract class AIBattleActorMixin extends BattleActor {
      */
     @Inject(method = "onChoiceRequested", at = @At("HEAD"), remap = false, cancellable = true)
     private void inject$onChoiceRequested(CallbackInfo ci) {
-        var self = (AIBattleActor)(Object)this;
         var request = this.getRequest();
 
         if(request != null) {
-            ModCommon.LOG.info("CHOICE REQUESTED FOR: " + self.getName().getString() + ", " + self.getRequest() + ", duplicate: " + this.requests.contains(request));
-
             if(this.requests.contains(request)) {
-                ModCommon.LOG.warn("canceled duplicate choice request: " + request);
+                ModCommon.LOG.warn("canceled duplicate choice request: " + request); // TODO: remove warn?
                 ci.cancel();
             } else {
                 this.requests.add(request);
             }
-        }
-    }
-
-    @Inject(method = "sendUpdate", at = @At("TAIL"), remap = false)
-    private void inject$sendUpdate(NetworkPacket<?> packet, CallbackInfo ci) {
-        if(packet instanceof BattleQueueRequestPacket) {
-            ModCommon.LOG.info("REQUEST PACKET QUEUED: " + this.getRequest());
         }
     }
 }

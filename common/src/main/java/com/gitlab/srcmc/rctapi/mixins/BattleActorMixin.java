@@ -29,10 +29,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
-import com.cobblemon.mod.common.api.net.NetworkPacket;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
-import com.cobblemon.mod.common.battles.ShowdownActionResponse;
-import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.ai.utils.BattleStates;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 
@@ -52,32 +49,9 @@ public abstract class BattleActorMixin {
     @Shadow(remap = false)
     abstract UUID getUuid();
 
-    // DEBUG
-    @Inject(method = "sendUpdate", at = @At("HEAD"), remap = false)
-    private void inject$sendUpdate(NetworkPacket<?> packet, CallbackInfo ci) {
-        var self = (BattleActor)(Object)this;
-        ModCommon.LOG.info("SENDING UPDATE TO: " + self.getName().getString() + ", " + packet.type().id().getPath());
-    }
-
-    @Inject(method = "setActionResponses", at = @At("TAIL"), remap = false)
-    private void inject$setActionResponses(List<ShowdownActionResponse> responses, CallbackInfo ci) {
-        var self = (BattleActor)(Object)this;
-        ModCommon.LOG.info("RESPONSES SET FOR: " + self.getName().getString() + ", mustChoose: " + self.getMustChoose());
-    }
-
-    @Inject(method = "upkeep", at = @At("HEAD"), remap = false, cancellable = true)
-    private void injectUpkeep(CallbackInfo ci) {
-        var self = (BattleActor)(Object)this;
-        ModCommon.LOG.info("UPKEEP FOR: " + self.getName().getString() + ", " + self.getRequest() + ", turn: " + self.getBattle().getTurn());
-    }
-    // END DEBUG
-
     // Updates active pokemon turn state.
     @Inject(method = "turn", at = @At("HEAD"), remap = false, cancellable = true)
     private void injectTurn(CallbackInfo ci) {
-        var self = (BattleActor)(Object)this;
-        ModCommon.LOG.info("TURN FOR: " + self.getName().getString() + ", " + self.getBattle().getTurn());
-
         if(BattleState.findFirst(this.getBattle()) != null) {
             var bs = BattleStates.get(this.getBattle());
             this.getActivePokemon().stream()

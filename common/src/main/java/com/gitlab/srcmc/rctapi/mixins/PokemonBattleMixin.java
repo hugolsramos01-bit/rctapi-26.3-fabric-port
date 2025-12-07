@@ -91,13 +91,7 @@ public abstract class PokemonBattleMixin {
                 this._prevAfterDispatches = this.getAfterDispatches().size();
             }
 
-            if(hadDispatches && this._prevDispatches == 0 && this._prevAfterDispatches == 0) {            
-                ModCommon.LOG.info("### EMPTY DISPATCHES ###");
-
-                for(var a : this.getActors()) {
-                    ModCommon.LOG.info("MUST CHOOSE: " + a.getName().getString() + ", " + a.getMustChoose() + ", request: " + a.getRequest());
-                }
-
+            if(hadDispatches && this._prevDispatches == 0 && this._prevAfterDispatches == 0) {
                 this.checkForInputDispatch();
             }
         }
@@ -120,7 +114,6 @@ public abstract class PokemonBattleMixin {
 
             var actors = Streams.stream(this.getActors()).filter(a -> a.getPokemonList().stream().anyMatch(p -> p.getHealth() > 0)).toList();
             var readyToInput = this.getDispatches().size() == 0 && this.getAfterDispatches().size() == 0 && actors.stream().allMatch(a -> (!a.getMustChoose() || a instanceof AIBattleActor) && (!a.getResponses().isEmpty() || a.getRequest() == null || a.getRequest().getWait()));
-            ModCommon.LOG.info("CHECK FOR INUT DISPATCH: ready=" + readyToInput);
             actors.stream().forEach(a -> ModCommon.LOG.info("  " + a.getName().getString() + ", " + a.getMustChoose() + ", " + a.getResponses().size() + ", " + a.getRequest() + ", wait: " + (a.getRequest() == null ? "<null>" : a.getRequest().getWait())));
 
             if(readyToInput && this.getCaptureActions().isEmpty()) {

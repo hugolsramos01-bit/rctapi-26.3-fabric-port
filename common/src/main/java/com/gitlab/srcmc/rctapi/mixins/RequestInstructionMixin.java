@@ -27,7 +27,6 @@ import com.cobblemon.mod.common.api.battles.interpreter.BattleMessage;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.interpreter.instructions.RequestInstruction;
-import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.ai.utils.BattleStates;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 
@@ -45,8 +44,6 @@ public abstract class RequestInstructionMixin {
     @Inject(method = "invoke", at = @At("HEAD"), remap = false, cancellable = true)
     private void inject$invoke(PokemonBattle battle, CallbackInfo ci) {
         if(BattleState.findFirst(battle) != null) {
-            ModCommon.LOG.info("REQUEST INSTRUCTION: " + this.getBattleActor().getName().getString() + " ->\n" + this.getMessage().getRawMessage());
-
             // reset responses
             BattleStates.get(battle).getActorState(this.getBattleActor()).nextRequest();
 
