@@ -25,17 +25,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.cobblemon.mod.common.api.battles.interpreter.BattleMessage;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
-import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
-import com.cobblemon.mod.common.battles.BattleRegistry;
-import com.cobblemon.mod.common.battles.ShowdownActionRequest;
 import com.cobblemon.mod.common.battles.interpreter.instructions.RequestInstruction;
-import com.cobblemon.mod.common.net.messages.client.battle.BattleMakeChoicePacket;
-import com.cobblemon.mod.common.net.messages.client.battle.BattleQueueRequestPacket;
+import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.ai.utils.BattleStates;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
-
-import kotlin.Unit;
 
 @Mixin(RequestInstruction.class)
 public abstract class RequestInstructionMixin {
@@ -46,57 +40,47 @@ public abstract class RequestInstructionMixin {
     public abstract BattleActor getBattleActor();
 
     /**
-     * Fixes potential issue with battles getting softlocked. Observed when player
-     * pokemon faint at the end of a turn (only in PvN) and they choose a replacement
-     * very quickly. Tested with 'Perish Song'.
+     * Resets some actor related states for the next request. (deprecated?)
      */
     @Inject(method = "invoke", at = @At("HEAD"), remap = false, cancellable = true)
     private void inject$invoke(PokemonBattle battle, CallbackInfo ci) {
         if(BattleState.findFirst(battle) != null) {
-            battle.log("Request Instruction");
-
-            if(this.getMessage().getRawMessage().contains("teamPreview")) {
-                ci.cancel();
-                return;
-            }
-
-            // Parse Json message and update state info for actor
-            var request = BattleRegistry.INSTANCE.getGson().fromJson(this.getMessage().getRawMessage().split("\\|request\\|")[1], ShowdownActionRequest.class);
-            var battleActor = this.getBattleActor();
-            request.sanitize(battle, battleActor);
+            ModCommon.LOG.info("REQUEST INSTRUCTION: " + this.getBattleActor().getName().getString() + " ->\n" + this.getMessage().getRawMessage());
 
             // reset responses
-            BattleStates.get(battle).getActorState(battleActor).nextRequest();
+            BattleStates.get(battle).getActorState(this.getBattleActor()).nextRequest();
 
-            battle.dispatchGo(() -> {
-                // This request won't be acted on until the start of next turn
-                battleActor.sendUpdate(new BattleQueueRequestPacket(request));
-                battleActor.setRequest(request);
-                battleActor.getResponses().clear();
+            // battle.log("Request Instruction");
 
-                // We need to send this out because 'upkeep' isn't received until the request is handled since the turn won't swap
-                if(request.getForceSwitch().contains(true)) {
-                    // If the last choice request is not send to a player (but to an AI actor instead) the battle
-                    // softlocks. For this reason choice requests for AIBattleActors are dispatched normally.
-                    if(battleActor instanceof AIBattleActor) {
-                        battle.dispatchGo(() -> {
-                            battleActor.setMustChoose(true);
-                            battleActor.sendUpdate(new BattleMakeChoicePacket());
-                            return Unit.INSTANCE;
-                        });
-                    } else {
-                        battle.doWhenClear(() -> {
-                            battleActor.setMustChoose(true);
-                            battleActor.sendUpdate(new BattleMakeChoicePacket());
-                            return Unit.INSTANCE;
-                        });
-                    }
-                }
+            // if(this.getMessage().getRawMessage().contains("teamPreview")) {
+            //     ci.cancel();
+            //     return;
+            // }
 
-                return Unit.INSTANCE;
-            });
+            // // Parse Json message and update state info for actor
+            // var request = BattleRegistry.INSTANCE.getGson().fromJson(this.getMessage().getRawMessage().split("\\|request\\|")[1], ShowdownActionRequest.class);
+            // var battleActor = this.getBattleActor();
+            // request.sanitize(battle, battleActor);
 
-            ci.cancel();
+            // battle.dispatchGo(() -> {
+            //     // This request won't be acted on until the start of next turn
+            //     battleActor.sendUpdate(new BattleQueueRequestPacket(request));
+            //     battleActor.setRequest(request);
+            //     battleActor.getResponses().clear();
+
+            //     // We need to send this out because 'upkeep' isn't received until the request is handled since the turn won't swap
+            //     if(request.getForceSwitch().contains(true)) {
+            //         battle.doWhenClear(() -> {
+            //             battleActor.setMustChoose(true);
+            //             battleActor.sendUpdate(new BattleMakeChoicePacket());
+            //             return Unit.INSTANCE;
+            //         });
+            //     }
+
+            //     return Unit.INSTANCE;
+            // });
+
+            // ci.cancel();
         }
     }
 }

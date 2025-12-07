@@ -64,8 +64,8 @@ public class ResponseBuilder {
     private ShowdownActionResponse response;
 
     public static ResponseBuilder create(ActiveBattlePokemon pkmn, ShowdownMoveset moveset, boolean forceSwitch) {
-        var actorSt = BattleStates.get(pkmn.getBattle()).getActorState(pkmn.getActor());
-        var response = actorSt.getResponse(pkmn);
+        // var actorSt = BattleStates.get(pkmn.getBattle()).getActorState(pkmn.getActor());
+        // var response = actorSt.getResponse(pkmn);
         var builder = new ResponseBuilder();
         builder.mustChoose = pkmn.getActor().getMustChoose();
         builder.forceSwitch = forceSwitch;
@@ -73,9 +73,9 @@ public class ResponseBuilder {
         builder.moveset = moveset;
         builder.pkmn = pkmn;
 
-        if(response != null && response.isValid(pkmn, moveset, forceSwitch)) {
-            builder.response = response;
-        }
+        // if(response != null && response.isValid(pkmn, moveset, forceSwitch)) {
+        //     builder.response = response;
+        // }
 
         if(builder.response == null && (forceSwitch || !pkmn.getActor().getRequest().getForceSwitch().contains(true))) {
             if(!builder.forceSwitch) {

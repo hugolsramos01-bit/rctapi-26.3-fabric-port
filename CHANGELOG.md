@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.14.4-beta] - 2025-12-07
+
+**Fixed:**
+
+- *#92* Tweaked Cobblemon battle action dispatch logic and some other stuff to avoid issues related to battles getting off-sync, causing all sorts of mayham (often caused by trainers switching pokemon). This change will only apply to battles started by rctapi
+
+**Removed:**
+
+- *#91* Adhoc fix for issues related to pokemon switching positions (e.g. with "Ally Switch") as it has been fixed recently in Cobblemon itself
+
 ## [0.14.3-beta] - 2025-12-05
 
 **Fixed:**

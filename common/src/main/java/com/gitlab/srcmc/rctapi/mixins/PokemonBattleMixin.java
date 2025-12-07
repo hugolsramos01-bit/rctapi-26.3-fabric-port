@@ -17,7 +17,6 @@
  */
 package com.gitlab.srcmc.rctapi.mixins;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
@@ -30,12 +29,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
-import com.cobblemon.mod.common.api.net.NetworkPacket;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
 import com.cobblemon.mod.common.battles.BattleCaptureAction;
 import com.cobblemon.mod.common.battles.BattleFormat;
 import com.cobblemon.mod.common.battles.dispatch.BattleDispatch;
-import com.cobblemon.mod.common.net.messages.client.battle.BattleSwapPokemonPacket;
+import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 import com.google.common.collect.Streams;
 
@@ -73,15 +71,17 @@ public abstract class PokemonBattleMixin {
     abstract void checkForInputDispatch();
 
     // to detect if battle got stuck
-    private int _prevDispatches, _prevAfterDispatches, _turn = -1;
+    private int _prevDispatches, _prevAfterDispatches;
 
     /**
-     * Fallback in case (multi) battles get stuck.
+     * Battles did in certain circumstances got out-of-sync(?), which appears to be related
+     * with the timing of checkForInputDispatches(). To avoid this a check is now only made
+     * whenever all dispatched actions have completed (workaround).
      */
     @Inject(method = "tick", at = @At("TAIL"), remap = false)
     private void inject$tick(CallbackInfo ci) {
-        if(this.getFormat() == BattleFormat.Companion.getGEN_9_MULTI()) {
-            var hadDispatches = _prevDispatches != 0 || this._prevAfterDispatches != 0;
+        if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
+            var hadDispatches = this._prevDispatches != 0 || this._prevAfterDispatches != 0;
 
             if(this._prevDispatches != this.getDispatches().size()) {
                 this._prevDispatches = this.getDispatches().size();
@@ -91,37 +91,24 @@ public abstract class PokemonBattleMixin {
                 this._prevAfterDispatches = this.getAfterDispatches().size();
             }
 
-            // TODO: this is unreliable
             if(hadDispatches && this._prevDispatches == 0 && this._prevAfterDispatches == 0) {            
-                if(this.getTurn() == this._turn) { // stuck? (so far only happened in multi-battles)
-                    var wasStuck = false;
+                ModCommon.LOG.info("### EMPTY DISPATCHES ###");
 
-                    for(var a : this.getActors()) {
-                        if(a instanceof AIBattleActor) {
-                            if(a.getMustChoose()) {
-                                // not sure why/where this happened, responses where set without issues
-                                // (but I would assume due to adjustments in RequestInstructionMixin).
-                                a.setMustChoose(false);
-                                wasStuck = true;
-                            }
-                        }
-                    }
-
-                    if(wasStuck) {
-                        // TODO: ensure all bots made their choices
-                        this.checkForInputDispatch();
-                    }
+                for(var a : this.getActors()) {
+                    ModCommon.LOG.info("MUST CHOOSE: " + a.getName().getString() + ", " + a.getMustChoose() + ", request: " + a.getRequest());
                 }
 
-                this._turn = this.getTurn();
+                this.checkForInputDispatch();
             }
         }
     }
 
     /**
-     * Ignores defeated actors and only sets the request to null
-     * for actors that actually have responses. This is to avoid
-     * issues in multi-battles with and against ai actors.
+     * It is possible that actors may not need to make a choice yet also don't
+     * have any responses in queue (ShowdownActionRequest#getWait() == true).
+     * For example in multi-battles if pokemon faint on both sides except for
+     * one player actor (can be tested with 'Earthquake'). Also adjusted
+     * 'readyForInput' condition (e.g. requires now empty dispatches).
      */
     @Inject(method = "checkForInputDispatch", at = @At("HEAD"), remap = false, cancellable = true)
     private void injectCheckForInputDispatch(CallbackInfo ci) {
@@ -131,17 +118,20 @@ public abstract class PokemonBattleMixin {
                 return;
             }
 
-            var actors = Streams.stream(this.getActors()).filter(a -> a.getPokemonList().stream().anyMatch(p -> p.getHealth() > 0)).toList();        
-            var readyToInput = actors.stream().anyMatch(a -> !a.getMustChoose() && !a.getResponses().isEmpty()) && actors.stream().noneMatch(a -> a.getMustChoose());
+            var actors = Streams.stream(this.getActors()).filter(a -> a.getPokemonList().stream().anyMatch(p -> p.getHealth() > 0)).toList();
+            var readyToInput = this.getDispatches().size() == 0 && this.getAfterDispatches().size() == 0 && actors.stream().allMatch(a -> (!a.getMustChoose() || a instanceof AIBattleActor) && (!a.getResponses().isEmpty() || a.getRequest() == null || a.getRequest().getWait()));
+            ModCommon.LOG.info("CHECK FOR INUT DISPATCH: ready=" + readyToInput);
+            actors.stream().forEach(a -> ModCommon.LOG.info("  " + a.getName().getString() + ", " + a.getMustChoose() + ", " + a.getResponses().size() + ", " + a.getRequest() + ", wait: " + (a.getRequest() == null ? "<null>" : a.getRequest().getWait())));
 
             if(readyToInput && this.getCaptureActions().isEmpty()) {
-                actors.stream()
-                    .filter(a -> !a.getResponses().isEmpty())
-                    .forEach(a -> {
-                        a.writeShowdownResponse();
-                        a.getResponses().clear();
+                actors.stream().forEach(a -> {
+                    if(!a.getResponses().isEmpty()) {
+                        a.writeShowdownResponse(); // sets request to null
+                    } else if(a.getRequest() != null && a.getRequest().getWait()) {
                         a.setRequest(null);
-                    });
+                        a.getResponses().clear();
+                    }
+                });
             }
 
             ci.cancel();
@@ -155,27 +145,29 @@ public abstract class PokemonBattleMixin {
      * Note that this is not synchronized with clients. It does not appear to be
      * an issue other than in triple battles. Although 'Ally Switch' appears to
      * cause issues in triples anyway (so I'll leave it at that for now).
+     * 
+     * @deprecated Fixed in Cobblemon 1.7
      */
-    @Inject(method = "sendUpdate", at = @At("HEAD"), remap = false)
-    private void injectSendUpdate(NetworkPacket<?> packet, CallbackInfo ci) {
-        if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
-            if(packet instanceof BattleSwapPokemonPacket swPacket) {
-                if(this.getFormat().component2().getPokemonPerSide() < 3) {
-                    var pnxB = swPacket.getPnx(); // positions have already been swapped (so this actually refers to the target)
-                    var actorAndSlotB = this.getActorAndActiveSlotFromPNX(pnxB);
+    // @Inject(method = "sendUpdate", at = @At("HEAD"), remap = false)
+    // private void injectSendUpdate(NetworkPacket<?> packet, CallbackInfo ci) {
+    //     if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
+    //         if(packet instanceof BattleSwapPokemonPacket swPacket) {
+    //             if(this.getFormat().component2().getPokemonPerSide() < 3) {
+    //                 var pnxB = swPacket.getPnx(); // positions have already been swapped (so this actually refers to the target)
+    //                 var actorAndSlotB = this.getActorAndActiveSlotFromPNX(pnxB);
                     
-                    var actor = actorAndSlotB.component1();
-                    var pkmnB = actorAndSlotB.component2();
-                    var pkmnA = (ActiveBattlePokemon)pkmnB.getAdjacentAllies().stream().findFirst().get();
-                    var actorPkmn = actor.getPokemonList();
-                    Collections.swap(actorPkmn, actorPkmn.indexOf(pkmnA.getBattlePokemon()), actorPkmn.indexOf(pkmnB.getBattlePokemon()));
-                    // ModCommon.LOG.info(String.format("==> SWAP FIX: pnx: %s, %s <=> %s", pnxB, pkmnA.getBattlePokemon().getName().getString(), pkmnB.getBattlePokemon().getName().getString()));
-                } else {
-                    // Ally switch in triple battles kinda messes things up.
-                    // Applying this 'fix' here does not help the cause.
-                    // ModCommon.LOG.info("==> SWAP FIX SKIPPED (too many pokemon per side)");
-                }
-            }
-        }
-    }
+    //                 var actor = actorAndSlotB.component1();
+    //                 var pkmnB = actorAndSlotB.component2();
+    //                 var pkmnA = (ActiveBattlePokemon)pkmnB.getAdjacentAllies().stream().findFirst().get();
+    //                 var actorPkmn = actor.getPokemonList();
+    //                 Collections.swap(actorPkmn, actorPkmn.indexOf(pkmnA.getBattlePokemon()), actorPkmn.indexOf(pkmnB.getBattlePokemon()));
+    //                 // ModCommon.LOG.info(String.format("==> SWAP FIX: pnx: %s, %s <=> %s", pnxB, pkmnA.getBattlePokemon().getName().getString(), pkmnB.getBattlePokemon().getName().getString()));
+    //             } else {
+    //                 // Ally switch in triple battles kinda messes things up.
+    //                 // Applying this 'fix' here does not help the cause.
+    //                 // ModCommon.LOG.info("==> SWAP FIX SKIPPED (too many pokemon per side)");
+    //             }
+    //         }
+    //     }
+    // }
 }
