@@ -115,12 +115,13 @@ public class ResponseBuilder {
     }
 
     private static void selectSwitches(ActiveBattlePokemon pkmn, ResponseBuilder builder) {
-        var actorSt = BattleStates.get(pkmn.getBattle()).getActorState(pkmn.getActor());
+        // var actorSt = BattleStates.get(pkmn.getBattle()).getActorState(pkmn.getActor());
 
         // all possible switches
         builder.switchCandidates = () -> pkmn.getActor()
             .getPokemonList().stream()
-            .filter(p -> p.canBeSentOut() && !actorSt.willBeSwitchedIn(p));
+            .filter(p -> p.canBeSentOut());
+            // .filter(p -> p.canBeSentOut() && !actorSt.willBeSwitchedIn(p));
     }
 
     private static void selectItemUsages(ActiveBattlePokemon pkmn, ResponseBuilder builder) {
@@ -134,17 +135,19 @@ public class ResponseBuilder {
     }
 
     public ResponseBuilder suggestSwitches(Function<Stream<BattlePokemon>, Stream<Choice<BattlePokemon>>> consumer) {
-        var actorSt = BattleStates.get(this.pkmn.getBattle()).getActorState(this.pkmn.getActor());
+        // var actorSt = BattleStates.get(this.pkmn.getBattle()).getActorState(this.pkmn.getActor());
 
         consumer.apply(this.switchCandidates.get()).forEach(choice -> {
             var response = new SwitchActionResponse(choice.value.getUuid());
 
             this.choices.add(new Choice<>(
                 choice.name, response, choice.weight, () -> {
-                    actorSt.setWillBeSwitchedIn(choice.value);
+                    // actorSt.setWillBeSwitchedIn(choice.value);
+                    choice.value.setWillBeSwitchedIn(true);
 
                     if(this.pkmn.hasPokemon()) {
-                        actorSt.setWillBeSwitchedIn(this.pkmn.getBattlePokemon(), false);
+                        // actorSt.setWillBeSwitchedIn(this.pkmn.getBattlePokemon(), false);
+                        this.pkmn.getBattlePokemon().setWillBeSwitchedIn(false);
                     }
                 }));
         });
