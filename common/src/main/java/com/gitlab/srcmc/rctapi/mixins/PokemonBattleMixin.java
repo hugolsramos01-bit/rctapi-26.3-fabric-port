@@ -112,7 +112,7 @@ public abstract class PokemonBattleMixin {
             }
 
             var actors = Streams.stream(this.getActors()).filter(a -> a.getPokemonList().stream().anyMatch(p -> p.getHealth() > 0)).toList();
-            var readyToInput = this.getDispatches().size() == 0 && this.getAfterDispatches().size() == 0 && actors.stream().allMatch(a -> (!a.getMustChoose() || a instanceof AIBattleActor) && (!a.getResponses().isEmpty() || a.getRequest() == null || a.getRequest().getWait()));
+            var readyToInput = actors.stream().allMatch(a -> (!a.getMustChoose() || a instanceof AIBattleActor) && (!a.getResponses().isEmpty() || a.getRequest() == null || a.getRequest().getWait()));
 
             if(readyToInput && this.getCaptureActions().isEmpty()) {
                 actors.stream().forEach(a -> {
