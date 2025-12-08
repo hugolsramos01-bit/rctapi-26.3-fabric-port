@@ -30,7 +30,6 @@ import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.ShowdownActionRequest;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
-import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.ai.utils.AIBattleActorIdent;
 
 import kotlin.Unit;
@@ -63,7 +62,7 @@ public abstract class AIBattleActorMixin extends BattleActor {
 
         if(request != null) {
             if(this.requests.contains(request)) {
-                ModCommon.LOG.warn("canceled duplicate choice request: " + request); // TODO: remove warn?
+                // ModCommon.LOG.warn("canceled duplicate choice request: " + request);
             } else {
                 this.requests.add(request);
                 this.battle.dispatchGo(() -> {
