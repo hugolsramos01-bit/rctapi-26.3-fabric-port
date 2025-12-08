@@ -23,6 +23,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
+import com.cobblemon.mod.common.pokemon.properties.BattleCloneProperty;
+import com.cobblemon.mod.common.pokemon.properties.UncatchableProperty;
 import org.jetbrains.annotations.NotNull;
 import com.cobblemon.mod.common.CobblemonSounds;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
@@ -542,12 +546,24 @@ public class BattleManager {
         return new BattleSide(battleActors.toArray(new BattleActor[battleActors.size()]));
     }
 
-    private static List<BattlePokemon> toBattlePokemons(Pokemon... pokemons) {
-        return toBattlePokemons(false, pokemons);
+    private static List<BattlePokemon> toBattlePokemons(boolean isPlayer, Pokemon... pokemons) {
+        return toBattlePokemons(isPlayer, false, pokemons);
     }
 
-    private static List<BattlePokemon> toBattlePokemons(boolean clone, Pokemon... pokemons) {
+    private static List<BattlePokemon> toBattlePokemons(boolean isPlayer, boolean clone, Pokemon... pokemons) {
         var battlePokemons = new ArrayList<BattlePokemon>();
+        PlayerPartyStore tempPlayerStore = null;
+        // The player owner UUID is obtained from the player storage.
+        // Hence, we need a temporary player storage to mark the pokemon
+        // as player owned if we clone the pokemon, this is to avoid
+        // cloned player pokemon dropping their own items upon death,
+        // thus allowing item duplication.
+        if (isPlayer && clone) {
+            var playerUUID = pokemons[0].getOwnerUUID();
+            if (playerUUID == null)
+                throw new NullPointerException("Player UUID doesn't exist");
+            tempPlayerStore = new PlayerPartyStore(playerUUID);
+        }
 
         for(var pokemon : pokemons) {
             if(!pokemon.isFainted()) {
@@ -555,8 +571,11 @@ public class BattleManager {
                 Function1<? super PokemonEntity, Unit> post;
 
                 if(clone) {
-                    effected = new Pokemon();
-                    effected.copyFrom(pokemon);
+                    effected = pokemon.clone(true, null);
+                    BattleCloneProperty.INSTANCE.isBattleClone().apply(effected);
+                    UncatchableProperty.INSTANCE.uncatchable().apply(effected);
+                    if (isPlayer) tempPlayerStore.add(effected);
+
                     post = entity -> { entity.recallWithAnimation(); return Unit.INSTANCE; };
                 } else {
                     effected = pokemon;
@@ -575,8 +594,9 @@ public class BattleManager {
     }
 
     private static BattleActor toBattleActor(boolean clone, TrainerPlayer participant) {
-        var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(clone, participant.getTeam()));
+        var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(true, clone, participant.getTeam()));
         actor.setBattleTheme(CobblemonSounds.PVN_BATTLE.getLocation()); // TODO: look up trainer battle theme first
+
         return actor;
     }
 
@@ -584,7 +604,7 @@ public class BattleManager {
         return new TrainerEntityBattleActor(
             participant.getName(), participant.getEntity(),
             participant.getEntity().getUUID(),
-            toBattlePokemons(true, participant.getTeam()),
+            toBattlePokemons(false, true, participant.getTeam()),
             participant.getBag().clone(),
             participant.getBattleAI());
     }
