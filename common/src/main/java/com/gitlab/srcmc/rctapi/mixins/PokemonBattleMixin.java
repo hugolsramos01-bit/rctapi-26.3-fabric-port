@@ -95,6 +95,17 @@ public abstract class PokemonBattleMixin {
     //     }
     // }
 
+    // initialized in all constructors
+    private PokemonBattle self;
+
+    /**
+     * Keep a reference of this from type PokemonBattle to avoid repeated casting.
+     */
+    @Inject(method = "<init>*", at = @At("TAIL"), remap = false)
+    private void inject$init(CallbackInfo ci) {
+        this.self = (PokemonBattle)(Object)this;
+    }
+
     /**
      * It is possible that actors may not need to make a choice yet also don't
      * have any responses in queue (ShowdownActionRequest#getWait() == true).
@@ -104,7 +115,7 @@ public abstract class PokemonBattleMixin {
      */
     @Inject(method = "checkForInputDispatch", at = @At("HEAD"), remap = false, cancellable = true)
     private void injectCheckForInputDispatch(CallbackInfo ci) {
-        if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
+        if(BattleState.findFirst(this.self) != null) {
             if(this.checkForfeit()) {
                 ci.cancel();
                 return;

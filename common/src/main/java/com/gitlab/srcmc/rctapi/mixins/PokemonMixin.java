@@ -20,6 +20,7 @@ package com.gitlab.srcmc.rctapi.mixins;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.cobblemon.mod.common.pokemon.Pokemon;
@@ -34,13 +35,24 @@ import net.minecraft.world.entity.LivingEntity;
  */
 @Mixin(Pokemon.class)
 public abstract class PokemonMixin {
+    // initialized in all constructors
+    private Pokemon self;
+
+    /**
+     * Keep a reference of this from type Pokemon to avoid repeated casting.
+     */
+    @Inject(method = "<init>*", at = @At("TAIL"), remap = false)
+    private void inject$init(CallbackInfo ci) {
+        this.self = (Pokemon)(Object)this;
+    }
+
+
     @Inject(method = "getOwnerEntity", at = @At("RETURN"), cancellable = true, remap = false)
     private void injectGetOwnerEntity(CallbackInfoReturnable<LivingEntity> cir) {
         if(cir.getReturnValue() == null) {
-            var self = (Pokemon)(Object)this;
             Trainer npc;
 
-            if((npc = RCTApi.getInstances().map(e -> e.getValue().getTrainerRegistry().getByOT(self)).dropWhile(n -> n == null).findFirst().orElse(null)) != null) {
+            if((npc = RCTApi.getInstances().map(e -> e.getValue().getTrainerRegistry().getByOT(this.self)).dropWhile(n -> n == null).findFirst().orElse(null)) != null) {
                 cir.setReturnValue(npc.getEntity());
             }
         }
