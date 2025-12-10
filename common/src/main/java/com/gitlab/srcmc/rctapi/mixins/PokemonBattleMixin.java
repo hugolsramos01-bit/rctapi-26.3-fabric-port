@@ -27,12 +27,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
-import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
 import com.cobblemon.mod.common.battles.BattleCaptureAction;
 import com.cobblemon.mod.common.battles.BattleFormat;
 import com.cobblemon.mod.common.battles.dispatch.BattleDispatch;
+import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 import com.google.common.collect.Streams;
 
@@ -70,38 +70,38 @@ public abstract class PokemonBattleMixin {
     abstract void checkForInputDispatch();
 
     // to detect if dispatched actions have completed
-    private int _prevDispatches, _prevAfterDispatches;
+    // private int _prevDispatches, _prevAfterDispatches;
 
     /**
      * Battles did in certain circumstances execute actions out of order (?), which appears to
      * be related to the timing of checkForInputDispatches(). To avoid this a check is now
      * only made (possible) whenever all dispatched actions have completed (workaround).
      */
-    @Inject(method = "tick", at = @At("TAIL"), remap = false)
-    private void inject$tick(CallbackInfo ci) {
-        if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
-            var hadDispatches = this._prevDispatches != 0 || this._prevAfterDispatches != 0;
+    // @Inject(method = "tick", at = @At("TAIL"), remap = false)
+    // private void inject$tick(CallbackInfo ci) {
+    //     var hadDispatches = this._prevDispatches != 0 || this._prevAfterDispatches != 0;
 
-            if(this._prevDispatches != this.getDispatches().size()) {
-                this._prevDispatches = this.getDispatches().size();
-            }
+    //     if(this._prevDispatches != this.getDispatches().size()) {
+    //         this._prevDispatches = this.getDispatches().size();
+    //     }
 
-            if(this._prevAfterDispatches != this.getAfterDispatches().size()) {
-                this._prevAfterDispatches = this.getAfterDispatches().size();
-            }
+    //     if(this._prevAfterDispatches != this.getAfterDispatches().size()) {
+    //         this._prevAfterDispatches = this.getAfterDispatches().size();
+    //     }
 
-            if(hadDispatches && this._prevDispatches == 0 && this._prevAfterDispatches == 0) {
-                this.checkForInputDispatch();
-            }
-        }
-    }
+    //     if(hadDispatches && this._prevDispatches == 0 && this._prevAfterDispatches == 0) {
+    //         if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
+    //             this.checkForInputDispatch();
+    //         }
+    //     }
+    // }
 
     /**
      * It is possible that actors may not need to make a choice yet also don't
      * have any responses in queue (ShowdownActionRequest#getWait() == true).
      * For example in multi-battles if pokemon faint on both sides except for
-     * one player actor (can be tested with 'Earthquake'). Also adjusted
-     * 'readyForInput' condition (e.g. requires now empty dispatches).
+     * one player actor (can be tested with 'Earthquake'). Also sligthly adjusted
+     * 'readyForInput' condition.
      */
     @Inject(method = "checkForInputDispatch", at = @At("HEAD"), remap = false, cancellable = true)
     private void injectCheckForInputDispatch(CallbackInfo ci) {
@@ -112,15 +112,17 @@ public abstract class PokemonBattleMixin {
             }
 
             var actors = Streams.stream(this.getActors()).filter(a -> a.getPokemonList().stream().anyMatch(p -> p.getHealth() > 0)).toList();
-            var readyToInput = actors.stream().allMatch(a -> (!a.getMustChoose() || a instanceof AIBattleActor) && (!a.getResponses().isEmpty() || a.getRequest() == null || a.getRequest().getWait()));
+            // var readyToInput = actors.stream().allMatch(a -> (!a.getMustChoose() || a instanceof AIBattleActor) && (!a.getResponses().isEmpty() || a.getRequest() == null || a.getRequest().getWait()));
+            var readyToInput = actors.stream().allMatch(a -> !a.getMustChoose() && (!a.getResponses().isEmpty() || a.getRequest() == null || a.getRequest().getWait()));
+            ModCommon.LOG.info("## CHECK FOR INPUT DISPATCH: " + readyToInput);
+            actors.stream().forEach(a -> ModCommon.LOG.info("  " + a.getName().getString() + ", " + a.getMustChoose() + ", " + a.getResponses().size() + ", " + a.getRequest() + ", wait: " + (a.getRequest() == null ? "<null>" : a.getRequest().getWait())));
 
             if(readyToInput && this.getCaptureActions().isEmpty()) {
                 actors.stream().forEach(a -> {
                     if(!a.getResponses().isEmpty()) {
                         a.writeShowdownResponse(); // sets request to null
-                    } else if(a.getRequest() != null && a.getRequest().getWait()) {
+                    } else {
                         a.setRequest(null);
-                        a.getResponses().clear();
                     }
                 });
             }

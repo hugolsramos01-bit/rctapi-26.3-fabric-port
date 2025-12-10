@@ -30,9 +30,8 @@ import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.ShowdownActionRequest;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
+import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.ai.utils.AIBattleActorIdent;
-
-import kotlin.Unit;
 
 @Mixin(AIBattleActor.class)
 @Implements(@Interface(iface = AIBattleActorIdent.class, prefix = "proxy$"))
@@ -52,38 +51,21 @@ public abstract class AIBattleActorMixin extends BattleActor {
      * the ai ends up with multiple different responses for the
      * same request.
      * 
-     * Invocation of onChoiceRequested is dispatched to the battle to
-     * ensure active battle pokemon of ai battles actors are updated
-     * before further requests are made (at least thats the idea).
+     * Runs another check for input dispatch after ai made a choice.
      */
     @Intrinsic(displace = true)
-    private void proxy$onChoiceRequested() {
+    public void proxy$onChoiceRequested() {
         var request = this.getRequest();
 
         if(request != null) {
-            if(this.requests.contains(request)) {
-                // ModCommon.LOG.warn("canceled duplicate choice request: " + request);
+            if(this.requests.add(request)) {
+                this.onChoiceRequested();
             } else {
-                this.requests.add(request);
-                this.battle.dispatchGo(() -> {
-                    this.onChoiceRequested();
-                    return Unit.INSTANCE;
-                });
+                ModCommon.LOG.warn("canceled duplicate choice request: " + request);
+                this.setMustChoose(request != null && !request.getWait() && this.getResponses().isEmpty());
             }
+            
+            this.battle.checkForInputDispatch();
         }
     }
-
-    // @Inject(method = "onChoiceRequested", at = @At("HEAD"), remap = false, cancellable = true)
-    // private void inject$onChoiceRequested(CallbackInfo ci) {
-    //     var request = this.getRequest();
-
-    //     if(request != null) {
-    //         if(this.requests.contains(request)) {
-    //             ModCommon.LOG.warn("canceled duplicate choice request: " + request); // TODO: remove warn?
-    //             ci.cancel();
-    //         } else {
-    //             this.requests.add(request);
-    //         }
-    //     }
-    // }
 }

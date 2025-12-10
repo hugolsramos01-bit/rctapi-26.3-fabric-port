@@ -30,6 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
+import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.ai.utils.BattleStates;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 
@@ -49,9 +50,20 @@ public abstract class BattleActorMixin {
     @Shadow(remap = false)
     abstract UUID getUuid();
 
+    // DEBUG
+    @Inject(method = "upkeep", at = @At("HEAD"), remap = false, cancellable = true)
+    private void injectUpkeep(CallbackInfo ci) {
+        var self = (BattleActor)(Object)this;
+        ModCommon.LOG.info("UPKEEP: " + self.getName().getString() + ", " + this.getBattle().getTurn());
+    }
+
     // Updates active pokemon turn state.
     @Inject(method = "turn", at = @At("HEAD"), remap = false, cancellable = true)
     private void injectTurn(CallbackInfo ci) {
+        // DEBUG
+        var self = (BattleActor)(Object)this;
+        ModCommon.LOG.info("TURN: " + self.getName().getString() + ", " + this.getBattle().getTurn());
+
         if(BattleState.findFirst(this.getBattle()) != null) {
             var bs = BattleStates.get(this.getBattle());
             this.getActivePokemon().stream()

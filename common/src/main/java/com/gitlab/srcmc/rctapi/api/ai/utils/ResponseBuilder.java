@@ -65,13 +65,14 @@ public class ResponseBuilder {
 
     public static ResponseBuilder create(ActiveBattlePokemon pkmn, ShowdownMoveset moveset, boolean forceSwitch) {
         var builder = new ResponseBuilder();
+        var request = pkmn.getActor().getRequest();
         builder.mustChoose = pkmn.getActor().getMustChoose();
         builder.forceSwitch = forceSwitch;
         builder.forceMove = false;
         builder.moveset = moveset;
         builder.pkmn = pkmn;
 
-        if(forceSwitch || !pkmn.getActor().getRequest().getForceSwitch().contains(true)) {
+        if(!request.getWait() && (forceSwitch || !request.getForceSwitch().contains(true))) {
             if(!builder.forceSwitch) {
                 if(pkmn.hasPokemon()) {
                     selectMoves(pkmn, builder); // might set builder.forceMove to true
