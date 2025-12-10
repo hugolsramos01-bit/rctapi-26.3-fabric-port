@@ -32,6 +32,7 @@ import com.cobblemon.mod.common.battles.ShowdownActionRequest;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.ai.utils.AIBattleActorIdent;
+import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 
 @Mixin(AIBattleActor.class)
 @Implements(@Interface(iface = AIBattleActorIdent.class, prefix = "proxy$"))
@@ -55,17 +56,21 @@ public abstract class AIBattleActorMixin extends BattleActor {
      */
     @Intrinsic(displace = true)
     public void proxy$onChoiceRequested() {
-        var request = this.getRequest();
+        if(BattleState.findFirst(this.battle) != null) {
+            var request = this.getRequest();
 
-        if(request != null) {
-            if(this.requests.add(request)) {
-                this.onChoiceRequested();
-            } else {
-                ModCommon.LOG.warn("canceled duplicate choice request: " + request);
-                this.setMustChoose(request != null && !request.getWait() && this.getResponses().isEmpty());
+            if(request != null) {
+                if(this.requests.add(request)) {
+                    this.onChoiceRequested();
+                } else {
+                    ModCommon.LOG.warn("canceled duplicate choice request: " + request);
+                    this.setMustChoose(request != null && !request.getWait() && this.getResponses().isEmpty());
+                }
+                
+                this.battle.checkForInputDispatch();
             }
-            
-            this.battle.checkForInputDispatch();
+        } else {
+            this.onChoiceRequested(); // base Cobblemon implementation
         }
     }
 }

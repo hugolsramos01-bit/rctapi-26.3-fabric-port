@@ -40,7 +40,7 @@ public abstract class TransformInstructionMixin {
      */
     @Inject(method = "invoke", at = @At("TAIL"), remap = false)
     private void injectInvoke(PokemonBattle battle, CallbackInfo ci) {
-            if(BattleState.findFirst(battle) != null) {
+        if(BattleState.findFirst(battle) != null) {
             var pkmn = this.getMessage().battlePokemon(0, battle);
             var target = this.getMessage().battlePokemon(1, battle);
             BattleStates.get(battle).getPokemonState(pkmn).setTransformation(target);
