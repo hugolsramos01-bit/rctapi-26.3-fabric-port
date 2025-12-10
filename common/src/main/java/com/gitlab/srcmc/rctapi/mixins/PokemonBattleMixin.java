@@ -32,7 +32,6 @@ import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
 import com.cobblemon.mod.common.battles.BattleCaptureAction;
 import com.cobblemon.mod.common.battles.BattleFormat;
 import com.cobblemon.mod.common.battles.dispatch.BattleDispatch;
-import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 import com.google.common.collect.Streams;
 
@@ -114,8 +113,6 @@ public abstract class PokemonBattleMixin {
             var actors = Streams.stream(this.getActors()).filter(a -> a.getPokemonList().stream().anyMatch(p -> p.getHealth() > 0)).toList();
             // var readyToInput = actors.stream().allMatch(a -> (!a.getMustChoose() || a instanceof AIBattleActor) && (!a.getResponses().isEmpty() || a.getRequest() == null || a.getRequest().getWait()));
             var readyToInput = actors.stream().allMatch(a -> !a.getMustChoose() && (!a.getResponses().isEmpty() || a.getRequest() == null || a.getRequest().getWait()));
-            ModCommon.LOG.info("## CHECK FOR INPUT DISPATCH: " + readyToInput);
-            actors.stream().forEach(a -> ModCommon.LOG.info("  " + a.getName().getString() + ", " + a.getMustChoose() + ", " + a.getResponses().size() + ", " + a.getRequest() + ", wait: " + (a.getRequest() == null ? "<null>" : a.getRequest().getWait())));
 
             if(readyToInput && this.getCaptureActions().isEmpty()) {
                 actors.stream().forEach(a -> {

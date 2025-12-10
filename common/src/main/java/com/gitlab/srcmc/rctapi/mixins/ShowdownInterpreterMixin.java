@@ -29,7 +29,6 @@ import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.ShowdownInterpreter;
-import com.gitlab.srcmc.rctapi.ModCommon;
 
 @Mixin(ShowdownInterpreter.class)
 public abstract class ShowdownInterpreterMixin {
@@ -69,8 +68,6 @@ public abstract class ShowdownInterpreterMixin {
      */
     @Inject(method = "interpretMessage", at = @At("HEAD"), remap = false, cancellable = true)
     private void inject$interpretMessage(UUID battleId, String message, CallbackInfo ci) {
-        ModCommon.LOG.info("SHOWDOWN MESSAGE:\n" + message);
-        
         // Check key map and use function if matching
         if(message.startsWith("{\"winner\":\"")) {
             // The post-win message is something we don't care about just yet. It's basically a summary of what happened in the battle.
