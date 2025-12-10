@@ -34,6 +34,8 @@ import com.gitlab.srcmc.rctapi.api.ai.utils.BattleEffects;
 import com.gitlab.srcmc.rctapi.api.ai.utils.BattleStates;
 import com.gitlab.srcmc.rctapi.api.battle.BattleManager;
 import com.gitlab.srcmc.rctapi.api.trainer.TrainerNPC;
+import com.gitlab.srcmc.rctapi.api.util.Tasks;
+
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.server.MinecraftServer;
 
@@ -43,6 +45,7 @@ import net.minecraft.server.MinecraftServer;
 public class ModCommon {
     public static final String MOD_ID = "rctapi";
     public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
+    public static final Tasks SERVER_TASKS = new Tasks();
     private static IModLoader modLoader = modId -> false;
 
     public static void init(IModLoader modLoader) {
@@ -64,6 +67,7 @@ public class ModCommon {
 
     static void handleServerTick(MinecraftServer server) {
         BattleManager.tick();
+        SERVER_TASKS.execute();
     }
 
     static void handleTerastallization(TerastallizationEvent e) {
