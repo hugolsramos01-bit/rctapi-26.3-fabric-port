@@ -26,7 +26,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.cobblemon.mod.common.api.battles.interpreter.BattleMessage;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.battles.interpreter.instructions.MoveInstruction;
-import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.ai.utils.MoveType;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 
@@ -53,7 +52,7 @@ public abstract class MoveInstructionMixin {
                 if(from != null && to != null && mv != null) {
                     MoveType.handle(mv.toLowerCase().replaceAll("[^a-z0-9]", ""), from, to);
                 } else {
-                    ModCommon.LOG.warn("unexpected message: " + message.getRawMessage());
+                    // ModCommon.LOG.warn("unexpected message: " + message.getRawMessage());
                 }
             }
         }

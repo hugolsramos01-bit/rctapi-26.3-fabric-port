@@ -61,8 +61,8 @@ public abstract class ShowdownInterpreterMixin {
      * 
      * To circumvent this issue the handlers are still scheduled to be executed on the
      * server but maintained in a custom (thread-safe) queue. It is unclear how this will
-     * affect other battle formats (e.g. PvP) or battles from trainers systems of other
-     * mods. For this reason this change is confined to battles started by rctapi.
+     * affect other battle formats (e.g. PvP) or battles from trainer systems of other
+     * mods. For this reason this change is restricted to battles started by rctapi only.
      */
     @Inject(method = "interpretMessage", at = @At("HEAD"), remap = false, cancellable = true)
     private void inject$interpretMessage(UUID battleId, String message, CallbackInfo ci) {
@@ -76,7 +76,6 @@ public abstract class ShowdownInterpreterMixin {
                 ci.cancel();
                 return;
             }
-
 
             battle.getShowdownMessages().add(message);
             ModCommon.SERVER_TASKS.register(() -> this.interpret(battle, message)); // custom queue of tasks that are executed on the server each tick

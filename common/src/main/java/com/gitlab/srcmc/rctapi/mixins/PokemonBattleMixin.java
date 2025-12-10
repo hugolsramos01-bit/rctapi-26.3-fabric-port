@@ -68,33 +68,6 @@ public abstract class PokemonBattleMixin {
     @Shadow(remap = false)
     abstract void checkForInputDispatch();
 
-    // to detect if dispatched actions have completed
-    // private int _prevDispatches, _prevAfterDispatches;
-
-    /**
-     * Battles did in certain circumstances execute actions out of order (?), which appears to
-     * be related to the timing of checkForInputDispatches(). To avoid this a check is now
-     * only made (possible) whenever all dispatched actions have completed (workaround).
-     */
-    // @Inject(method = "tick", at = @At("TAIL"), remap = false)
-    // private void inject$tick(CallbackInfo ci) {
-    //     var hadDispatches = this._prevDispatches != 0 || this._prevAfterDispatches != 0;
-
-    //     if(this._prevDispatches != this.getDispatches().size()) {
-    //         this._prevDispatches = this.getDispatches().size();
-    //     }
-
-    //     if(this._prevAfterDispatches != this.getAfterDispatches().size()) {
-    //         this._prevAfterDispatches = this.getAfterDispatches().size();
-    //     }
-
-    //     if(hadDispatches && this._prevDispatches == 0 && this._prevAfterDispatches == 0) {
-    //         if(BattleState.findFirst((PokemonBattle)(Object)this) != null) {
-    //             this.checkForInputDispatch();
-    //         }
-    //     }
-    // }
-
     // initialized in all constructors
     private PokemonBattle self;
 
@@ -122,7 +95,6 @@ public abstract class PokemonBattleMixin {
             }
 
             var actors = Streams.stream(this.getActors()).filter(a -> a.getPokemonList().stream().anyMatch(p -> p.getHealth() > 0)).toList();
-            // var readyToInput = actors.stream().allMatch(a -> (!a.getMustChoose() || a instanceof AIBattleActor) && (!a.getResponses().isEmpty() || a.getRequest() == null || a.getRequest().getWait()));
             var readyToInput = actors.stream().allMatch(a -> !a.getMustChoose() && (!a.getResponses().isEmpty() || a.getRequest() == null || a.getRequest().getWait()));
 
             if(readyToInput && this.getCaptureActions().isEmpty()) {
