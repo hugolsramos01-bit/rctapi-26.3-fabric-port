@@ -412,8 +412,8 @@ public class BattleManager {
     }
 
     /**
-     * Retrieves a unmodiable collection of all {@link BattleState}s of all ongoing
-     * {@link PokemonBattle}s that were previously started with {@link
+     * Retrieves a unmodifiable collection of all {@link BattleState}s for all
+     * ongoing {@link PokemonBattle}s that were previously started with {@link
      * BattleManager#startBattle(List, List, BattleFormat, BattleRules)}.
      * 
      * @return Collection of active {@link BattleState}s.

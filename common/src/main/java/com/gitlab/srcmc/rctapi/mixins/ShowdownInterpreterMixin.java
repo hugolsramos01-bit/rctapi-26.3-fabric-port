@@ -53,7 +53,7 @@ public abstract class ShowdownInterpreterMixin {
      * It is not entirely clear how these two things are related to each other but the
      * only potential point of failure I could make out was somewhere inbetween the
      * handlers getting scheduled for execution on the server and them actually being
-     * executed (i.e.e runOnServer() which invokes sever.execute()).
+     * executed (i.e. runOnServer() which invokes server.execute()).
      * 
      * In practice this method is only invoked on the servers main-thread anyway so the
      * expected behaviour would be for the scheduled handlers to be executed immediately.
@@ -63,9 +63,6 @@ public abstract class ShowdownInterpreterMixin {
      * server but maintained in a custom (thread-safe) queue. It is unclear how this will
      * affect other battle formats (e.g. PvP) or battles from trainers systems of other
      * mods. For this reason this change is confined to battles started by rctapi.
-     * 
-     * TODO: Actually implement a custom queue. Handlers are currently executed immediately
-     * in the same thread.
      */
     @Inject(method = "interpretMessage", at = @At("HEAD"), remap = false, cancellable = true)
     private void inject$interpretMessage(UUID battleId, String message, CallbackInfo ci) {
@@ -88,7 +85,7 @@ public abstract class ShowdownInterpreterMixin {
         }
 
         battle.getShowdownMessages().add(message);
-        this.interpret(battle, message);
+        ModCommon.SERVER_TASKS.register(() -> this.interpret(battle, message)); // custom queue of tasks that are executed on the server each tick
         ci.cancel();
     }
 }
