@@ -29,6 +29,7 @@ import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.battles.ShowdownInterpreter;
+import com.gitlab.srcmc.rctapi.ModCommon;
 
 @Mixin(ShowdownInterpreter.class)
 public abstract class ShowdownInterpreterMixin {
