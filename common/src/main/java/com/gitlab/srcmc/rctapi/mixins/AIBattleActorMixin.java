@@ -64,9 +64,8 @@ public abstract class AIBattleActorMixin extends BattleActor {
                 } else {
                     // ModCommon.LOG.warn("canceled duplicate choice request: " + request);
                     this.setMustChoose(request != null && !request.getWait() && this.getResponses().isEmpty());
+                    this.battle.checkForInputDispatch();
                 }
-                
-                this.battle.checkForInputDispatch();
             }
         } else {
             this.onChoiceRequested(); // base Cobblemon implementation

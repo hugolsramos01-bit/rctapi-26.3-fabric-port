@@ -28,10 +28,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
+import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
+import com.cobblemon.mod.common.battles.ShowdownActionRequest;
 import com.gitlab.srcmc.rctapi.api.ai.utils.BattleStates;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
+
+import kotlin.Unit;
 
 /**
  * Restricts usage of bag items based on configurable limits per battle.
@@ -48,6 +52,36 @@ public abstract class BattleActorMixin {
 
     @Shadow(remap = false)
     abstract UUID getUuid();
+
+    @Shadow(remap = false)
+    abstract void setMustChoose(boolean mustChoose);
+
+    // initialized in all constructors
+    private BattleActor self;
+
+    /**
+     * Keep a reference of this from type BattleActor to avoid repeated casting.
+     */
+    @Inject(method = "<init>*", at = @At("TAIL"), remap = false)
+    private void inject$init(CallbackInfo ci) {
+        this.self = (BattleActor)(Object)this;
+    }
+
+    // Dispatches the update of 'mustChoose = true' for ai battle actors
+    // instead of setting it immediately. This avoids possible softlocks
+    // in the upkeep phase of multi-battles.
+    @Inject(method = "upkeep", at = @At("TAIL"), remap = false)
+    private void injectUpkeep(CallbackInfo ci) {
+        if(BattleState.findFirst(this.getBattle()) != null) {
+            if(this.self instanceof AIBattleActor) {
+                this.setMustChoose(false);
+                this.getBattle().dispatchGo(() -> {
+                    this.setMustChoose(true);
+                    return Unit.INSTANCE;
+                });
+            }
+        }
+    }
 
     // Updates active pokemon turn state.
     @Inject(method = "turn", at = @At("HEAD"), remap = false, cancellable = true)
