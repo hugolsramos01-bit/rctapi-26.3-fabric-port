@@ -275,7 +275,7 @@ metadata=$(echo "{
     \"changelogType\": \"markdown\",
     \"gameVersions\": [$minecraft_version_ids],
     \"releaseType\": \"$release_type\",
-    \"modLoaderTypes\": [$(modLoaderTypeId $mod_loader)]
+    \"modLoaderType\": [$(modLoaderTypeId $mod_loader)]
 }" | jq .)
 
         mod_archive="./$mod_loader/build/libs/$mod_id-$mod_loader-$minecraft_version-$mod_version.jar"
