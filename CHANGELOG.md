@@ -1,10 +1,10 @@
 # Changelog
 
-## [0.14.4-beta] - 2025-12-07
+## [0.14.4-beta] - 2025-12-11
 
 **Fixed:**
 
-- *#92* Tweaked Cobblemon battle action dispatch logic and some other stuff to avoid issues related to battles getting executing actions in the wrong order, causing all sorts of mayham (often caused by trainers switching pokemon). This change will only apply to battles started by rctapi
+- *#92* Workaround to avoid issue with the Cobblemon showdown interpreter leading to battle instructions getting executed in the wrong order (most commonly triggered by switched-in trainer pokemon getting immediately knocked out). This changes is restricted to battles started by rctapi.
 
 **Removed:**
 
