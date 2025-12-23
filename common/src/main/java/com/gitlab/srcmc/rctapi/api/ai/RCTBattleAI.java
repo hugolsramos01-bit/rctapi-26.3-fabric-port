@@ -218,10 +218,11 @@ public class RCTBattleAI implements BattleAI {
 
     private static final int STATUS_WEIGHT = 2;
     private static final int STAT_BOOSTS_WEIGHT = 3;
-    private static final int TYPE_EFFECTIVENESS_WEIGHT = 8;
+    private static final int TYPE_EFFECTIVENESS_WEIGHT = 9;
     private static final int STATS_WEIGHT = 6;
     private static final int HEALTH_WEIGHT = 4;
     private static final double ON_FIELD_FACTOR = 6;
+    private static final double SWITCH_EVAL_FACTOR = 0.625;
     private static final double MAX_TYPE_EFFECTIVENESS = 4.0;
     private static final double ATK_DEF_RATIO = 2;
 
@@ -321,9 +322,9 @@ public class RCTBattleAI implements BattleAI {
             + "\n  DELTA: %.2f, RNG: %.2f, RATING: %.2f, RATING_FN: %.2f",
             fhRel, thRel, d,
             deltas.getWeightedSum(), deltas.getTotalWeight(),
-            delta, deltaRng, rating, rating * (1.0 - (1.0 - rating) * 0.75)));
+            delta, deltaRng, rating, rating * (1.0 - (1.0 - rating) * SWITCH_EVAL_FACTOR)));
 
-        return rating * (1.0 - (1.0 - rating) * 0.75);
+        return rating * (1.0 - (1.0 - rating) * SWITCH_EVAL_FACTOR);
     }
 
     private double rngSin() {
