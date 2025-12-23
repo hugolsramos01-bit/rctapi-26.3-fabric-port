@@ -2,13 +2,18 @@
 
 ## [0.14.5-beta] - 2025-12-23
 
+**Added:**
+
+- *#97* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
+
 **Changed:**
 
-- *#95* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
-- *#94* Increased priority of some mixins (to avoid potential conflicts)
+- *#96* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
+- *#95* Increased priority of some mixins (to avoid potential conflicts)
 
 **Fixed:**
 
+- *#94* Duplicate error messages when failing to start a battle
 - *#93* `gimmicks` property of pokemon (tera, dynamax, gmax) not getting applied in battle
 
 ## [0.14.4-beta] - 2025-12-11

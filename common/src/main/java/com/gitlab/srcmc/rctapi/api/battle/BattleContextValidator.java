@@ -63,23 +63,36 @@ public class BattleContextValidator {
             }
         }
 
+        for(var trainers : List.of(context.getParticipants1(), context.getParticipants2())) {
+            for(var trainer : trainers) {
+                var it = RCTApi.getInstances().map(e -> e.getValue()).iterator();
+
+                while(it.hasNext()) {
+                    var bm = it.next().getBattleManager();
+                    var bs = bm.getStates().stream().filter(b -> b.isParticipating(trainer)).findFirst().orElse(null);
+
+                    if(bs != null) {
+                        var actor = bs.getBattle().getActor(trainer.getEntity().getUUID());
+
+                        if(actor != null) {
+                            errors.getParticipantErrors().get(actor).add(AlreadyInBattleError.Companion.alreadyInBattle(actor));
+                        } else {
+                            // fallback
+                            errors.getGeneralErrors().add(BattleStartError.Companion.canceledByEvent(Component.literal(String.format("%s is already in a battle!", trainer.getName().getComponent().getString()))));
+                        }
+
+                        break;
+                    }
+                }
+            }
+        }
+
         for(var side : List.of(context.getBattleSide1(), context.getBattleSide2())) {
             if(side.getActors().length != actorsPersSide) {
                 errors.getGeneralErrors().add(BattleStartError.Companion.incorrectActorCount(actorsPersSide, side.getActors().length));
             }
 
             for(var actor : side.getActors()) {
-                var it = RCTApi.getInstances().map(e -> e.getValue()).iterator();
-
-                while(it.hasNext()) {
-                    var bm = it.next().getBattleManager();                    
-
-                    if(bm.getStates().stream().anyMatch(bs -> bs.getBattle().getActor(actor.getUuid()) != null)) {
-                        errors.getParticipantErrors().get(actor).add(AlreadyInBattleError.Companion.alreadyInBattle(actor));
-                        break;
-                    }
-                }
-
                 if(actor instanceof EntityBackedBattleActor entityBacked && entityBacked.getEntity() != null && !entityBacked.getEntity().getTags().contains(TrainerNPC.DUMMY_TAG) && entityBacked.getEntity().isAlive()) {
                     // TODO: Apparently doesn't work (does Cobblemon force tick the chunk?) -> potential workaround: check distance between actors?
                     if(!entityBacked.getEntity().level().isLoaded(entityBacked.getEntity().blockPosition())) {

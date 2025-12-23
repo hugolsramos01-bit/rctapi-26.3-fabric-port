@@ -129,6 +129,17 @@ public class BattleState {
     }
 
     /**
+     * Reports if the {@link Trainer} is participating in the battle associated to this
+     * state by checking if it is either contained by participants1 or participants2.
+     * 
+     * @param trainer {@link Trainer} to check for participation in the battle.
+     * @return True if trainer participates in the battle,
+     */
+    public boolean isParticipating(Trainer trainer) {
+        return this.participants1.contains(trainer) || this.participants2.contains(trainer);
+    }
+
+    /**
      * Retrieves the winning {@link Trainer} participants of the battle.
      * 
      * @return List of winning {@link Trainer} participants or empty list if battle has not ended.
