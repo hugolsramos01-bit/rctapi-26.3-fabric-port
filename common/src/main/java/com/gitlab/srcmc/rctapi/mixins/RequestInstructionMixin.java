@@ -41,7 +41,7 @@ public abstract class RequestInstructionMixin {
     /**
      * Resets actor related states for the next request.
      */
-    @Inject(method = "invoke", at = @At("HEAD"), remap = false, cancellable = true)
+    @Inject(method = "invoke", at = @At("HEAD"), remap = false)
     private void inject$invoke(PokemonBattle battle, CallbackInfo ci) {
         if(BattleState.findFirst(battle) != null) {
             BattleStates.get(battle).getActorState(this.getBattleActor()).nextRequest();

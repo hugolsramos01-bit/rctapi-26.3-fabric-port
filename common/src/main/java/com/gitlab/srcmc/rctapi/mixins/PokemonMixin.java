@@ -33,7 +33,7 @@ import net.minecraft.world.entity.LivingEntity;
  * Serves as hook between Cobblemons pokemon/trainer relation and trainers
  * registered by this api.
  */
-@Mixin(Pokemon.class)
+@Mixin(value = Pokemon.class, priority = 7777)
 public abstract class PokemonMixin {
     // initialized in all constructors
     private Pokemon self;
@@ -47,7 +47,7 @@ public abstract class PokemonMixin {
     }
 
 
-    @Inject(method = "getOwnerEntity", at = @At("RETURN"), cancellable = true, remap = false)
+    @Inject(method = "getOwnerEntity", at = @At("RETURN"), remap = false, cancellable = true)
     private void injectGetOwnerEntity(CallbackInfoReturnable<LivingEntity> cir) {
         if(cir.getReturnValue() == null) {
             Trainer npc;

@@ -39,7 +39,7 @@ import kotlin.Pair;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
 
-@Mixin(PokemonBattle.class)
+@Mixin(value = PokemonBattle.class, priority = 7777)
 public abstract class PokemonBattleMixin {
     @Shadow(remap = false)
     abstract BattleFormat getFormat();

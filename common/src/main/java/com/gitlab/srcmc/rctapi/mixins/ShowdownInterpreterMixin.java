@@ -31,7 +31,7 @@ import com.cobblemon.mod.common.battles.ShowdownInterpreter;
 import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 
-@Mixin(ShowdownInterpreter.class)
+@Mixin(value = ShowdownInterpreter.class, priority = 7777)
 public abstract class ShowdownInterpreterMixin {
     @Shadow(remap = false)
     public abstract void interpret(PokemonBattle battle, String message);
@@ -74,12 +74,11 @@ public abstract class ShowdownInterpreterMixin {
                 // The post-win message is something we don't care about just yet. It's basically a summary of what happened in the battle.
                 // Check /docs/example-post-win-message.json for its format.
                 ci.cancel();
-                return;
+            } else {
+                battle.getShowdownMessages().add(message);
+                ModCommon.SERVER_TASKS.register(() -> this.interpret(battle, message)); // custom queue of tasks that are executed on the server each tick
+                ci.cancel();
             }
-
-            battle.getShowdownMessages().add(message);
-            ModCommon.SERVER_TASKS.register(() -> this.interpret(battle, message)); // custom queue of tasks that are executed on the server each tick
-            ci.cancel();
         }
     }
 }

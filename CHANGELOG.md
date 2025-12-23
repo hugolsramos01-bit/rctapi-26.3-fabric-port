@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.14.5-beta] - 2025-12-23
+
+**Changed:**
+
+- *#93* Increased priority of some mixins (to avoid potential conflicts)
+
 ## [0.14.4-beta] - 2025-12-11
 
 **Fixed:**

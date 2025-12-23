@@ -41,7 +41,7 @@ import kotlin.Unit;
  * 
  * @see BagItemInstructionMixin
  */
-@Mixin(BattleActor.class)
+@Mixin(value = BattleActor.class, priority = 7777)
 public abstract class BattleActorMixin {
     @Shadow(remap = false)
     abstract PokemonBattle getBattle();
@@ -83,7 +83,7 @@ public abstract class BattleActorMixin {
     }
 
     // Updates active pokemon turn state.
-    @Inject(method = "turn", at = @At("HEAD"), remap = false, cancellable = true)
+    @Inject(method = "turn", at = @At("HEAD"), remap = false)
     private void injectTurn(CallbackInfo ci) {
         if(BattleState.findFirst(this.getBattle()) != null) {
             var bs = BattleStates.get(this.getBattle());
@@ -97,7 +97,7 @@ public abstract class BattleActorMixin {
     // battle actors. By the looks of it it shouldn't have any other than the desired
     // effect (especially since this injection only is effective in trainer battles
     // started by this api due to the check for a known battle state).
-    @Inject(method = "canFitForcedAction", at = @At("RETURN"), cancellable = true, remap = false)
+    @Inject(method = "canFitForcedAction", at = @At("RETURN"), remap = false, cancellable = true)
     private void injectCanFitForcedAction(CallbackInfoReturnable<Boolean> cir) {
         if(cir.getReturnValue()) {
             var battleState = BattleState.findFirst(this.getBattle());
