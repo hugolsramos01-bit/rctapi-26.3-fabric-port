@@ -4,7 +4,11 @@
 
 **Changed:**
 
-- *#93* Increased priority of some mixins (to avoid potential conflicts)
+- *#94* Increased priority of some mixins (to avoid potential conflicts)
+
+**Fixed:**
+
+- *#93* `gimmicks` property of pokemon (tera, dynamax, gmax) not getting applied in battle
 
 ## [0.14.4-beta] - 2025-12-11
 

@@ -19,6 +19,8 @@ package com.gitlab.srcmc.rctapi.api.trainer;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
+
 import org.jetbrains.annotations.NotNull;
 import com.cobblemon.mod.common.api.battles.model.ai.BattleAI;
 import com.cobblemon.mod.common.pokemon.OriginalTrainerType;
@@ -230,7 +232,7 @@ public class TrainerNPC implements Trainer {
      * Small utility to map available {@link Gimmicks} to pokemon from a {@link TrainerNPC}.
      */
     public static class GimmicksMap {
-        private Map<Pokemon, Gimmicks> map;
+        private Map<UUID, Gimmicks> map;
 
         public GimmicksMap() {
             this.map = new HashMap<>();
@@ -241,12 +243,12 @@ public class TrainerNPC implements Trainer {
         }
 
         public Pokemon to(Pokemon p, Gimmicks g) {
-            this.map.put(p, g);
+            this.map.put(p.getUuid(), g);
             return p;
         }
 
         public Gimmicks of(Pokemon p) {
-            return this.map.computeIfAbsent(p, k -> new Gimmicks());
+            return this.map.computeIfAbsent(p.getUuid(), k -> new Gimmicks());
         }
 
         @Override
