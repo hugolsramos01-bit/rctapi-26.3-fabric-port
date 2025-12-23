@@ -1,19 +1,20 @@
 # Changelog
 
-## [0.14.5-beta] - 2025-12-23
+## [0.14.5-beta] - 2025-12-24
 
 **Added:**
 
-- *#98* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
+- *#99* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
 
 **Changed:**
 
-- *#97* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
-- *#96* Increased priority of some mixins (to avoid potential conflicts)
-- *#95* Reworked rct battle ai switch evaluation
+- *#98* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
+- *#97* Increased priority of some mixins (to avoid potential conflicts)
+- *#96* Reworked rct battle ai switch evaluation
 
 **Fixed:**
 
+- *#95* Battle ai treating the user of the move `Block` as trapped, rather that the target
 - *#94* Duplicate error messages when failing to start a battle
 - *#93* `gimmicks` property of pokemon (tera, dynamax, gmax) not getting applied in battle
 
