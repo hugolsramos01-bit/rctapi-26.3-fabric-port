@@ -97,15 +97,6 @@ public class RCTBattleAI implements BattleAI {
                 var pkmnState = battleState.getPokemonState(pkmn.getBattlePokemon());
                 var gimmicks = trainer.getGimmicks().of(pkmn.getBattlePokemon().getOriginalPokemon());
 
-                moveset.setCanTerastallize(gimmicks.tera() != null
-                    && !actorState.hasGimmick(Gimmick.TERASTALLIZATION.getId())
-                    && !actorState.hasGimmick(Gimmick.MEGA_EVOLUTION.getId())
-                    && !pkmnState.has(Custom.MEGA)
-                    && !pkmnState.has(Custom.ZMOVE)
-                    && !moveset.getCanUltraBurst()
-                    && !moveset.getCanMegaEvo()
-                    && moveset.getCanZMove() == null ? gimmicks.tera() : null);
-
                 moveset.setCanDynamax(ModCommon.modLoader().isLoaded("mega_showdown")
                     && gimmicks.dynamax()
                     && !actorState.hasGimmick(Gimmick.DYNAMAX.getId())
@@ -114,6 +105,17 @@ public class RCTBattleAI implements BattleAI {
                     && !moveset.getCanUltraBurst()
                     && !moveset.getCanMegaEvo()
                     && moveset.getCanZMove() == null);
+
+                moveset.setCanTerastallize(gimmicks.tera() != null
+                    && !actorState.hasGimmick(Gimmick.TERASTALLIZATION.getId())
+                    && !actorState.hasGimmick(Gimmick.MEGA_EVOLUTION.getId())
+                    && !pkmnState.has(Custom.MEGA)
+                    && !pkmnState.has(Custom.ZMOVE)
+                    && !pkmnState.has(Custom.DYNAMAX)
+                    && !moveset.getCanDynamax()
+                    && !moveset.getCanUltraBurst()
+                    && !moveset.getCanMegaEvo()
+                    && moveset.getCanZMove() == null ? gimmicks.tera() : null);
 
                 if(!moveset.getCanDynamax()) {
                     moveset.setMaxMoves(null); // TODO: could this cause issues if transformation would be possible later?

@@ -4,6 +4,7 @@
 
 **Changed:**
 
+- *#95* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
 - *#94* Increased priority of some mixins (to avoid potential conflicts)
 
 **Fixed:**
