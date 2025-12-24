@@ -118,7 +118,7 @@ public enum MoveType {
         Map.<String, Evaluator>entry("kingsshield", (from, to, move) -> BattleStates.get(from.actor.battle).getPokemonState(from).has(BattleEffects.Custom.PROTECT) ? 0.15 : 1.0),
         Map.<String, Evaluator>entry("banefulbunker", (from, to, move) -> BattleStates.get(from.actor.battle).getPokemonState(from).has(BattleEffects.Custom.PROTECT) ? 0.15 : 1.0),
         Map.<String, Evaluator>entry("taunt", (from, to, move) -> BattleEffects.Pokemon.Volatile.taunt(to) ? 0 : 1.0),
-        //PARALYSIS https://bulbapedia.bulbagarden.net/wiki/Paralysis_(status_condition)#Prevention TODO: leafguard + harshsunlight, etc.
+        // PARALYSIS https://bulbapedia.bulbagarden.net/wiki/Paralysis_(status_condition)#Prevention TODO: leafguard + harshsunlight, etc.
         Map.<String, Evaluator>entry("glare", (from, to, move) -> (BattleEffects.Pokemon.Status.any(to) || TypeChart.is(to, TypeChart.ELECTRIC) || ability(to, "limber", "comatose", "purifyingsalt")) ? 0 : 1.0),
         Map.<String, Evaluator>entry("stunspore", (from, to, move) -> (BattleEffects.Pokemon.Status.any(to) || TypeChart.is(to, TypeChart.ELECTRIC | TypeChart.GRASS) || ability(to, "limber", "comatose", "purifyingsalt")) ? 0 : 1.0),
         Map.<String, Evaluator>entry("thunderwave", (from, to, move) -> (BattleEffects.Pokemon.Status.any(to) || TypeChart.is(to, TypeChart.ELECTRIC | TypeChart.GROUND) || ability(to, "limber", "comatose", "purifyingsalt")) ? 0 : 1.0),
@@ -147,7 +147,15 @@ public enum MoveType {
         Map.<String, Evaluator>entry("lunardance", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
         Map.<String, Evaluator>entry("finalgambit", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
         Map.<String, Evaluator>entry("memento", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
-        Map.<String, Evaluator>entry("healingwish", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))
+        Map.<String, Evaluator>entry("healingwish", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
+        // multi battle moves
+        Map.<String, Evaluator>entry("allyswitch", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("followme", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("ragepowder", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("helpinghand", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("afteryou", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("instruct", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("coaching", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1)
     );
 
     // custom move event handlers

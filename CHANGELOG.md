@@ -4,13 +4,14 @@
 
 **Added:**
 
-- *#99* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
+- *#100* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
 
 **Changed:**
 
-- *#98* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
-- *#97* Increased priority of some mixins (to avoid potential conflicts)
-- *#96* Reworked rct battle ai switch evaluation (might requires some fine tuning)
+- *#99* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
+- *#98* Increased priority of some mixins (to avoid potential conflicts)
+- *#97* Improvements to the evaluation of certain moves with no use in single battle like (e.g. `Ally Switch`)
+- *#96* Reworked rct battle ai switch evaluation (might require some fine tuning)
 
 **Fixed:**
 
