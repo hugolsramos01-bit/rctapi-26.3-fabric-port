@@ -218,10 +218,10 @@ public class RCTBattleAI implements BattleAI {
 
     private static final int STATUS_WEIGHT = 2;
     private static final int STAT_BOOSTS_WEIGHT = 3;
-    private static final int TYPE_EFFECTIVENESS_WEIGHT = 9;
+    private static final int TYPE_EFFECTIVENESS_WEIGHT = 10;
     private static final int STATS_WEIGHT = 6;
     private static final int HEALTH_WEIGHT = 4;
-    private static final double ON_FIELD_FACTOR = 6;
+    private static final double ON_FIELD_FACTOR = 4;
     private static final double SWITCH_EVAL_FACTOR = 0.625;
     private static final double MAX_TYPE_EFFECTIVENESS = 4.0;
     private static final double ATK_DEF_RATIO = 2;
@@ -315,12 +315,13 @@ public class RCTBattleAI implements BattleAI {
         // final rating
         var delta = deltas.getWeightedSum() / deltas.getTotalWeight();
         var deltaRng = Math.max(0, Math.min(1, delta + this.maxSelectMargin / 2 - this.maxSelectMargin * rngSin()));
-        var rating = deltaRng * this.switchBias * ((from.hasPokemon() && BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).has(BattleEffects.Custom.DYNAMAX)) ? 0.25: 1.0);
+        var age = (from.getBattle().getTurn() == 0 || from.hasPokemon() && BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).age(Custom.TURN) > 1) ? 1.0 : 0.5;
+        var rating = deltaRng * age * this.switchBias * ((from.hasPokemon() && BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).has(BattleEffects.Custom.DYNAMAX)) ? 0.25: 1.0);
 
-        ModCommon.LOG.info(String.format("fhRel: %.2f, thRel: %.2f, delta: %.2f"
+        ModCommon.LOG.info(String.format("fhRel: %.2f, thRel: %.2f, delta: %.2f, age: %.2f"
             + "\n  WEIGHT_SUM: %.2f, WEIGHT_TOTAL: %d"
             + "\n  DELTA: %.2f, RNG: %.2f, RATING: %.2f, RATING_FN: %.2f",
-            fhRel, thRel, d,
+            fhRel, thRel, d, age,
             deltas.getWeightedSum(), deltas.getTotalWeight(),
             delta, deltaRng, rating, rating * (1.0 - (1.0 - rating) * SWITCH_EVAL_FACTOR)));
 

@@ -10,7 +10,7 @@
 
 - *#98* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
 - *#97* Increased priority of some mixins (to avoid potential conflicts)
-- *#96* Reworked rct battle ai switch evaluation
+- *#96* Reworked rct battle ai switch evaluation (might requires some fine tuning)
 
 **Fixed:**
 
