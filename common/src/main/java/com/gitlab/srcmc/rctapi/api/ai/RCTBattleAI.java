@@ -188,6 +188,11 @@ public class RCTBattleAI implements BattleAI {
                 break;
             case STATUS:
                 e = !ally ? ((!BattleEffects.Pokemon.Status.any(to) && !BattleEffects.Pokemon.Volatile.any(to)) ? this.rngSin() : this.rngSin()*this.maxSelectMargin)*this.statusMoveBias : 0;
+
+                // lower rating if status moves are used subsequently
+                var used = BattleStates.get(from.getActor().getBattle()).getPokemonState(from).age(Custom.USED_STATUS);
+                var targets = ally ? from.getActor().getActivePokemon().size() : to.getActor().getActivePokemon().size();
+                e *= (1.0 - Math.max(1.0, used / (double)targets) * rngSin());
                 break;
             case DAMAGE:
                 var dmg = Math.min(to.getHealth(), PokeMath.damage(from, to, move)) / (double)to.getHealth();
@@ -328,7 +333,7 @@ public class RCTBattleAI implements BattleAI {
             fhRel, thRel, d, ageF,
             deltas.getWeightedSum(), deltas.getTotalWeight(),
             delta, deltaRng, rating, Math.pow(rating, 1.5)));
-            
+
         return Math.pow(rating, 1.5);
     }
 

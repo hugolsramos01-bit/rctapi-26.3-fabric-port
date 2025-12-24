@@ -40,7 +40,13 @@ public class BattleEffects {
         MEGA(1<<7),
         TERA(1<<8),
         DYNAMAX(1<<9, 2, true),
-        ZMOVE(1<<10);
+        ZMOVE(1<<10),
+        USED_DAMAGE(1<<11, Integer.MAX_VALUE, true),
+        USED_STATUS(1<<12, Integer.MAX_VALUE, true),
+        USED_HEAL(1<<13, Integer.MAX_VALUE, true),
+        USED_CURE(1<<14, Integer.MAX_VALUE, true),
+        USED_BUFF(1<<15, Integer.MAX_VALUE, true),
+        USED_MALUS(1<<16, Integer.MAX_VALUE, true);
 
         private long mask;
 

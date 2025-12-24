@@ -23,6 +23,7 @@ import com.cobblemon.mod.common.api.moves.Move;
 import com.cobblemon.mod.common.api.moves.categories.DamageCategories;
 import com.cobblemon.mod.common.battles.InBattleMove;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
+import com.gitlab.srcmc.rctapi.api.ai.utils.BattleEffects.Custom;
 
 public enum MoveType {
     DAMAGE, STATUS, HEAL, CURE, BUFF, MALUS;
@@ -41,11 +42,29 @@ public enum MoveType {
 
     public static MoveType of(Move move) {
         var mt = MOVE_TYPES.get(move.getName());
+        return mt == null ? (DamageCategories.INSTANCE.getSTATUS().getName().equals(move.getDamageCategory().getName()) ? STATUS : DAMAGE) : mt;
+    }
 
-        return mt == null
-            ? (DamageCategories.INSTANCE.getSTATUS().getName().equals(move.getDamageCategory().getName())
-                ? STATUS
-                : DAMAGE) : mt;
+    public static MoveType of(String moveId) {
+        var mt = MOVE_TYPES.get(moveId);
+        return mt == null ? STATUS : mt;
+    }
+
+    public static Custom toEffect(MoveType t) {
+        switch(t) {
+            case DAMAGE:
+                return Custom.USED_DAMAGE;
+            case HEAL:
+                return Custom.USED_HEAL;
+            case CURE:
+                return Custom.USED_CURE;
+            case BUFF:
+                return Custom.USED_BUFF;
+            case MALUS:
+                return Custom.USED_MALUS;
+            default:
+                return Custom.USED_STATUS;
+        }
     }
 
     public static double eval(BattlePokemon from, BattlePokemon to, String moveId) {
@@ -54,6 +73,26 @@ public enum MoveType {
 
     public static void handle(String moveId, BattlePokemon from, BattlePokemon to) {
         MOVE_HANDLERS.getOrDefault(moveId, (f, t) -> {}).handle(from, to);
+        registerUsedMoveType(moveId, from);
+    }
+
+    private static void registerUsedMoveType(String moveId, BattlePokemon pkmn) {
+        var ps = BattleStates.get(pkmn.getActor().getBattle()).getPokemonState(pkmn);
+        var ef = toEffect(of(moveId));
+
+        // add effect on first use
+        if(!ps.has(ef)) {
+            ps.add(ef);
+        }
+
+        // expire other 'use' effects
+        for(var mt : MoveType.values()) {
+            var oef = toEffect(mt);
+
+            if(ef != oef) {
+                ps.expire(oef);
+            }
+        }
     }
 
     private static boolean ability(BattlePokemon p, String... names) {

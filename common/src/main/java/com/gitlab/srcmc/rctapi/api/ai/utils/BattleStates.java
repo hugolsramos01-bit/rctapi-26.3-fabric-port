@@ -116,6 +116,15 @@ public final class BattleStates {
             this.effects |= e.mask();
         }
 
+        public boolean expire(BattleEffects.Custom e) {
+            if(this.has(e)) {
+                this.turnEffectCounters.put(e, new int[]{0});
+                return true;
+            }
+
+            return false;
+        }
+
         public void onSwitch(BattlePokemon target) {
             var targetState = BattleStates.get(target.actor.battle).getPokemonState(target);
 
