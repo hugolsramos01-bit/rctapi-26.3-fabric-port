@@ -4,17 +4,18 @@
 
 **Added:**
 
-- *#100* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
+- *#101* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
 
 **Changed:**
 
-- *#99* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
+- *#100* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
+- *#99* Improvements to the evaluation of certain moves with no use in single battle like (e.g. `Ally Switch`)
 - *#98* Increased priority of some mixins (to avoid potential conflicts)
-- *#97* Improvements to the evaluation of certain moves with no use in single battle like (e.g. `Ally Switch`)
-- *#96* Reworked rct battle ai switch evaluation (might require some fine tuning)
+- *#97* Reworked rct battle ai switch evaluation (might require some fine tuning)
 
 **Fixed:**
 
+- *#96* AI attempting to use `First Impression` in arbitrary turns (should only be used in first turn)
 - *#95* Battle ai treating the user of the move `Block` as trapped, rather that the target
 - *#94* Duplicate error messages when failing to start a battle
 - *#93* `gimmicks` property of pokemon (tera, dynamax, gmax) not getting applied in battle
