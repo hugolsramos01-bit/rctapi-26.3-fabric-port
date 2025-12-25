@@ -177,21 +177,21 @@ public class RCTBattleAI implements BattleAI {
                 e = ally ? (BattleEffects.Pokemon.Status.any(to) ? rngSin() : rngSin() * this.maxSelectMargin) * this.statusMoveBias : 0;
                 break;
             case BUFF:
-                e = ally ? rngSin() * Math.min(1.0, Math.max(0.0, rngSin() - BattleEffects.Pokemon.Boost.avg(to) * 5)) * this.statusMoveBias : 0;
+                e = ally ? (1.0 - rngSin()) * Math.min(1.0, Math.max(0.0, rngSin() - BattleEffects.Pokemon.Boost.avg(to) * 5)) * this.statusMoveBias : 0;
                 ModCommon.LOG.info(String.format("[BUFF MOVE %s, %s -> %s]: boosts: %.2f, e: %.2f", move.id, from.getName().getString(), to.getName().getString(), BattleEffects.Pokemon.Boost.avg(to) * 5, e));
 
                 h = from.getHealth()/(double)from.getMaxHealth();
                 e *= h * h;
                 break;
             case MALUS:
-                e = !ally ? rngSin() * Math.min(1.0, Math.max(0.0, rngSin() + BattleEffects.Pokemon.Boost.avg(to) * 5)) * this.statusMoveBias : 0;
+                e = !ally ? (1.0 - rngSin()) * Math.min(1.0, Math.max(0.0, rngSin() + BattleEffects.Pokemon.Boost.avg(to) * 5)) * this.statusMoveBias : 0;
                 ModCommon.LOG.info(String.format("[MALUS MOVE %s, %s -> %s]: boosts: %.2f, e: %.2f", move.id, from.getName().getString(), to.getName().getString(), BattleEffects.Pokemon.Boost.avg(to) * 5, e));
 
                 h = to.getHealth()/(double)to.getMaxHealth();
                 e *= h * h;
                 break;
             case STATUS:
-                e = !ally ? ((!BattleEffects.Pokemon.Status.any(to) && !BattleEffects.Pokemon.Volatile.any(to)) ? rngSin() : rngSin()*this.maxSelectMargin)*this.statusMoveBias : 0;
+                e = !ally ? ((!BattleEffects.Pokemon.Status.any(to) && !BattleEffects.Pokemon.Volatile.any(to)) ? (1.0 - rngSin()) : rngSin()*this.maxSelectMargin)*this.statusMoveBias : 0;
 
                 // lower rating if status moves are used subsequently
                 var used = BattleStates.get(from.getActor().getBattle()).getPokemonState(from).age(Custom.USED_STATUS);
@@ -227,14 +227,16 @@ public class RCTBattleAI implements BattleAI {
         return 0;
     }
 
-    private static final int STATUS_WEIGHT = 4;
-    private static final int STAT_BOOSTS_WEIGHT = 4;
-    private static final int TYPE_EFFECTIVENESS_WEIGHT = 20;
-    private static final int STATS_WEIGHT = 7;
-    private static final int HEALTH_WEIGHT = 5;
-    private static final int LEVEL_WEIGHT = 14;
+    private static final int STATUS_WEIGHT = 6;
+    private static final int STAT_BOOSTS_WEIGHT = 6;
+    private static final int TYPE_EFFECTIVENESS_WEIGHT = 30;
+    private static final int STATS_WEIGHT = 10;
+    private static final int HEALTH_WEIGHT = 6;
+    private static final int LEVEL_WEIGHT = 15;
+
+    private static final double MAX_TYPE_EFFECTIVENESS = 2;
     private static final double RATING_DENOM = 4;
-    private static final double MAX_TYPE_EFFECTIVENESS = 2.5;
+    private static final double RATING_EXP = 1.5;
 
     private double evalSwitch(ActiveBattlePokemon from, BattlePokemon to) {
         // normalized values
@@ -343,9 +345,9 @@ public class RCTBattleAI implements BattleAI {
             + "\n  DELTA: %.2f, RNG: %.2f, RATING: %.2f, RATING_POW: %.2f",
             fhRel, thRel, hRel, ageF,
             deltas.getWeightedSum(), deltas.getTotalWeight(),
-            delta, deltaRng, rating, Math.pow(rating, 1.5)));
+            delta, deltaRng, rating, Math.pow(rating, RATING_EXP)));
 
-        return Math.pow(rating, 1.5);
+        return Math.pow(rating, RATING_EXP);
     }
 
     private double rngSin() {

@@ -44,13 +44,13 @@ public abstract class MoveInstructionMixin {
         if(BattleState.findFirst(battle) != null) {
             var message = this.getMessage();
 
-            if(!message.hasOptionalArgument("still") && !message.hasOptionalArgument("miss")) {
+            if(!message.hasOptionalArgument("still")) {
                 var from = message.battlePokemon(0, battle);
                 var to = message.battlePokemon(2, battle);
                 var mv = message.argumentAt(1);
 
                 if(from != null && to != null && mv != null) {
-                    MoveType.handle(mv.toLowerCase().replaceAll("[^a-z0-9]", ""), from, to);
+                    MoveType.handle(mv.toLowerCase().replaceAll("[^a-z0-9]", ""), from, to, !message.hasOptionalArgument("miss"));
                 } else {
                     // ModCommon.LOG.warn("unexpected message: " + message.getRawMessage());
                 }

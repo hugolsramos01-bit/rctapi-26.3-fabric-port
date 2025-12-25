@@ -79,8 +79,11 @@ public enum MoveType {
         return MOVE_TYPE_EVALUATORS.getOrDefault(moveType, (f, t, m) -> 1.0).eval(from, to, null);
     }
 
-    public static void handle(String moveId, BattlePokemon from, BattlePokemon to) {
-        MOVE_HANDLERS.getOrDefault(moveId, (f, t) -> {}).handle(from, to);
+    public static void handle(String moveId, BattlePokemon from, BattlePokemon to, boolean hasHit) {
+        if(hasHit) {
+            MOVE_HANDLERS.getOrDefault(moveId, (f, t) -> {}).handle(from, to);
+        }
+
         registerUsedMoveType(moveId, from);
     }
 
@@ -121,8 +124,8 @@ public enum MoveType {
         Map.<MoveType, Evaluator>entry(MoveType.CURE, (from, to, move) -> 1.0),
         Map.<MoveType, Evaluator>entry(MoveType.DAMAGE, (from, to, move) -> 1.0),
         Map.<MoveType, Evaluator>entry(MoveType.HEAL, (from, to, move) -> 1.0),
-        Map.<MoveType, Evaluator>entry(MoveType.MALUS, (from, to, move) -> ability(to, "clearbody") ? 0.0 : 1.0),
-        Map.<MoveType, Evaluator>entry(MoveType.STATUS, (from, to, move) -> 1.0)
+        Map.<MoveType, Evaluator>entry(MoveType.MALUS, (from, to, move) -> ability(to, "clearbody") ? 0.0 : 1.0 / Math.max(1.0, from.getFacedOpponents().stream().map(opp -> TypeChart.getEffectiveness(opp, from)).max(Double::compare).orElse(0.0))),
+        Map.<MoveType, Evaluator>entry(MoveType.STATUS, (from, to, move) -> 1.0 / Math.max(1.0, from.getFacedOpponents().stream().map(opp -> TypeChart.getEffectiveness(opp, from)).max(Double::compare).orElse(0.0)))
     );
 
     // custom move evaluations
