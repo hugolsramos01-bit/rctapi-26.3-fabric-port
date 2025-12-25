@@ -232,7 +232,7 @@ public class RCTBattleAI implements BattleAI {
     private static final int TYPE_EFFECTIVENESS_WEIGHT = 30;
     private static final int STATS_WEIGHT = 10;
     private static final int HEALTH_WEIGHT = 6;
-    private static final int LEVEL_WEIGHT = 15;
+    private static final int LEVEL_WEIGHT = 20;
 
     private static final double MAX_TYPE_EFFECTIVENESS = 2;
     private static final double RATING_DENOM = 4;
