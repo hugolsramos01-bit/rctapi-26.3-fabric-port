@@ -178,15 +178,11 @@ public class RCTBattleAI implements BattleAI {
                 break;
             case BUFF:
                 e = ally ? (1.0 - rngSin()) * Math.min(1.0, Math.max(0.0, rngSin() - BattleEffects.Pokemon.Boost.avg(to) * 5)) * this.statusMoveBias : 0;
-                ModCommon.LOG.info(String.format("[BUFF MOVE %s, %s -> %s]: boosts: %.2f, e: %.2f", move.id, from.getName().getString(), to.getName().getString(), BattleEffects.Pokemon.Boost.avg(to) * 5, e));
-
                 h = from.getHealth()/(double)from.getMaxHealth();
                 e *= h * h;
                 break;
             case MALUS:
                 e = !ally ? (1.0 - rngSin()) * Math.min(1.0, Math.max(0.0, rngSin() + BattleEffects.Pokemon.Boost.avg(to) * 5)) * this.statusMoveBias : 0;
-                ModCommon.LOG.info(String.format("[MALUS MOVE %s, %s -> %s]: boosts: %.2f, e: %.2f", move.id, from.getName().getString(), to.getName().getString(), BattleEffects.Pokemon.Boost.avg(to) * 5, e));
-
                 h = to.getHealth()/(double)to.getMaxHealth();
                 e *= h * h;
                 break;
@@ -197,7 +193,6 @@ public class RCTBattleAI implements BattleAI {
                 var used = BattleStates.get(from.getActor().getBattle()).getPokemonState(from).age(Custom.USED_STATUS);
                 var targets = ally ? from.getActor().getActivePokemon().size() : to.getActor().getActivePokemon().size();
                 var r = (1.0 - Math.min(1.0, used / (double)targets) * rngSin());
-                ModCommon.LOG.info(String.format("[STATUS MOVE %s, %s -> %s]: used: %d, targets: %d, r: %.2f", move.id, from.getName().getString(), to.getName().getString(), used, targets, r));
                 e *= r;
                 break;
             case DAMAGE:
@@ -307,17 +302,6 @@ public class RCTBattleAI implements BattleAI {
 
             // add level difference delta ('to' relative to opponent)
             deltas.add(pkmn.hasPokemon() ? rngSin() * 0.5 * Math.min(1.0, to.getEffectedPokemon().getLevel() / (double)pkmn.getBattlePokemon().getEffectedPokemon().getLevel()) : 0, LEVEL_WEIGHT);
-
-            ModCommon.LOG.info(String.format("=== SWITCH STATS [%s -> %s]:"
-                + "\n  effFromOpp: %.2f, effOppFrom: %.2f, effToOpp: %.2f, effOppTo: %.2f"
-                + "\n  relAtkF: %.2f, relSpaF: %.2f, relDefF: %.2f, relSpdF: %.2f, avg: %.2f"
-                + "\n  relAtkT: %.2f, relSpaT: %.2f, relDefT: %.2f, relSpdT: %.2f, avg: %.2f, delta3: %.2f",
-                from.hasPokemon() ? from.getBattlePokemon().getName().getString() : "<dead>", to.getName().getString(),
-                effFromOpp, effOppFrom, effToOpp, effOppTo,
-                relAtkF, relSpaF, relDefF, relSpdF, relAvgF,
-                relAtkT, relSpaT, relDefT, relSpdT, relAvgT,
-                relAvgF == 0 ? relAvgT : Math.min(1.0, (relAvgT / relAvgF) / RATING_DENOM)
-            ));
         });
 
         // relative health of 'from' (lower health => lower switch rating)
@@ -339,14 +323,6 @@ public class RCTBattleAI implements BattleAI {
         var delta = deltas.getWeightedSum() / deltas.getTotalWeight();
         var deltaRng = Math.max(0, Math.min(1, delta + this.maxSelectMargin / 2 - this.maxSelectMargin * rngSin()));
         var rating = deltaRng * ageF * this.switchBias * ((from.hasPokemon() && BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).has(BattleEffects.Custom.DYNAMAX)) ? 0.25: 1.0);
-
-        ModCommon.LOG.info(String.format("fhRel: %.2f, thRel: %.2f, hRel: %.2f, age: %.2f"
-            + "\n  WEIGHT_SUM: %.2f, WEIGHT_TOTAL: %d"
-            + "\n  DELTA: %.2f, RNG: %.2f, RATING: %.2f, RATING_POW: %.2f",
-            fhRel, thRel, hRel, ageF,
-            deltas.getWeightedSum(), deltas.getTotalWeight(),
-            delta, deltaRng, rating, Math.pow(rating, RATING_EXP)));
-
         return Math.pow(rating, RATING_EXP);
     }
 
