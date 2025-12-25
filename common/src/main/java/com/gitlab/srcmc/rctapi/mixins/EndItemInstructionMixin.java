@@ -45,6 +45,7 @@ public abstract class EndItemInstructionMixin {
             var pkmn = message.battlePokemon(0, battle);
 
             if(pkmn != null) {
+                // TODO: pokemon may regain (new) items in certain scenarios (remove this effect in that case)
                 BattleStates.get(battle).getPokemonState(pkmn).add(BattleEffects.Custom.ITEM_ENDED);
             }
         }

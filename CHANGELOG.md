@@ -9,14 +9,14 @@
 **Changed:**
 
 - *#100* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
-- *#99* Improvements to the evaluation of certain moves with no use in single battle like (e.g. `Ally Switch`)
+- *#99* Improved evaluation for a bunch of moves with certain requirements (e.g. `Ally Switch` or `Trick`) and other minor adjustments to move selection logic
 - *#98* Increased priority of some mixins (to avoid potential conflicts)
 - *#97* Reworked rct battle ai switch evaluation (might require some fine tuning)
 
 **Fixed:**
 
 - *#96* AI attempting to use `First Impression` in arbitrary turns (should only be used in first turn)
-- *#95* Battle ai treating the user of the move `Block` as trapped, rather that the target
+- *#95* Battle ai treating the user of the move `Block` as trapped, rather than the target
 - *#94* Duplicate error messages when failing to start a battle
 - *#93* `gimmicks` property of pokemon (tera, dynamax, gmax) not getting applied in battle
 

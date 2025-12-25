@@ -19,10 +19,14 @@ package com.gitlab.srcmc.rctapi.api.ai.utils;
 
 import java.util.Map;
 
+import org.apache.commons.lang3.stream.Streams;
+
+import com.cobblemon.mod.common.CobblemonItems;
 import com.cobblemon.mod.common.api.moves.Move;
 import com.cobblemon.mod.common.api.moves.categories.DamageCategories;
 import com.cobblemon.mod.common.battles.InBattleMove;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
+import com.cobblemon.mod.common.item.berry.BerryItem;
 import com.gitlab.srcmc.rctapi.api.ai.utils.BattleEffects.Custom;
 
 public enum MoveType {
@@ -71,6 +75,10 @@ public enum MoveType {
         return MOVE_EVALUATORS.getOrDefault(moveId, (f, t, m) -> 1.0).eval(from, to, null);
     }
 
+    public static double eval(BattlePokemon from, BattlePokemon to, MoveType moveType) {
+        return MOVE_TYPE_EVALUATORS.getOrDefault(moveType, (f, t, m) -> 1.0).eval(from, to, null);
+    }
+
     public static void handle(String moveId, BattlePokemon from, BattlePokemon to) {
         MOVE_HANDLERS.getOrDefault(moveId, (f, t) -> {}).handle(from, to);
         registerUsedMoveType(moveId, from);
@@ -106,6 +114,16 @@ public enum MoveType {
 
         return false;
     }
+
+    // custom evaluation for move 'types'
+    private static final Map<MoveType, Evaluator> MOVE_TYPE_EVALUATORS = Map.<MoveType, Evaluator>ofEntries(
+        Map.<MoveType, Evaluator>entry(MoveType.BUFF, (from, to, move) -> 1.0),
+        Map.<MoveType, Evaluator>entry(MoveType.CURE, (from, to, move) -> 1.0),
+        Map.<MoveType, Evaluator>entry(MoveType.DAMAGE, (from, to, move) -> 1.0),
+        Map.<MoveType, Evaluator>entry(MoveType.HEAL, (from, to, move) -> 1.0),
+        Map.<MoveType, Evaluator>entry(MoveType.MALUS, (from, to, move) -> ability(to, "clearbody") ? 0.0 : 1.0),
+        Map.<MoveType, Evaluator>entry(MoveType.STATUS, (from, to, move) -> 1.0)
+    );
 
     // custom move evaluations
     private static final Map<String, Evaluator> MOVE_EVALUATORS = Map.<String, Evaluator>ofEntries(
@@ -195,7 +213,19 @@ public enum MoveType {
         Map.<String, Evaluator>entry("helpinghand", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
         Map.<String, Evaluator>entry("afteryou", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
         Map.<String, Evaluator>entry("instruct", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
-        Map.<String, Evaluator>entry("coaching", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1)
+        Map.<String, Evaluator>entry("coaching", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        // opponent must be asleep
+        Map.<String, Evaluator>entry("dreameater", (from, to, move) -> (BattleEffects.Pokemon.Status.slp(to) || ability(to, "comatose")) ? 1.0 : 0.0),
+        Map.<String, Evaluator>entry("nightmare", (from, to, move) -> (BattleEffects.Pokemon.Status.slp(to) || ability(to, "comatose")) ? 1.0 : 0.0),
+        Map.<String, Evaluator>entry("wakeupslap", (from, to, move) -> (BattleEffects.Pokemon.Status.slp(to) || ability(to, "comatose")) ? 1.75 : 1.0),
+        // held item related
+        Map.<String, Evaluator>entry("acrobatics", (from, to, move) -> (BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty() || from.getEffectedPokemon().heldItem().is(CobblemonItems.FLYING_GEM)) ? 1.75 : 1.0),
+        Map.<String, Evaluator>entry("bestow", (from, to, move) -> (BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty()) ? 0.0 : 1.0),
+        Map.<String, Evaluator>entry("fling", (from, to, move) -> (BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty()) ? 0.0 : 1.0), // TODO: may fail for certain held items (https://bulbapedia.bulbagarden.net/wiki/Fling_(move))
+        Map.<String, Evaluator>entry("switcheroo", (from, to, move) -> ((BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty()) && (BattleStates.get(from.actor.battle).getPokemonState(to).has(Custom.ITEM_ENDED) || to.getEffectedPokemon().heldItem().isEmpty())) ? 0.0 : 1.0), // TODO: may fail for certain held items (https://bulbapedia.bulbagarden.net/wiki/Switcheroo_(move))
+        Map.<String, Evaluator>entry("trick", (from, to, move) -> ((BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty()) && (BattleStates.get(from.actor.battle).getPokemonState(to).has(Custom.ITEM_ENDED) || to.getEffectedPokemon().heldItem().isEmpty())) ? 0.0 : 1.0), // TODO: may fail for certain held items (https://bulbapedia.bulbagarden.net/wiki/Trick_(move))
+        Map.<String, Evaluator>entry("recycle", (from, to, move) -> BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) ? 1.0 : 0.0),
+        Map.<String, Evaluator>entry("teatime", (from, to, move) -> Streams.of(from.actor.battle.getActivePokemon()).anyMatch(p -> p.isAlive() && (p.getBattlePokemon().getEffectedPokemon().heldItem().getItem() instanceof BerryItem) && !BattleStates.get(from.actor.battle).getPokemonState(p.getBattlePokemon()).has(Custom.ITEM_ENDED)) ? 1.0 : 0.0)
     );
 
     // custom move event handlers

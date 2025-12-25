@@ -171,27 +171,27 @@ public class RCTBattleAI implements BattleAI {
         switch(mt) {
             case HEAL:
                 // TODO: check healblock
-                e = ally ? Math.max(this.rngSin()*this.maxSelectMargin, 1.0 - to.getHealth()/(double)to.getMaxHealth())*this.statusMoveBias : 0;
+                e = ally ? Math.max(rngSin() * this.maxSelectMargin, 1.0 - to.getHealth()/(double)to.getMaxHealth()) * this.statusMoveBias : 0;
                 break;
             case CURE:
-                e = ally ? (BattleEffects.Pokemon.Status.any(to) ? this.rngSin() : this.rngSin()*this.maxSelectMargin)*this.statusMoveBias : 0;
+                e = ally ? (BattleEffects.Pokemon.Status.any(to) ? rngSin() : rngSin() * this.maxSelectMargin) * this.statusMoveBias : 0;
                 break;
             case BUFF:
-                e = ally ? this.rngSin()*Math.min(1.0, Math.max(0.0, rngSin() - BattleEffects.Pokemon.Boost.avg(to) * 5)) * this.statusMoveBias : 0;
-                ModCommon.LOG.info(String.format("[BUFF MOVE %s, %s -> %s]: boosts: %.2f, e: %.2f", move.id, from.getName().getString(), to.getName().getString(), BattleEffects.Pokemon.Boost.avg(to)*5, e));
+                e = ally ? rngSin() * Math.min(1.0, Math.max(0.0, rngSin() - BattleEffects.Pokemon.Boost.avg(to) * 5)) * this.statusMoveBias : 0;
+                ModCommon.LOG.info(String.format("[BUFF MOVE %s, %s -> %s]: boosts: %.2f, e: %.2f", move.id, from.getName().getString(), to.getName().getString(), BattleEffects.Pokemon.Boost.avg(to) * 5, e));
 
                 h = from.getHealth()/(double)from.getMaxHealth();
                 e *= h * h;
                 break;
             case MALUS:
-                e = !ally ? this.rngSin()*Math.min(1.0, Math.max(0.0, rngSin() + BattleEffects.Pokemon.Boost.avg(to) * 5)) * this.statusMoveBias : 0;
-                ModCommon.LOG.info(String.format("[MALUS MOVE %s, %s -> %s]: boosts: %.2f, e: %.2f", move.id, from.getName().getString(), to.getName().getString(), BattleEffects.Pokemon.Boost.avg(to)*5, e));
+                e = !ally ? rngSin() * Math.min(1.0, Math.max(0.0, rngSin() + BattleEffects.Pokemon.Boost.avg(to) * 5)) * this.statusMoveBias : 0;
+                ModCommon.LOG.info(String.format("[MALUS MOVE %s, %s -> %s]: boosts: %.2f, e: %.2f", move.id, from.getName().getString(), to.getName().getString(), BattleEffects.Pokemon.Boost.avg(to) * 5, e));
 
                 h = to.getHealth()/(double)to.getMaxHealth();
                 e *= h * h;
                 break;
             case STATUS:
-                e = !ally ? ((!BattleEffects.Pokemon.Status.any(to) && !BattleEffects.Pokemon.Volatile.any(to)) ? this.rngSin() : this.rngSin()*this.maxSelectMargin)*this.statusMoveBias : 0;
+                e = !ally ? ((!BattleEffects.Pokemon.Status.any(to) && !BattleEffects.Pokemon.Volatile.any(to)) ? rngSin() : rngSin()*this.maxSelectMargin)*this.statusMoveBias : 0;
 
                 // lower rating if status moves are used subsequently
                 var used = BattleStates.get(from.getActor().getBattle()).getPokemonState(from).age(Custom.USED_STATUS);
@@ -202,14 +202,14 @@ public class RCTBattleAI implements BattleAI {
                 break;
             case DAMAGE:
                 var dmg = Math.min(to.getHealth(), PokeMath.damage(from, to, move)) / (double)to.getHealth();
-                e = !ally ? Math.min(1.0, dmg + (1.0 - this.rngSin()) * this.maxSelectMargin) * this.moveBias : 0;
+                e = !ally ? Math.min(1.0, dmg + (1.0 - rngSin()) * this.maxSelectMargin) * this.moveBias : 0;
                 break;
             default:
                 e = this.rng.nextDouble();
                 break;
         }
 
-        return e == 0 ? -1.0 : MoveType.eval(from, to, move.id) * e;
+        return e == 0 ? -1.0 : MoveType.eval(from, to, move.id) * MoveType.eval(from, to, mt) * e;
     }
 
     private double evalItem(BagItem item, BattlePokemon to) {
