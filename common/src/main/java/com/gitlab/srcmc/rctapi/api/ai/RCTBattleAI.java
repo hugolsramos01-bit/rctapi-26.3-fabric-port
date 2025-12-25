@@ -229,18 +229,19 @@ public class RCTBattleAI implements BattleAI {
 
     private static final int STATUS_WEIGHT = 6;
     private static final int STAT_BOOSTS_WEIGHT = 6;
-    private static final int TYPE_EFFECTIVENESS_WEIGHT = 30;
-    private static final int STATS_WEIGHT = 10;
+    private static final int TYPE_EFFECTIVENESS_WEIGHT = 24;
+    private static final int STATS_WEIGHT = 12;
     private static final int HEALTH_WEIGHT = 6;
-    private static final int LEVEL_WEIGHT = 20;
 
     private static final double MAX_TYPE_EFFECTIVENESS = 2;
+    private static final double LEVEL_DIFF_FACTOR = 1.25;
     private static final double RATING_DENOM = 4;
     private static final double RATING_EXP = 1.5;
 
     private double evalSwitch(ActiveBattlePokemon from, BattlePokemon to) {
         // normalized values
         var deltas = new WeightedCollection<Double>();
+        var ldd = new WeightedCollection<Double>(); // level diff delta
         
         // stat boosts
         deltas.add(0.5 - (from.hasPokemon() ? rngSin() * 0.5 * BattleEffects.Pokemon.Boost.avg(from.getBattlePokemon()) : 0), STAT_BOOSTS_WEIGHT);
@@ -306,7 +307,7 @@ public class RCTBattleAI implements BattleAI {
             deltas.add(pkmn.hasPokemon() ? rngSin() * 0.5 * pkmn.getBattlePokemon().getHealth()/(double)pkmn.getBattlePokemon().getMaxHealth() : 0, HEALTH_WEIGHT);
 
             // add level difference delta ('to' relative to opponent)
-            deltas.add(pkmn.hasPokemon() ? rngSin() * 0.5 * Math.min(1.0, to.getEffectedPokemon().getLevel() / (double)pkmn.getBattlePokemon().getEffectedPokemon().getLevel()) : 0, LEVEL_WEIGHT);
+            ldd.add(Math.min(1.0, to.getEffectedPokemon().getLevel() / (pkmn.getBattlePokemon().getEffectedPokemon().getLevel() * LEVEL_DIFF_FACTOR)));
 
             ModCommon.LOG.info(String.format("=== SWITCH STATS [%s -> %s]:"
                 + "\n  effFromOpp: %.2f, effOppFrom: %.2f, effToOpp: %.2f, effOppTo: %.2f"
@@ -335,15 +336,19 @@ public class RCTBattleAI implements BattleAI {
         // adjusts rating on first turn of pokemon (except on battle start)
         var ageF = (!from.hasPokemon() || from.getBattle().getTurn() == 0 || BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).age(Custom.TURN) > 1) ? 1.0 : (1.0 - rngSin());
 
+        // level diff delta
+        var ld = ldd.getWeightedSum() / ldd.getTotalWeight();
+        ld += (1.0 - ld) * (1.0 - rngSin());
+
         // final rating
         var delta = deltas.getWeightedSum() / deltas.getTotalWeight();
         var deltaRng = Math.max(0, Math.min(1, delta + this.maxSelectMargin / 2 - this.maxSelectMargin * rngSin()));
-        var rating = deltaRng * ageF * this.switchBias * ((from.hasPokemon() && BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).has(BattleEffects.Custom.DYNAMAX)) ? 0.25: 1.0);
+        var rating = ld *  deltaRng * ageF * this.switchBias * ((from.hasPokemon() && BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).has(BattleEffects.Custom.DYNAMAX)) ? 0.25: 1.0);
 
-        ModCommon.LOG.info(String.format("fhRel: %.2f, thRel: %.2f, hRel: %.2f, age: %.2f"
+        ModCommon.LOG.info(String.format("fhRel: %.2f, thRel: %.2f, hRel: %.2f, age: %.2f, ld: %.2f"
             + "\n  WEIGHT_SUM: %.2f, WEIGHT_TOTAL: %d"
             + "\n  DELTA: %.2f, RNG: %.2f, RATING: %.2f, RATING_POW: %.2f",
-            fhRel, thRel, hRel, ageF,
+            fhRel, thRel, hRel, ageF, ld,
             deltas.getWeightedSum(), deltas.getTotalWeight(),
             delta, deltaRng, rating, Math.pow(rating, RATING_EXP)));
 
