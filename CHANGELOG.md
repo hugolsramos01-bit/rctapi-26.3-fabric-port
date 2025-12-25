@@ -1,17 +1,18 @@
 # Changelog
 
-## [0.14.5-beta] - 2025-12-24
+## [0.14.5-beta] - 2025-12-25
 
 **Added:**
 
-- *#101* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
+- *#102* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
 
 **Changed:**
 
-- *#100* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
-- *#99* Improved evaluation for a bunch of moves with certain requirements (e.g. `Ally Switch` or `Trick`) and other minor adjustments to move selection logic
-- *#98* Increased priority of some mixins (to avoid potential conflicts)
-- *#97* Reworked rct battle ai switch evaluation (might require some fine tuning)
+- *#101* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
+- *#100* Improved evaluation for a bunch of moves with certain requirements (e.g. `Ally Switch` or `Trick`) and other minor adjustments to move selection logic
+- *#99* Increased priority of some mixins (to avoid potential conflicts)
+- *#98* Reworked rct battle ai switch evaluation (might require some fine tuning)
+- *#97* Slightly adjusted semantics of rctai *switch bias*: `0` = dont prefer switch, `1` = prefer switch. Changed default `RCTBattleAIConfig#switchBias` to `0.5`
 
 **Fixed:**
 

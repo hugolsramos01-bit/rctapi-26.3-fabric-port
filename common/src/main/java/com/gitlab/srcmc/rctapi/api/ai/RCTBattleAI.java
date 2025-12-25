@@ -229,12 +229,13 @@ public class RCTBattleAI implements BattleAI {
 
     private static final int STATUS_WEIGHT = 6;
     private static final int STAT_BOOSTS_WEIGHT = 6;
-    private static final int TYPE_EFFECTIVENESS_WEIGHT = 24;
+    private static final int TYPE_EFFECTIVENESS_WEIGHT = 30;
     private static final int STATS_WEIGHT = 12;
     private static final int HEALTH_WEIGHT = 6;
 
-    private static final double MAX_TYPE_EFFECTIVENESS = 2;
+    private static final double MAX_TYPE_EFFECTIVENESS = 2.5;
     private static final double LEVEL_DIFF_FACTOR = 1.25;
+    private static final double DMAX_FACTOR = 0.25;
     private static final double RATING_DENOM = 4;
     private static final double RATING_EXP = 1.5;
 
@@ -267,8 +268,8 @@ public class RCTBattleAI implements BattleAI {
 
         to.getActor().getSide().getOppositeSide().getActivePokemon().stream().filter(ActiveBattlePokemon::hasPokemon).forEach(pkmn -> {
             // type effectiveness 'from' vs opponent and oppend vs 'from'
-            var effFromOpp = from.hasPokemon() ? Math.min(1.0, TypeChart.getEffectiveness(from.getBattlePokemon(), pkmn.getBattlePokemon())) / MAX_TYPE_EFFECTIVENESS : 0.0;
-            var effOppFrom = from.hasPokemon() ? Math.min(1.0, TypeChart.getEffectiveness(pkmn.getBattlePokemon(), from.getBattlePokemon())) / MAX_TYPE_EFFECTIVENESS : 0.0;
+            var effFromOpp = from.hasPokemon() ? Math.min(1.0, TypeChart.getEffectiveness(from.getBattlePokemon(), pkmn.getBattlePokemon()) / MAX_TYPE_EFFECTIVENESS) : 0.0;
+            var effOppFrom = from.hasPokemon() ? Math.min(1.0, TypeChart.getEffectiveness(pkmn.getBattlePokemon(), from.getBattlePokemon()) / MAX_TYPE_EFFECTIVENESS) : 0.0;
 
             // type effectiveness 'to' vs opponent and opponent vs 'to'
             var effToOpp = Math.min(1.0, TypeChart.getEffectiveness(to, pkmn.getBattlePokemon()) / MAX_TYPE_EFFECTIVENESS);
@@ -311,8 +312,8 @@ public class RCTBattleAI implements BattleAI {
 
             ModCommon.LOG.info(String.format("=== SWITCH STATS [%s -> %s]:"
                 + "\n  effFromOpp: %.2f, effOppFrom: %.2f, effToOpp: %.2f, effOppTo: %.2f"
-                + "\n  relAtkF: %.2f, relSpaF: %.2f, relDefF: %.2f, relSpdF: %.2f, avg: %.2f"
-                + "\n  relAtkT: %.2f, relSpaT: %.2f, relDefT: %.2f, relSpdT: %.2f, avg: %.2f, delta3: %.2f",
+                + "\n  relAtkF: %.2f, relSpaF: %.2f, relDefF: %.2f, relSpdF: %.2f, avgF: %.2f"
+                + "\n  relAtkT: %.2f, relSpaT: %.2f, relDefT: %.2f, relSpdT: %.2f, avgT: %.2f, avg: %.2f",
                 from.hasPokemon() ? from.getBattlePokemon().getName().getString() : "<dead>", to.getName().getString(),
                 effFromOpp, effOppFrom, effToOpp, effOppTo,
                 relAtkF, relSpaF, relDefF, relSpdF, relAvgF,
@@ -334,28 +335,60 @@ public class RCTBattleAI implements BattleAI {
         deltas.add(hRel, HEALTH_WEIGHT);
         
         // adjusts rating on first turn of pokemon (except on battle start)
-        var ageF = (!from.hasPokemon() || from.getBattle().getTurn() == 0 || BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).age(Custom.TURN) > 1) ? 1.0 : (1.0 - rngSin());
+        var agef = (!from.hasPokemon() || from.getBattle().getTurn() == 0 || BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).age(Custom.TURN) > 1) ? 1.0 : (1.0 - rngSin());
 
         // level diff delta
-        var ld = ldd.getWeightedSum() / ldd.getTotalWeight();
-        ld += (1.0 - ld) * (1.0 - rngSin());
+        var ldf = ldd.getWeightedSum() / ldd.getTotalWeight();
+        ldf += (1.0 - ldf) * (1.0 - rngSin());
+
+        // dynamax factor
+        var dmf = (from.hasPokemon() && BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).has(BattleEffects.Custom.DYNAMAX)) ? rngRange(Math.pow(DMAX_FACTOR, 2), DMAX_FACTOR) : 1.0;
 
         // final rating
         var delta = deltas.getWeightedSum() / deltas.getTotalWeight();
-        var deltaRng = Math.max(0, Math.min(1, delta + this.maxSelectMargin / 2 - this.maxSelectMargin * rngSin()));
-        var rating = ld *  deltaRng * ageF * this.switchBias * ((from.hasPokemon() && BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).has(BattleEffects.Custom.DYNAMAX)) ? 0.25: 1.0);
+        var deltaBiased = rngGauss(delta, 2 * rngRange(this.switchBias / 2, this.switchBias, true) - 1.0); // TODO: refactor bias values in other locations (similar to this)
+        var rating = deltaBiased * ldf * agef * dmf;
+        rating = rngRange(Math.pow(rating, RATING_EXP), rating);
 
-        ModCommon.LOG.info(String.format("fhRel: %.2f, thRel: %.2f, hRel: %.2f, age: %.2f, ld: %.2f"
-            + "\n  WEIGHT_SUM: %.2f, WEIGHT_TOTAL: %d"
-            + "\n  DELTA: %.2f, RNG: %.2f, RATING: %.2f, RATING_POW: %.2f",
-            fhRel, thRel, hRel, ageF, ld,
+        ModCommon.LOG.info(String.format("=== SWITCH RATING ==="
+            + "\n  fhRel: %.2f, thRel: %.2f, hRel: %.2f"
+            + "\n  age: %.2f, ldf: %.2f, dmf: %.2f"
+            + "\n  weight_sum: %.2f, weight_total: %d"
+            + "\n  delta: %.2f, delta_biased: %.2f, RATING: %.2f",
+            fhRel, thRel, hRel,
+            agef, ldf, dmf,
             deltas.getWeightedSum(), deltas.getTotalWeight(),
-            delta, deltaRng, rating, Math.pow(rating, RATING_EXP)));
-
-        return Math.pow(rating, RATING_EXP);
+            delta, deltaBiased, rating));
+            
+        return rating;
     }
 
     private double rngSin() {
         return org.joml.Math.sin(this.rng.nextDouble() * (org.joml.Math.PI/2));
+    }
+
+    // min: [0, max]
+    // max: [min, 1]
+    private double rngRange(double min, double max) {
+        return rngRange(min, max, false);
+    }
+
+    // min: [0, max]
+    // max: [min, 1]
+    private double rngRange(double min, double max, boolean optimistic) {
+        var range = max - min;
+        return min + (optimistic ? rngSin() * range : (1.0 - rngSin()) * range);
+    }
+
+    // mean: [0, 1]
+    // private double rngGauss(double mean) {
+    //     return this.rngGauss(mean, 0.0);
+    // }
+
+    // mean: [0, 1]
+    // bias: [-1, 1]
+    private double rngGauss(double mean, double bias) {
+        var off = this.rng.nextDouble() * bias * this.maxSelectMargin;
+        return Math.clamp(this.rng.nextGaussian(mean + off, this.maxSelectMargin - Math.abs(off)), 0.0, 1.0);
     }
 }
