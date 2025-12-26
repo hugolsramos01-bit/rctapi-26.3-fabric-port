@@ -19,6 +19,7 @@ package com.gitlab.srcmc.rctapi.api.ai;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.ai.BattleAI;
+import com.cobblemon.mod.common.api.moves.Moves;
 import com.cobblemon.mod.common.battles.*;
 import com.cobblemon.mod.common.battles.ShowdownMoveset.Gimmick;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
@@ -209,7 +210,14 @@ public class RCTBattleAI implements BattleAI {
                 break;
         }
 
-        return e == 0 ? -1.0 : MoveType.eval(from, to, move.id) * MoveType.eval(from, to, mt) * e;
+        // lower rating with less health unless faster than opponent (or move is priority move)
+        var fromEP = BattleStates.getTransformationOrEffected(from);
+        var toEp = BattleStates.getTransformationOrEffected(to);
+        var health = from.getHealth() / (double)from.getMaxHealth();
+        var mvtmp = Moves.getByName(move.id);
+        var faster = ally || fromEP.getSpeed() >= toEp.getSpeed() || (mvtmp != null && mvtmp.getPriority() > 0);
+        var speedFactor = faster ? 1.0 : rngRange(health, 1.0, true);
+        return e == 0 ? -1.0 : MoveType.eval(from, to, move.id) * MoveType.eval(from, to, mt) * speedFactor * e;
     }
 
     private double evalItem(BagItem item, BattlePokemon to) {
@@ -284,10 +292,11 @@ public class RCTBattleAI implements BattleAI {
             ted.add(Math.max(0.0, effTo - effFrom));
 
             // opponent stats
-            double atkOpp = BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()).getAttack();
-            double spaOpp = BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()).getSpecialAttack();
-            double defOpp = BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()).getAttack();
-            double spdOpp = BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()).getSpecialAttack();
+            var oppEP = from.hasPokemon() ? BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()) : null;
+            double atkOpp = oppEP != null ? oppEP.getAttack() : 0;
+            double spaOpp = oppEP != null ? oppEP.getSpecialAttack() : 0;
+            double defOpp = oppEP != null ? oppEP.getAttack() : 0;
+            double spdOpp = oppEP != null ? oppEP.getSpecialAttack() : 0;
 
             // stats of 'from' relative to opponent
             var atkFromN = Math.min(1.0, atkFrom / defOpp);
@@ -311,7 +320,7 @@ public class RCTBattleAI implements BattleAI {
             std.add(hld, HEALTH_WEIGHT);
 
             // add level difference delta ('to' relative to opponent)
-            ldd.add(Math.min(1.0, to.getEffectedPokemon().getLevel() / (pkmn.getBattlePokemon().getEffectedPokemon().getLevel() * LEVEL_DIFF_FACTOR)));
+            ldd.add(oppEP != null ? Math.min(1.0, toEP.getLevel() / (oppEP.getLevel() * LEVEL_DIFF_FACTOR)) : gaussNorm(0.5, 0.5));
 
             ModCommon.LOG.info(String.format("\n=== SWITCH STATS [%s -> %s]:"
                 + "\n  effFromOpp: %.2f, effOppFrom: %.2f, effToOpp: %.2f, effOppTo: %.2f, effFrom: %.2f, effTo: %.2f"
