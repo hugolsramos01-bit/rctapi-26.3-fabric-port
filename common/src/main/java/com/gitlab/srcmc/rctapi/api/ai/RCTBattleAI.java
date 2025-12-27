@@ -235,34 +235,37 @@ public class RCTBattleAI implements BattleAI {
         return 0;
     }
 
-    private static final int DELTA_TYPE_EFFECTIVENESS_WEIGHT = 30;
-    private static final int DELTA_LEVEL_DIFF_WEIGHT = 15;
-    private static final int DELTA_STATUS_WEIGHT = 10;
-
-    private static final int STATUS_CONDITION_WEIGHT = 6;
-    private static final int STAT_BOOSTS_WEIGHT = 6;
+    private static final int STATUS_WEIGHT = 8;
+    private static final int BOOSTS_WEIGHT = 6;
     private static final int STATS_WEIGHT = 12;
+    private static final int TYPING_WEIGHT = 48;
+    private static final int LEVEL_WEIGHT = 12;
     private static final int HEALTH_WEIGHT = 6;
 
-    private static final double MAX_TYPE_EFFECTIVENESS = 2.5;
-    private static final double LEVEL_DIFF_FACTOR = 4.0;
+    private static final double STATUS_FACTOR = 0.5;
+    private static final double BOOSTS_FACTOR = 0.5;
+    private static final double HEALTH_FACTOR = 0.33;
+    private static final double LEVEL_FACTOR = 0.33;
     private static final double DMAX_FACTOR = 0.25;
-    private static final double RATING_EXP = 1.5;
+    
+    private static final double MAX_TYPE_EFFECTIVENESS = 2.0;
+    private static final double DEFAULT_SIG3 = 0.125;
+    private static final double RATING_EXP = 1.25;
 
     private double evalSwitch(ActiveBattlePokemon from, BattlePokemon to) {
         // normalized values
-        var std = new WeightedCollection<Double>(); // stats and status delta
-        var ted = new WeightedCollection<Double>(); // type effectiveness delta
-        var ldd = new WeightedCollection<Double>(); // level diff delta
+        var deltas = new WeightedCollection<Double>();
         
         // stat boosts
-        std.add(0.5 - (from.hasPokemon() ? rngSin() * 0.5 * BattleEffects.Pokemon.Boost.avg(from.getBattlePokemon()) : 0), STAT_BOOSTS_WEIGHT);
+        var bsd = gaussNorm(from.hasPokemon() ? Math.max(0.0, Math.min(1.0, BOOSTS_FACTOR - BattleEffects.Pokemon.Boost.avg(from.getBattlePokemon()))) : 0.0, DEFAULT_SIG3);
+        deltas.add(bsd, BOOSTS_WEIGHT);
 
-        // status effects from
-        std.add((0.5 - this.maxSelectMargin) + 2 * rngSin() * this.maxSelectMargin, from.hasPokemon() && (BattleEffects.Pokemon.Status.any(from.getBattlePokemon()) || BattleEffects.Pokemon.Volatile.any(from.getBattlePokemon())) ? STATUS_CONDITION_WEIGHT : 0);
+        // status effects 'from'
+        var sad = gaussNorm(from.hasPokemon() && (BattleEffects.Pokemon.Status.any(from.getBattlePokemon()) || BattleEffects.Pokemon.Volatile.any(from.getBattlePokemon())) ? STATUS_FACTOR : 0.0, DEFAULT_SIG3);
+        deltas.add(sad, STATUS_WEIGHT);
         
-        // status effects to
-        std.add(rngSin() * this.maxSelectMargin, BattleEffects.Pokemon.Status.any(to) ? STATUS_CONDITION_WEIGHT : 0);
+        // status effects 'to' (not sure how to evaluate)
+        // deltas.add(BattleEffects.Pokemon.Status.any(to) ? gaussNorm(0.5, DEFAULT_SIG3) : 0.0);
         
         // (s)atk/(s)def and type effectiveness
         var fromEP = from.hasPokemon() ? BattleStates.getTransformationOrEffected(from.getBattlePokemon()) : null;
@@ -279,57 +282,62 @@ public class RCTBattleAI implements BattleAI {
 
         to.getActor().getSide().getOppositeSide().getActivePokemon().stream().filter(ActiveBattlePokemon::hasPokemon).forEach(pkmn -> {
             // type effectiveness 'from' vs opponent and oppend vs 'from'
-            var effFromOpp = from.hasPokemon() ? Math.min(1.0, TypeChart.getEffectiveness(from.getBattlePokemon(), pkmn.getBattlePokemon()) / MAX_TYPE_EFFECTIVENESS) : 0.0;
-            var effOppFrom = from.hasPokemon() ? Math.min(1.0, TypeChart.getEffectiveness(pkmn.getBattlePokemon(), from.getBattlePokemon()) / MAX_TYPE_EFFECTIVENESS) : 0.0;
+            var effFromOpp = from.hasPokemon() ? Math.min(1.0, TypeChart.getAverageEffectiveness(from.getBattlePokemon(), pkmn.getBattlePokemon()) / MAX_TYPE_EFFECTIVENESS) : 0.0;
+            var effOppFrom = from.hasPokemon() ? Math.min(1.0, TypeChart.getAverageEffectiveness(pkmn.getBattlePokemon(), from.getBattlePokemon()) / MAX_TYPE_EFFECTIVENESS) : 0.0;
 
             // type effectiveness 'to' vs opponent and opponent vs 'to'
-            var effToOpp = Math.min(1.0, TypeChart.getEffectiveness(to, pkmn.getBattlePokemon()) / MAX_TYPE_EFFECTIVENESS);
-            var effOppTo = Math.min(1.0, TypeChart.getEffectiveness(pkmn.getBattlePokemon(), to) / MAX_TYPE_EFFECTIVENESS);
+            var effToOpp = Math.min(1.0, TypeChart.getAverageEffectiveness(to, pkmn.getBattlePokemon()) / MAX_TYPE_EFFECTIVENESS);
+            var effOppTo = Math.min(1.0, TypeChart.getAverageEffectiveness(pkmn.getBattlePokemon(), to) / MAX_TYPE_EFFECTIVENESS);
 
             // add effectiveness deltas
-            var effFrom = (effFromOpp + (1.0 - effOppFrom)) / 2;
+            var effFrom = from.hasPokemon() ? (effFromOpp + (1.0 - effOppFrom)) / 2 : 0.0;
             var effTo = (effToOpp + (1.0 - effOppTo)) / 2;
-            ted.add(Math.max(0.0, effTo - effFrom));
+            var efd = gaussClamp(sinPI_2(effTo - effFrom), DEFAULT_SIG3, -1.0, 1.0);
+            deltas.add(efd, TYPING_WEIGHT);
 
             // opponent stats
-            var oppEP = from.hasPokemon() ? BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()) : null;
+            var oppEP = pkmn.hasPokemon() ? BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()) : null;
             double atkOpp = oppEP != null ? oppEP.getAttack() : 0;
             double spaOpp = oppEP != null ? oppEP.getSpecialAttack() : 0;
             double defOpp = oppEP != null ? oppEP.getAttack() : 0;
             double spdOpp = oppEP != null ? oppEP.getSpecialAttack() : 0;
 
             // stats of 'from' relative to opponent
-            var atkFromN = Math.min(1.0, atkFrom / defOpp);
-            var spaFromN = Math.min(1.0, spaFrom / spdOpp);
-            var defFromN = Math.min(1.0, defFrom / atkOpp);
-            var spdFromN = Math.min(1.0, spdFrom / spaOpp);
+            var atkFromN = defOpp > 0 ? Math.min(1.0, atkFrom / defOpp) : 1.0;
+            var spaFromN = spdOpp > 0 ? Math.min(1.0, spaFrom / spdOpp) : 1.0;
+            var defFromN = atkOpp > 0 ? Math.min(1.0, defFrom / atkOpp) : 1.0;
+            var spdFromN = spaOpp > 0 ? Math.min(1.0, spdFrom / spaOpp) : 1.0;
 
             // stats of 'to' relative to opponent
-            var atkToN = Math.min(1.0, atkTo / defOpp);
-            var spaToN = Math.min(1.0, spaTo / spdOpp);
-            var defToN = Math.min(1.0, defTo / atkOpp);
-            var spdToN = Math.min(1.0, spdTo / spaOpp);
+            var atkToN = defOpp > 0 ? Math.min(1.0, atkTo / defOpp) : 1.0;
+            var spaToN = spdOpp > 0 ? Math.min(1.0, spaTo / spdOpp) : 1.0;
+            var defToN = atkOpp > 0 ? Math.min(1.0, defTo / atkOpp) : 1.0;
+            var spdToN = spaOpp > 0 ? Math.min(1.0, spdTo / spaOpp) : 1.0;
             
             // add stats delta
             var statsFrom = (atkFromN + spaFromN + defFromN + spdFromN) / 4;
             var statsTo = (atkToN + spaToN + defToN + spdToN) / 4;
-            std.add(Math.max(0.0, statsTo - statsFrom), STATS_WEIGHT);
+            var std = gaussClamp(sinPI_2(statsTo - statsFrom), DEFAULT_SIG3, -1.0, 1.0);
+            deltas.add(std, STATS_WEIGHT);
 
             // add opponent health delta
-            var hld = gaussNorm(pkmn.getBattlePokemon().getHealth()/(2.0 * pkmn.getBattlePokemon().getMaxHealth()), rngRange(0, this.maxSelectMargin));
-            std.add(hld, HEALTH_WEIGHT);
+            var hld = oppEP != null ? gaussNorm(HEALTH_FACTOR * pkmn.getBattlePokemon().getHealth() / (double)pkmn.getBattlePokemon().getMaxHealth(), this.maxSelectMargin) : 0.0;
+            deltas.add(hld, HEALTH_WEIGHT);
 
             // add level difference delta ('to' relative to opponent)
-            ldd.add(oppEP != null ? Math.min(1.0, toEP.getLevel() / (oppEP.getLevel() * LEVEL_DIFF_FACTOR)) : gaussNorm(0.5, 0.5));
+            var ldd = oppEP != null ? gaussNorm(Math.min(1.0, LEVEL_FACTOR * toEP.getLevel() / (double)oppEP.getLevel()), this.maxSelectMargin) : 0.0;
+            deltas.add(ldd, LEVEL_WEIGHT);
 
             ModCommon.LOG.info(String.format("\n=== SWITCH STATS [%s -> %s]:"
                 + "\n  effFromOpp: %.2f, effOppFrom: %.2f, effToOpp: %.2f, effOppTo: %.2f, effFrom: %.2f, effTo: %.2f"
                 + "\n  atkFromN: %.2f, spaFromN: %.2f, defFromN: %.2f, spdFromN: %.2f, statsFrom: %.2f"
-                + "\n  atkToN: %.2f, spaToN: %.2f, defToN: %.2f, spdToN: %.2f, statsTo: %.2f, hld: %.2f",
+                + "\n  atkToN: %.2f, spaToN: %.2f, defToN: %.2f, spdToN: %.2f, statsTo: %.2f"
+                + "\n  bsd: %.2f, sad: %.2f, efd: %.2f, std: %.2f, hld: %.2f, ldd: %.2f",
                 from.hasPokemon() ? from.getBattlePokemon().getName().getString() : "<dead>", to.getName().getString(),
                 effFromOpp, effOppFrom, effToOpp, effOppTo, effFrom, effTo,
                 atkFromN, spaFromN, defFromN, spdFromN, statsFrom,
-                atkToN, spaToN, defToN, spdToN, statsTo, hld));
+                atkToN, spaToN, defToN, spdToN, statsTo,
+                bsd, sad, efd, std, hld, ldd));
         });
 
         // relative health of 'from'
@@ -341,47 +349,37 @@ public class RCTBattleAI implements BattleAI {
         var thRel = to.getHealth()/(double)to.getMaxHealth();
 
         // add relative health delta
-        std.add(Math.max(0.0, thRel - fhRel), HEALTH_WEIGHT);
+        deltas.add(gaussClamp(thRel - fhRel, DEFAULT_SIG3, -1.0, 1.0), HEALTH_WEIGHT);
         
         // adjusts rating on first turn of pokemon (except on battle start)
-        var agef = (!from.hasPokemon() || from.getBattle().getTurn() == 0 || BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).age(Custom.TURN) > 1) ? 1.0 : (1.0 - rngSin());
-
-        // stats and status delta
-        var sts = std.getWeightedSum() / std.getTotalWeight();
-
-        // type effectiveness delta
-        var tpe = ted.getWeightedSum() / ted.getTotalWeight();
-
-        // level diff delta
-        var ldf = gaussNorm(ldd.getWeightedSum() / ldd.getTotalWeight(), rngRange(0, this.maxSelectMargin));
+        var agef = (!from.hasPokemon() || from.getBattle().getTurn() == 0 || BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).age(Custom.TURN) > 1) ? 1.0 : gaussNorm();
 
         // dynamax factor
         var dmf = (from.hasPokemon() && BattleStates.get(from.getBattle()).getPokemonState(from.getBattlePokemon()).has(BattleEffects.Custom.DYNAMAX)) ? rngRange(Math.pow(DMAX_FACTOR, 2), DMAX_FACTOR) : 1.0;
 
-        // final rating
-        var fnd = new WeightedCollection<>();
-        fnd.add(sts, DELTA_STATUS_WEIGHT);
-        fnd.add(tpe, DELTA_TYPE_EFFECTIVENESS_WEIGHT);
-        fnd.add(ldf, DELTA_LEVEL_DIFF_WEIGHT);
-
-        var delta = fnd.getWeightedSum() / fnd.getTotalWeight();
-        var deltaBiased = gaussNorm(delta, this.maxSelectMargin * rngRange(0, this.switchBias, true)); // TODO: refactor bias values in other locations (similar to this)
+        // final rating (biased)
+        var delta = Math.max(0, deltas.getWeightedSum()) / deltas.getTotalWeight();
+        var deltaBiased = gaussClamp(delta, this.switchBias / 2.0, delta, 1.0); // TODO: refactor bias values in other locations (similar to this)
         var rating = deltaBiased * agef * dmf;
         rating = rngRange(Math.pow(rating, RATING_EXP), rating);
 
         ModCommon.LOG.info(String.format("\n=== SWITCH RATING ==="
-            + "\n  fhRel: %.2f, thRel: %.2f"
-            + "\n  sts: %.2f, tpe: %.2f, ldf: %.2f, dmf: %.2f, age: %.2f"
+            + "\n  fhRel: %.2f, thRel: %.2f, dmf: %.2f, age: %.2f"
+            + "\n  deltasWeight: %.2f, deltasTotal: %d"
             + "\n  delta: %.2f, delta_biased: %.2f, RATING: %.2f",
-            fhRel, thRel,
-            sts, tpe, ldf, dmf, agef,
+            fhRel, thRel, dmf, agef,
+            deltas.getWeightedSum(), deltas.getTotalWeight(),
             delta, deltaBiased, rating));
             
         return rating;
     }
 
+    private double sinPI_2(double value) {
+        return org.joml.Math.sin(value * (org.joml.Math.PI/2));
+    }
+
     private double rngSin() {
-        return org.joml.Math.sin(this.rng.nextDouble() * (org.joml.Math.PI/2));
+        return sinPI_2(this.rng.nextDouble() * (org.joml.Math.PI/2));
     }
 
     // min: [0, max]
@@ -397,12 +395,30 @@ public class RCTBattleAI implements BattleAI {
         return min + (optimistic ? rngSin() * range : (1.0 - rngSin()) * range);
     }
 
-    // Normalized distribution. Sig3 is defined as three times the
-    // standard deriviation and can be interpreted as total range
+    // Clamped normal distribution [0, 1] with mean = 0.5 and sig3 = 1.0.
+    private double gaussNorm() {
+        return gaussNorm(0.5);
+    }
+
+    // Clamped normal distribution [0, 1] with sig3 = 1.0.
+    // mean: [0, 1]
+    private double gaussNorm(double mean) {
+        return gaussNorm(mean, 1.0);
+    }
+
+    // Clamped normal distribution [0, 1]. Sig3 is defined as three times
+    // the standard deriviation and can be interpreted as total range
     // at which values are to be expected.
     // mean: [0, 1]
     // sig3: [0, 1]
     private double gaussNorm(double mean, double sig3) {
-        return Math.clamp(this.rng.nextGaussian(mean, sig3 / 3.0), 0.0, 1.0);
+        return gaussClamp(mean, sig3, 0.0, 1.0);
+    }
+
+    // Clamped normal distribution [min, max]. Sig3 is defined as three times
+    // the standard deriviation and can be interpreted as total range
+    // at which values are to be expected.
+    private double gaussClamp(double mean, double sig3, double min, double max) {
+        return Math.clamp(this.rng.nextGaussian(mean, sig3 / 3.0), min, max);
     }
 }
