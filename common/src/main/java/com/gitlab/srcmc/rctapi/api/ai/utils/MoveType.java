@@ -17,11 +17,14 @@
  */
 package com.gitlab.srcmc.rctapi.api.ai.utils;
 
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.apache.commons.lang3.stream.Streams;
 
 import com.cobblemon.mod.common.CobblemonItems;
+import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.moves.Move;
 import com.cobblemon.mod.common.api.moves.categories.DamageCategories;
 import com.cobblemon.mod.common.battles.InBattleMove;
@@ -118,6 +121,10 @@ public enum MoveType {
         return false;
     }
 
+    private static List<BattlePokemon> alive(BattleActor a) {
+        return Stream.of(a.getSide().getActors()).flatMap(b -> b.getPokemonList().stream()).filter(p -> p.getHealth() > 0).toList();
+    }
+
     // custom evaluation for move 'types'
     private static final Map<MoveType, Evaluator> MOVE_TYPE_EVALUATORS = Map.<MoveType, Evaluator>ofEntries(
         Map.<MoveType, Evaluator>entry(MoveType.BUFF, (from, to, move) -> 1.0),
@@ -202,13 +209,13 @@ public enum MoveType {
         Map.<String, Evaluator>entry("sleeptalk", (from, to, move) -> (BattleEffects.Pokemon.Status.slp(from) || ability(from, "comatose")) ? 1.0 : 0.0),
         Map.<String, Evaluator>entry("snore", (from, to, move) -> (BattleEffects.Pokemon.Status.slp(from) || ability(from, "comatose")) ? 1.0 : 0.0),
         // SACRIFICE https://bulbapedia.bulbagarden.net/wiki/Category:Moves_that_cause_the_user_to_faint
-        Map.<String, Evaluator>entry("explosion", (from, to, move) -> ability(to, "damp") ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
-        Map.<String, Evaluator>entry("mistyexplosion", (from, to, move) -> ability(to, "damp") ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
-        Map.<String, Evaluator>entry("selfdestruct", (from, to, move) -> ability(to, "damp") ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
-        Map.<String, Evaluator>entry("lunardance", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
-        Map.<String, Evaluator>entry("finalgambit", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
-        Map.<String, Evaluator>entry("memento", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
-        Map.<String, Evaluator>entry("healingwish", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
+        Map.<String, Evaluator>entry("explosion", (from, to, move) -> (ability(to, "damp") || alive(from.actor).size() < 2) ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
+        Map.<String, Evaluator>entry("mistyexplosion", (from, to, move) -> (ability(to, "damp") || alive(from.actor).size() < 2) ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
+        Map.<String, Evaluator>entry("selfdestruct", (from, to, move) -> (ability(to, "damp") || alive(from.actor).size() < 2) ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
+        Map.<String, Evaluator>entry("lunardance", (from, to, move) -> alive(from.actor).size() < 2 ? 0.0 : 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
+        Map.<String, Evaluator>entry("finalgambit", (from, to, move) -> alive(from.actor).size() < 2 ? 0.0 : 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
+        Map.<String, Evaluator>entry("memento", (from, to, move) -> alive(from.actor).size() < 2 ? 0.0 : 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
+        Map.<String, Evaluator>entry("healingwish", (from, to, move) -> alive(from.actor).size() < 2 ? 0.0 : 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
         // multi battle moves
         Map.<String, Evaluator>entry("allyswitch", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
         Map.<String, Evaluator>entry("followme", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),

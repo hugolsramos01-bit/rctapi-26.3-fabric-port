@@ -1,23 +1,24 @@
 # Changelog
 
-## [0.14.5-beta] - 2025-12-25
+## [0.14.5-beta] - 2025-12-27
 
 **Added:**
 
-- *#102* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
+- *#103* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
 
 **Changed:**
 
-- *#101* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
-- *#100* Improved evaluation for a bunch of moves with certain requirements (e.g. `Ally Switch` or `Trick`) and other minor adjustments to move selection logic
-- *#99* Increased priority of some mixins (to avoid potential conflicts)
-- *#98* Reworked rct battle ai switch evaluation (might require some fine tuning)
-- *#97* Slightly adjusted semantics of rctai *switch bias*: `0` = dont prefer switch, `1` = prefer switch (independent of the other bias values). Changed default `RCTBattleAIConfig#switchBias` to `0.5`
+- *#102* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
+- *#101* Improved evaluation for a bunch of moves with certain requirements (e.g. `Ally Switch` or `Trick`) and other minor adjustments to move selection logic
+- *#100* Increased priority of some mixins (to avoid potential conflicts)
+- *#99* Reworked rct battle ai switch evaluation (might require some fine tuning)
+- *#98* Slightly adjusted semantics of rctai *switch bias*: `0` = dont prefer switch, `1` = prefer switch. Changed default `RCTBattleAIConfig#switchBias` to `0.5`
 
 **Fixed:**
 
-- *#96* AI attempting to use `First Impression` in arbitrary turns (should only be used in first turn)
-- *#95* Battle ai treating the user of the move `Block` as trapped, rather than the target
+- *#97* Battle AI attempting to use `First Impression` in arbitrary turns (should only be used in first turn)
+- *#96* Battle AI not avoiding sacrificial moves (e.g. `Explosion`) when on their last pokemon
+- *#95* Battle AI treating the user of the move `Block` as trapped, rather than the target
 - *#94* Duplicate error messages when failing to start a battle
 - *#93* `gimmicks` property of pokemon (tera, dynamax, gmax) not getting applied in battle
 
