@@ -20,6 +20,7 @@ package com.gitlab.srcmc.rctapi.api.battle;
 import java.util.Collections;
 import java.util.List;
 
+import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.battles.BattleSide;
 
 import com.gitlab.srcmc.rctapi.api.trainer.Trainer;
@@ -32,7 +33,7 @@ public class BattleContext {
     private List<Trainer> participants2;
     private BattleSide battleSide1;
     private BattleSide battleSide2;
-    private BattleFormat battleFormat;
+    private BattleFormatProvider battleFormat;
 
     /**
      * Creates a new battle context.
@@ -41,9 +42,9 @@ public class BattleContext {
      * @param participants2 List of {@link Trainer} participants from the other side.
      * @param battleSide1 {@link BattleSide} instance of the first side.
      * @param battleSide2 {@link BattleSide} instance of the other side.
-     * @param battleFormat {@link BattleFormat} to use.
+     * @param battleFormat {@link BattleFormatProvider} to use.
      */
-    public BattleContext(List<Trainer> participants1, List<Trainer> participants2, BattleSide battleSide1, BattleSide battleSide2, BattleFormat battleFormat) {
+    public BattleContext(List<Trainer> participants1, List<Trainer> participants2, BattleSide battleSide1, BattleSide battleSide2, BattleFormatProvider battleFormat) {
         this.participants1 = participants1;
         this.participants2 = participants2;
         this.battleSide1 = battleSide1;
@@ -88,11 +89,11 @@ public class BattleContext {
     }
 
     /**
-     * Retrieves the {@link BattleFormat} to use.
+     * Retrieves the {@link BattleFormatProvider} to use for the battle.
      * 
-     * @return {@link BattleFormat} instance.
+     * @return {@link BattleFormatProvider} instance.
      */
-    public BattleFormat getBattleFormat() {
+    public BattleFormatProvider getBattleFormat() {
         return this.battleFormat;
     }
 }

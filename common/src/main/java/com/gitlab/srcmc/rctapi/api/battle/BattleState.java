@@ -38,7 +38,7 @@ import com.gitlab.srcmc.rctapi.api.trainer.Trainer;
 public class BattleState {
     private final Map<UUID, ActorState> actorStates = new HashMap<>();
     private final PokemonBattle battle;
-    private final BattleFormat format;
+    private final BattleFormatProvider format;
     private final BattleRules rules;
     private final List<Trainer> participants1;
     private final List<Trainer> participants2;
@@ -48,14 +48,14 @@ public class BattleState {
      * Creates a new battle state for the given {@link PokemonBattle}.
      * 
      * @param battle {@link PokemonBattle} referenced by this battle state.
-     * @param format {@link BattleFormat} of the battle.
+     * @param format {@link BattleFormatProvider} for the battle.
      * @param rules {@link BattleRules} enforced on the battle.
      * @param participants1 Trainer participants from the first side.
      * @param participants2 Trainer participants from the second side.
      */
     public BattleState(
         @NotNull PokemonBattle battle,
-        @NotNull BattleFormat format,
+        @NotNull BattleFormatProvider format,
         @NotNull BattleRules rules,
         @NotNull List<Trainer> participants1,
         @NotNull List<Trainer> participants2)
@@ -68,12 +68,12 @@ public class BattleState {
     }
 
     /**
-     * Retrieves the {@link BattleFormat} defined for the battle.
+     * Retrieves the {@link BattleFormatProvider} defined for the battle.
      * 
-     * @return {@link BattleFormat} of the battle.
+     * @return {@link BattleFormatProvider} of the battle.
      */
     @NotNull
-    public BattleFormat getFormat() {
+    public BattleFormatProvider getFormat() {
         return this.format;
     }
 

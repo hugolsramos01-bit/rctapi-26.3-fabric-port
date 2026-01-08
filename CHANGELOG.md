@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.14.6-beta] - 2026-01-08
+
+**Added:**
+
+- *#108* Added `BattleFormatProvider` (functional) interface
+
+**Changed:**
+
+- *#107* Changed return type of `BattleState#getFormat()` and `BattleContext#getFormat()` to `BattleFormatProvider`
+- *#106* The (rctapi) `BattleFormat` enum now implements `BattleFormatProvider` (method signatures remain unchanged)
+- *#105* `BattleManager#startBattle(...)` (and overloads) now accept a `BattleFormatProvider` instead of a (rctapi) `BattleFormat` as argument
+- *#104* `BattleState` and `BattleContext` now accept a `BattleFormatProvider` in their constructors instead of a (rtapi) `BattleFormat`
+
 ## [0.14.5-beta] - 2025-12-27
 
 **Added:**

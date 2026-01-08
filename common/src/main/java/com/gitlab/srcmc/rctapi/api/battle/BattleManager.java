@@ -91,7 +91,7 @@ public class BattleManager {
      * @param participant1 First participating {@link Trainer}.
      * @param participant2 Second participating {@link Trainer}.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -110,7 +110,7 @@ public class BattleManager {
      * @param participant2 Second participating {@link Trainer}.
      * @param battleRules {@link BattleRules} applied to the battle.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -129,7 +129,7 @@ public class BattleManager {
      * @param participant1 First participating {@link Trainer}.
      * @param participant2 Second participating {@link Trainer}.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -145,7 +145,7 @@ public class BattleManager {
      * @param participant2 Second participating {@link Trainer}.
      * @param battleRules {@link BattleRules} applied to the battle.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -164,7 +164,7 @@ public class BattleManager {
      * @param participant1 First participating {@link Trainer}.
      * @param participant2 Second participating {@link Trainer}.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -180,7 +180,7 @@ public class BattleManager {
      * @param participant2 Second participating {@link Trainer}.
      * @param battleRules {@link BattleRules} applied to the battle.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -201,7 +201,7 @@ public class BattleManager {
      * @param participant1_l Participating {@link Trainer} for the second team on the left side.
      * @param participant2_r Participating {@link Trainer} for the second team on the right side.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -224,7 +224,7 @@ public class BattleManager {
      * @param participant2_r Participating {@link Trainer} for the second team on the right side.
      * @param battleRules {@link BattleRules} applied to the battle.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -246,7 +246,7 @@ public class BattleManager {
      * 
      * @param participants1 List of {@link Trainer} participants for one side.
      * @param participants2 List of {@link Trainer} participants for the other side.
-     * @param battleFormat {@link BattleFormat} to use.
+     * @param battleFormat {@link BattleFormatProvider} to use.
      * @param battleRules {@link BattleRules} enforced on the battle.
      * @return {@link UUID} of the started battle or null on failure.
      * @deprecated Use {@link BattleManager#startBattleBattle(List, List, BattleFormat, BattleRules)} instead.
@@ -255,7 +255,7 @@ public class BattleManager {
     public boolean start(
         @NotNull List<Trainer> participants1,
         @NotNull List<Trainer> participants2,
-        @NotNull BattleFormat battleFormat,
+        @NotNull BattleFormatProvider battleFormat,
         @NotNull BattleRules battleRules)
     {
         return this.startBattle(participants1, participants2, battleFormat, battleRules) != null;
@@ -269,14 +269,14 @@ public class BattleManager {
      * 
      * @param participants1 List of {@link Trainer} participants for one side.
      * @param participants2 List of {@link Trainer} participants for the other side.
-     * @param battleFormat {@link BattleFormat} to use.
+     * @param battleFormat {@link BattleFormatProvider} to use.
      * @param battleRules {@link BattleRules} enforced on the battle.
      * @return {@link UUID} of the started battle or null on failure.
      */
     public UUID startBattle(
         @NotNull List<Trainer> participants1,
         @NotNull List<Trainer> participants2,
-        @NotNull BattleFormat battleFormat,
+        @NotNull BattleFormatProvider battleFormat,
         @NotNull BattleRules battleRules)
     {
         var side1 = toBattleSide(participants1);
@@ -402,7 +402,7 @@ public class BattleManager {
 
     /**
      * Retrieves the {@link BattleState} for an ongoing {@link PokemonBattle} that was
-     * previously started with {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}.
+     * previously started with {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}.
      * 
      * @param battleId UUID of the {@link PokemonBattle}.
      * @return The {@link BattleState} or null of no such battle is active.
@@ -414,7 +414,7 @@ public class BattleManager {
     /**
      * Retrieves a unmodifiable collection of all {@link BattleState}s for all
      * ongoing {@link PokemonBattle}s that were previously started with {@link
-     * BattleManager#startBattle(List, List, BattleFormat, BattleRules)}.
+     * BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}.
      * 
      * @return Collection of active {@link BattleState}s.
      */
