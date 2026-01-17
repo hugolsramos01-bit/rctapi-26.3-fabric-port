@@ -23,6 +23,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
+import com.cobblemon.mod.common.pokemon.properties.BattleCloneProperty;
+import com.cobblemon.mod.common.pokemon.properties.UncatchableProperty;
 import org.jetbrains.annotations.NotNull;
 import com.cobblemon.mod.common.CobblemonSounds;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
@@ -249,7 +253,7 @@ public class BattleManager {
      * @param battleFormat {@link BattleFormatProvider} to use.
      * @param battleRules {@link BattleRules} enforced on the battle.
      * @return {@link UUID} of the started battle or null on failure.
-     * @deprecated Use {@link BattleManager#startBattleBattle(List, List, BattleFormat, BattleRules)} instead.
+     * @deprecated Use {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)} instead.
      */
     @Deprecated(since = "0.11.0")
     public boolean start(
@@ -508,11 +512,13 @@ public class BattleManager {
 
         for(var participant : participants) {
             if(participant instanceof TrainerPlayer trainerPlayer) {
-                initParty(trainerPlayer, rules.getHealPlayers(), rules.getAdjustPlayerLevels() ? adjustLevel : 0);
-                battleActors.add(toBattleActor(trainerPlayer));
+                var actor = toBattleActor(trainerPlayer, adjustLevel > 0);
+                initParty(actor, rules.getHealPlayers(), rules.getAdjustPlayerLevels() ? adjustLevel : 0);
+                battleActors.add(actor);
             } else if(participant instanceof TrainerNPC trainerNPC) {
-                initParty(trainerNPC, true, rules.getAdjustNPCLevels() ? adjustLevel : 0);
-                battleActors.add(toBattleActor(trainerNPC));
+                var actor = toBattleActor(trainerNPC);
+                initParty(actor, true, rules.getAdjustNPCLevels() ? adjustLevel : 0);
+                battleActors.add(actor);
             } else {
                 // note: registering trainers with the TrainerRegistry will already check if battle
                 // participants extend from TrainerPlayer or TrainerNPC and throw an exception if
@@ -526,26 +532,24 @@ public class BattleManager {
         return new BattleSide(battleActors.toArray(new BattleActor[battleActors.size()]));
     }
 
-    private static void initParty(Trainer t, boolean heal, int adjustLevel) {
-        if(adjustLevel > 0 || heal) {
-            for(var pokemon : t.getTeam()) {
-                if(adjustLevel > 0) {
-                    pokemon.setLevel(adjustLevel); // keep hp ratio
-                }
-
-                if(heal) {
-                    pokemon.heal();
-                }
-            }
-        }
-    }
-
-    private static List<BattlePokemon> toBattlePokemons(Pokemon... pokemons) {
-        return toBattlePokemons(false, pokemons);
-    }
-
-    private static List<BattlePokemon> toBattlePokemons(boolean clone, Pokemon... pokemons) {
+    private static List<BattlePokemon> toBattlePokemons(boolean isPlayer, boolean clone, Pokemon... pokemons) {
         var battlePokemons = new ArrayList<BattlePokemon>();
+        PlayerPartyStore tempPlayerStore = null;
+
+        // The player owner UUID is obtained from the player storage.
+        // Hence, we need a temporary player storage to mark the pokemon
+        // as player owned if we clone the pokemon, this is to avoid
+        // cloned player pokemon dropping their own items upon death,
+        // thus allowing item duplication.
+        if(isPlayer && clone) {
+            var playerUUID = pokemons[0].getOwnerUUID();
+
+            if(playerUUID == null) {
+                throw new NullPointerException("Player UUID doesn't exist");
+            }
+
+            tempPlayerStore = new PlayerPartyStore(playerUUID);
+        }
 
         for(var pokemon : pokemons) {
             if(!pokemon.isFainted()) {
@@ -553,9 +557,18 @@ public class BattleManager {
                 Function1<? super PokemonEntity, Unit> post;
 
                 if(clone) {
-                    effected = new Pokemon();
-                    effected.copyFrom(pokemon);
-                    post = entity -> { entity.recallWithAnimation(); return Unit.INSTANCE; };
+                    effected = pokemon.clone(true, null);
+                    BattleCloneProperty.INSTANCE.isBattleClone().apply(effected);
+                    UncatchableProperty.INSTANCE.uncatchable().apply(effected);
+
+                    if(isPlayer) {
+                        tempPlayerStore.add(effected);
+                    }
+
+                    post = entity -> {
+                        entity.recallWithAnimation();
+                        return Unit.INSTANCE;
+                    };
                 } else {
                     effected = pokemon;
                     post = entity -> Unit.INSTANCE;
@@ -568,8 +581,24 @@ public class BattleManager {
         return battlePokemons;
     }
 
-    private static BattleActor toBattleActor(TrainerPlayer participant) {
-        var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(participant.getTeam()));
+    private static void initParty(BattleActor actor, boolean heal, int adjustLevel) {
+        if(adjustLevel > 0 || heal) {
+            for(var pokemon : actor.getPokemonList()) {
+                var effected = pokemon.getEffectedPokemon();
+
+                if(adjustLevel > 0) {
+                    effected.setLevel(adjustLevel); // keep hp ratio
+                }
+
+                if(heal) {
+                    effected.heal();
+                }
+            }
+        }
+    }
+
+    private static BattleActor toBattleActor(TrainerPlayer participant, boolean clone) {
+        var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(true, clone, participant.getTeam()));
         actor.setBattleTheme(CobblemonSounds.PVN_BATTLE.getLocation()); // TODO: look up trainer battle theme first
         return actor;
     }
@@ -578,7 +607,7 @@ public class BattleManager {
         return new TrainerEntityBattleActor(
             participant.getName(), participant.getEntity(),
             participant.getEntity().getUUID(),
-            toBattlePokemons(true, participant.getTeam()),
+            toBattlePokemons(false, true, participant.getTeam()),
             participant.getBag().clone(),
             participant.getBattleAI());
     }
