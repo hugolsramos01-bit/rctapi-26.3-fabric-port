@@ -44,16 +44,16 @@ import kotlin.Unit;
 @Mixin(value = BattleActor.class, priority = 7777)
 public abstract class BattleActorMixin {
     @Shadow(remap = false)
-    abstract PokemonBattle getBattle();
+    public abstract PokemonBattle getBattle();
 
     @Shadow(remap = false)
-    abstract List<ActiveBattlePokemon> getActivePokemon();
+    public abstract List<ActiveBattlePokemon> getActivePokemon();
 
     @Shadow(remap = false)
-    abstract UUID getUuid();
+    public abstract UUID getUuid();
 
     @Shadow(remap = false)
-    abstract void setMustChoose(boolean mustChoose);
+    public abstract void setMustChoose(boolean mustChoose);
 
     // initialized in all constructors
     private BattleActor self;

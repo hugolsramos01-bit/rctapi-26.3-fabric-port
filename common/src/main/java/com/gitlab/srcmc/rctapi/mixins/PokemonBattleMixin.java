@@ -42,31 +42,31 @@ import kotlin.jvm.functions.Function0;
 @Mixin(value = PokemonBattle.class, priority = 7777)
 public abstract class PokemonBattleMixin {
     @Shadow(remap = false)
-    abstract BattleFormat getFormat();
+    public abstract BattleFormat getFormat();
 
     @Shadow(remap = false)
-    abstract Iterable<BattleActor> getActors();
+    public abstract Iterable<BattleActor> getActors();
 
     @Shadow(remap = false)
-    abstract List<BattleCaptureAction> getCaptureActions();
+    public abstract List<BattleCaptureAction> getCaptureActions();
 
     @Shadow(remap = false)
-    abstract Pair<BattleActor, ActiveBattlePokemon> getActorAndActiveSlotFromPNX(String pnx);
+    public abstract Pair<BattleActor, ActiveBattlePokemon> getActorAndActiveSlotFromPNX(String pnx);
 
     @Shadow(remap = false)
     abstract boolean checkForfeit();
     
     @Shadow(remap = false)
-    abstract int getTurn();
+    public abstract int getTurn();
 
     @Shadow(remap = false)
-    abstract ConcurrentLinkedDeque<BattleDispatch> getDispatches();
+    public abstract ConcurrentLinkedDeque<BattleDispatch> getDispatches();
 
     @Shadow(remap = false)
-    abstract List<Function0<Unit>> getAfterDispatches();
+    public abstract List<Function0<Unit>> getAfterDispatches();
 
     @Shadow(remap = false)
-    abstract void checkForInputDispatch();
+    public abstract void checkForInputDispatch();
 
     // initialized in all constructors
     private PokemonBattle self;
