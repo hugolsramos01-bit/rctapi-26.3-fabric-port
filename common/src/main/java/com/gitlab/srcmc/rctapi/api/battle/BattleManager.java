@@ -279,8 +279,8 @@ public class BattleManager {
         @NotNull BattleFormatProvider battleFormat,
         @NotNull BattleRules battleRules)
     {
-        var side1 = toBattleSide(participants1);
-        var side2 = toBattleSide(participants2);
+        var side1 = toBattleSide(participants1, battleFormat, battleRules);
+        var side2 = toBattleSide(participants2, battleFormat, battleRules);
         var errors = this.validator.validate(new ErroredBattleStart(), new BattleContext(participants1, participants2, side1, side2, battleFormat));
         var uuid = new UUID[]{null};
 
@@ -502,14 +502,17 @@ public class BattleManager {
         }
     }
 
-    private static BattleSide toBattleSide(List<Trainer> participants) {
+    private static BattleSide toBattleSide(List<Trainer> participants, BattleFormatProvider format, BattleRules rules) {
         var battleActors = new ArrayList<BattleActor>();
+        var adjustLevel = format.getCobblemonBattleFormat().getAdjustLevel();
 
         for(var participant : participants) {
             if(participant instanceof TrainerPlayer trainerPlayer) {
+                initParty(trainerPlayer, rules.getHealPlayers(), rules.getAdjustPlayerLevels() ? adjustLevel : 0);
                 battleActors.add(toBattleActor(trainerPlayer));
-            } else if(participant instanceof TrainerNPC aiParticipant) {
-                battleActors.add(toBattleActor(aiParticipant));
+            } else if(participant instanceof TrainerNPC trainerNPC) {
+                initParty(trainerNPC, true, rules.getAdjustNPCLevels() ? adjustLevel : 0);
+                battleActors.add(toBattleActor(trainerNPC));
             } else {
                 // note: registering trainers with the TrainerRegistry will already check if battle
                 // participants extend from TrainerPlayer or TrainerNPC and throw an exception if
@@ -521,6 +524,20 @@ public class BattleManager {
         }
 
         return new BattleSide(battleActors.toArray(new BattleActor[battleActors.size()]));
+    }
+
+    private static void initParty(Trainer t, boolean heal, int adjustLevel) {
+        if(adjustLevel > 0 || heal) {
+            for(var pokemon : t.getTeam()) {
+                if(adjustLevel > 0) {
+                    pokemon.setLevel(adjustLevel); // keep hp ratio
+                }
+
+                if(heal) {
+                    pokemon.heal();
+                }
+            }
+        }
     }
 
     private static List<BattlePokemon> toBattlePokemons(Pokemon... pokemons) {

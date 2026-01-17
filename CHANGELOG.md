@@ -1,17 +1,21 @@
 # Changelog
 
-## [0.14.6-beta] - 2026-01-08
+## [0.14.6-beta] - 2026-01-17
 
 **Added:**
 
-- *#108* Added `BattleFormatProvider` (functional) interface
+- *#109* Added `BattleFormatProvider` (functional) interface
 
 **Changed:**
 
-- *#107* Changed return type of `BattleState#getFormat()` and `BattleContext#getFormat()` to `BattleFormatProvider`
-- *#106* The (rctapi) `BattleFormat` enum now implements `BattleFormatProvider` (method signatures remain unchanged)
+- *#108* Changed return type of `BattleState#getFormat()` and `BattleContext#getFormat()` to `BattleFormatProvider`
+- *#107* The (rctapi) `BattleFormat` enum now implements `BattleFormatProvider` (method signature remains unchanged)
+- *#106* Updated `BattleRules`
+  - Added `adjustNPCLevels` property: Decide if npc pokemon levels should be adjusted according to the `adjustLevel` value of the battle format (the default battle formats do not adjust levels)
+  - Added `adjustPlayerLevels` property: Decide if player pokemon levels should be adjusted according to the `adjustLevel` value of the battle format (the default battle formats do not adjust levels)
+  - Added `healPlayers` property: Decide if player pokemon should be healed at the start of a battle
 - *#105* `BattleManager#startBattle(...)` (and overloads) now accept a `BattleFormatProvider` instead of a (rctapi) `BattleFormat` as argument
-- *#104* `BattleState` and `BattleContext` now accept a `BattleFormatProvider` in their constructors instead of a (rtapi) `BattleFormat`
+- *#104* `BattleState` and `BattleContext` now accept a `BattleFormatProvider` in their constructors instead of a (rctapi) `BattleFormat`
 
 ## [0.14.5-beta] - 2025-12-27
 

@@ -20,6 +20,8 @@ package com.gitlab.srcmc.rctapi.api.battle;
 import java.io.Serializable;
 
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
+import com.gitlab.srcmc.rctapi.api.trainer.TrainerNPC;
+import com.gitlab.srcmc.rctapi.api.trainer.TrainerPlayer;
 
 /**
  * Additional rules that are enforced during trainer battles.
@@ -28,12 +30,24 @@ public class BattleRules implements Serializable {
     private static final long serialVersionUID = 0L;
     
     protected int maxItemUses = -1;
+    protected boolean healPlayers;
+    protected boolean adjustPlayerLevels;
+    protected boolean adjustNPCLevels;
+
 
     public BattleRules() {
     }
-    
+
+    /**
+     * @Deprecated This shouldn't have been public in the first place.
+     */
+    @Deprecated(since = "0.14.6")
     public BattleRules(Builder builder) {
-        this.maxItemUses = builder.maxItemUses;
+        // for backwards compat (just in case)
+        this.maxItemUses = builder.target.maxItemUses;
+        this.healPlayers = builder.target.healPlayers;
+        this.adjustPlayerLevels = builder.target.adjustPlayerLevels;
+        this.adjustNPCLevels = builder.target.adjustNPCLevels;
     }
 
     /**
@@ -47,20 +61,64 @@ public class BattleRules implements Serializable {
     }
 
     /**
+     * If enabled the pokemon from {@link TrainerPlayer}s will be healed at the start
+     * of a battle.
+     * 
+     * @return If {@link TrainerPlayer} pokemon are healed at the start of a battle.
+     */
+    public boolean getHealPlayers() {
+        return this.adjustPlayerLevels;
+    }
+
+    /**
+     * If enabled the levels of pokemon from {@link TrainerPlayer}s will be adjusted
+     * according to {@link com.cobblemon.mod.common.battles.BattleFormat#adjustLevel}.
+     * 
+     * @return If {@link TrainerPlayer}s are affected by {@link com.cobblemon.mod.common.battles.BattleFormat#adjustLevel}.
+     */
+    public boolean getAdjustPlayerLevels() {
+        return this.adjustPlayerLevels;
+    }
+
+    /**
+     * If enabled the levels of pokemon from {@link TrainerNPC}s will be adjusted
+     * according to {@link com.cobblemon.mod.common.battles.BattleFormat#adjustLevel}.
+     * 
+     * @return If {@link TrainerNPC}s are affected by {@link com.cobblemon.mod.common.battles.BattleFormat#adjustLevel}.
+     */
+    public boolean getAdjustNPCLevels() {
+        return this.adjustNPCLevels;
+    }
+
+    /**
      * Builder companion class which allows for optional parameters for parent BattleRules class
      * {@link "<a href="https://java-design-patterns.com/patterns/builder/">Explanation of builder pattern</a>"}
      */
     public static class Builder {
-        private int maxItemUses = -1;
+        private BattleRules target = new BattleRules();
 
         public Builder withMaxItemUses(int maxItemUses) {
-            this.maxItemUses = maxItemUses;
+            this.target.maxItemUses = maxItemUses;
+            return this;
+        }
 
+        public Builder withHealPlayers(boolean healPlayers) {
+            this.target.healPlayers = healPlayers;
+            return this;
+        }
+
+        public Builder withAdjustPlayerLevels(boolean adjustPlayerLevels) {
+            this.target.adjustPlayerLevels = adjustPlayerLevels;
+            return this;
+        }
+
+        public Builder withAdjustNPCLevels(boolean adjustNPCLevels) {
+            this.target.adjustNPCLevels = adjustNPCLevels;
             return this;
         }
 
         public BattleRules build() {
-            return new BattleRules(this);
+            return this.target;
         }
     }
 }
