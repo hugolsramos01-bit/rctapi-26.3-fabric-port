@@ -13,7 +13,6 @@
     "MoveInstructionMixin",
     "PokemonBattleMixin",
     "PokemonMixin",
-    "PokemonEntityMixin",
     "SwitchInstructionMixin",
     "TransformInstructionMixin"
   ],
