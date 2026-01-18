@@ -4,22 +4,23 @@
 
 **Added:**
 
-- *#110* Added `BattleFormatProvider` (functional) interface
+- *#111* Added `BattleFormatProvider` (functional) interface
 
 **Changed:**
 
-- *#109* Changed return type of `BattleState#getFormat()` and `BattleContext#getFormat()` to `BattleFormatProvider`
-- *#108* The (rctapi) `BattleFormat` enum now implements `BattleFormatProvider` (method signature remains unchanged)
-- *#107* Updated `BattleRules`
+- *#110* Changed return type of `BattleState#getFormat()` and `BattleContext#getFormat()` to `BattleFormatProvider`
+- *#109* The (rctapi) `BattleFormat` enum now implements `BattleFormatProvider` (method signature remains unchanged)
+- *#108* Updated `BattleRules`
   - Added `adjustNPCLevels` property: Decide if npc pokemon levels should be adjusted according to the `adjustLevel` value of the battle format (the default battle formats do not adjust levels)
   - Added `adjustPlayerLevels` property: Decide if player pokemon levels should be adjusted according to the `adjustLevel` value of the battle format (the default battle formats do not adjust levels)
   - Added `healPlayers` property: Decide if player pokemon should be healed at the start of a battle
-- *#106* `BattleManager#startBattle(...)` (and overloads) now accept a `BattleFormatProvider` instead of a (rctapi) `BattleFormat` as argument (old overloads still exist but are *deprecated*)
-- *#105* `BattleState` and `BattleContext` now accept a `BattleFormatProvider` in their constructors instead of a (rctapi) `BattleFormat` (old overloads still exist but are *deprecated*)
+- *#107* `BattleManager#startBattle(...)` (and overloads) now accept a `BattleFormatProvider` instead of a (rctapi) `BattleFormat` as argument (old overloads still exist but are *deprecated*)
+- *#106* `BattleState` and `BattleContext` now accept a `BattleFormatProvider` in their constructors instead of a (rctapi) `BattleFormat` (old overloads still exist but are *deprecated*)
 
 **Fixed:**
 
-- *#104* Certain max moves of dynamaxed pokemon possibly causing battles to softlock
+- *#105* Certain max moves of dynamaxed pokemon possibly causing battles to softlock
+- *#104* Tera type `stellar` leading to battle failures if evaluated defensively on the player side
 
 ## [0.14.5-beta] - 2025-12-27
 

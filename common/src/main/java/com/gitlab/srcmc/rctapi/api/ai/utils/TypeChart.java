@@ -199,7 +199,23 @@ public final class TypeChart {
         var ep = BattleStates.getTransformationOrEffected(p);
 
         if(!offensive && BattleStates.get(p.actor.battle).getPokemonState(p).has(BattleEffects.Custom.TERA)) {
-            return List.of(ElementalTypes.get(ep.getTeraType().showdownId()));
+            var teraType = ep.getTeraType();
+
+            if(teraType == null) {
+                ModCommon.LOG.warn(String.format("Missing tera type for %s", ep.getDisplayName(false).getString()));
+            } else {
+                var teraId = teraType.showdownId();
+
+                if(!STELLAR_TYPE_ID.equals(teraId)) {
+                    var eleType = ElementalTypes.get(teraId);
+    
+                    if(eleType == null) {
+                        ModCommon.LOG.warn(String.format("Unknown tera type for %s: %s", ep.getDisplayName(false).getString(), teraId));
+                    } else  {
+                        return List.of(eleType);
+                    }
+                }
+            }
         }
 
         if(ep.getSecondaryType() != null) {
@@ -225,6 +241,8 @@ public final class TypeChart {
             return m.create();
         });
     }
+
+    private static final String STELLAR_TYPE_ID = "stellar";
 
     private static final ElementalType[] HIDDENPOWER_TYPES = new ElementalType[]{
         ElementalTypes.FIGHTING,
