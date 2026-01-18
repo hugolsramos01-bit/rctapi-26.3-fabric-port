@@ -197,7 +197,8 @@ public class ResponseBuilder {
             var move = choice.value.first;
             var moveInstance = Moves.getByName(move.id); // null for 'recharge' and similar
             var target = choice.value.second;
-            var gimmickId = (moveInstance != null && gimmick != null && (!Gimmick.Z_POWER.equals(gimmick) || move.getGimmickMove() != null)) ? gimmick.getId() : null;
+            var dynamaxed = this.pkmn.hasPokemon() && BattleStates.get(this.pkmn.getBattle()).getPokemonState(this.pkmn.getBattlePokemon()).has(Custom.DYNAMAX);
+            var gimmickId = dynamaxed ? Gimmick.DYNAMAX.getId() : ((moveInstance != null && gimmick != null && (!Gimmick.Z_POWER.equals(gimmick) || move.getGimmickMove() != null)) ? gimmick.getId() : null);
             var max = Gimmick.DYNAMAX.getId().equals(gimmickId);
             var status = moveInstance == null ? false : Moves.getByName(move.id).getDamageCategory().equals(DamageCategories.INSTANCE.getSTATUS());
             var response = new MoveActionResponse(move.id, ((!max || !status) && target != null) ? target.getPNX() : null, gimmickId);
@@ -206,7 +207,9 @@ public class ResponseBuilder {
                 response, choice.weight, () -> {
                     if(this.pkmn.hasPokemon() && gimmickId != null) {
                         if(Gimmick.DYNAMAX.getId().equals(gimmickId)) {
-                            battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.DYNAMAX);
+                            if(!dynamaxed) {
+                                battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.DYNAMAX);
+                            }
                         } else if(Gimmick.MEGA_EVOLUTION.getId().equals(gimmickId)) {
                             battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.MEGA);
                         } else if(Gimmick.TERASTALLIZATION.getId().equals(gimmickId)) {
