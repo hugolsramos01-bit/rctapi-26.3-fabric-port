@@ -141,13 +141,15 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
                 if(!stack.isEmpty()) {
                     pokemon.setHeldItem$common(stack);
                     itemValid = true;
+                } else {
+                    item = null;
                 }
 
                 break;
             }
         }
 
-        if(item != null && !item.isEmpty() && !itemValid) {
+        if(item != null && !itemValid) {
             errors.add(RCTError.of("invalid held item '" + item + "'"));
         }
 
