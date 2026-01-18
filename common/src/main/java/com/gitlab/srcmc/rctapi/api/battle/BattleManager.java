@@ -266,6 +266,21 @@ public class BattleManager {
     }
 
     /**
+     * For backwards compat.
+     * 
+     * @deprecated Use {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)} instead.
+     */
+    @Deprecated(since = "0.14.6")
+    public boolean start(
+        @NotNull List<Trainer> participants1,
+        @NotNull List<Trainer> participants2,
+        @NotNull BattleFormat battleFormat,
+        @NotNull BattleRules battleRules)
+    {
+        return this.start(participants1, participants2, (BattleFormatProvider)battleFormat, battleRules);
+    }
+
+    /**
      * Starts a new {@link PokemonBattle}. Potential errors that may occur at the start
      * or during a battle are sent to all participating players.
      * 
@@ -314,6 +329,22 @@ public class BattleManager {
         }
 
         return uuid[0];
+    }
+
+
+    /**
+     * For backwards compat.
+     * 
+     * @deprecated Use {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)} instead.
+     */
+    @Deprecated(since = "0.14.6")
+    public UUID startBattle(
+        @NotNull List<Trainer> participants1,
+        @NotNull List<Trainer> participants2,
+        @NotNull BattleFormat battleFormat,
+        @NotNull BattleRules battleRules)
+    {
+        return this.startBattle(participants1, participants2, (BattleFormatProvider)battleFormat, battleRules);
     }
 
     /**
