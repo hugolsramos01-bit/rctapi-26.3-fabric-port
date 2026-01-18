@@ -136,13 +136,18 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
             var rl = ResourceLocation.parse(item);
 
             if(BuiltInRegistries.ITEM.containsKey(rl)) {
-                pokemon.setHeldItem$common(BuiltInRegistries.ITEM.get(rl).getDefaultInstance());
-                itemValid = true;
+                var stack = BuiltInRegistries.ITEM.get(rl).getDefaultInstance();
+
+                if(!stack.isEmpty()) {
+                    pokemon.setHeldItem$common(stack);
+                    itemValid = true;
+                }
+
                 break;
             }
         }
 
-        if(item != null && !itemValid) {
+        if(item != null && !item.isEmpty() && !itemValid) {
             errors.add(RCTError.of("invalid held item '" + item + "'"));
         }
 
