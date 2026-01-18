@@ -68,6 +68,22 @@ public class BattleState {
     }
 
     /**
+     * For backwards compat.
+     * 
+     * @deprecated Use {@link BattleState#BattleState(PokemonBattle, BattleFormatProvider, BattleRules, List, List)} instead.
+     */
+    @Deprecated(since = "0.14.6-beta")
+    public BattleState(
+        @NotNull PokemonBattle battle,
+        @NotNull BattleFormat format,
+        @NotNull BattleRules rules,
+        @NotNull List<Trainer> participants1,
+        @NotNull List<Trainer> participants2)
+    {
+        this(battle, (BattleFormatProvider)format, rules, participants1, participants2);
+    }
+
+    /**
      * Retrieves the {@link BattleFormatProvider} defined for the battle.
      * 
      * @return {@link BattleFormatProvider} of the battle.

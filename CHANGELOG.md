@@ -14,8 +14,8 @@
   - Added `adjustNPCLevels` property: Decide if npc pokemon levels should be adjusted according to the `adjustLevel` value of the battle format (the default battle formats do not adjust levels)
   - Added `adjustPlayerLevels` property: Decide if player pokemon levels should be adjusted according to the `adjustLevel` value of the battle format (the default battle formats do not adjust levels)
   - Added `healPlayers` property: Decide if player pokemon should be healed at the start of a battle
-- *#106* `BattleManager#startBattle(...)` (and overloads) now accept a `BattleFormatProvider` instead of a (rctapi) `BattleFormat` as argument
-- *#105* `BattleState` and `BattleContext` now accept a `BattleFormatProvider` in their constructors instead of a (rctapi) `BattleFormat`
+- *#106* `BattleManager#startBattle(...)` (and overloads) now accept a `BattleFormatProvider` instead of a (rctapi) `BattleFormat` as argument (old overloads still exist but are *deprecated*)
+- *#105* `BattleState` and `BattleContext` now accept a `BattleFormatProvider` in their constructors instead of a (rctapi) `BattleFormat` (old overloads still exist but are *deprecated*)
 
 **Fixed:**
 

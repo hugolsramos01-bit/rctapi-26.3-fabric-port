@@ -53,6 +53,16 @@ public class BattleContext {
     }
 
     /**
+     * For backwards compat.
+     * 
+     * @deprecated Use {@link BattleContext#BattleContext(List, List, BattleSide, BattleSide, BattleFormatProvider)} instead.
+     */
+    @Deprecated(since = "0.14.6-beta")
+    public BattleContext(List<Trainer> participants1, List<Trainer> participants2, BattleSide battleSide1, BattleSide battleSide2, BattleFormat battleFormat) {
+        this(participants1, participants2, battleSide1, battleSide2, (BattleFormatProvider)battleFormat);
+    }
+
+    /**
      * Retrieves all {@link Trainer} participants of the first side.
      * 
      * @return List of {@link Trainer} participants.
