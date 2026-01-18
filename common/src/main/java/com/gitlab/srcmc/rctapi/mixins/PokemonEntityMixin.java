@@ -27,7 +27,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import com.cobblemon.mod.common.battles.BattleRegistry;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
-import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Some adjustments regarding pokemon entities sent out by trainers.
@@ -36,9 +35,6 @@ import net.minecraft.world.entity.LivingEntity;
 public abstract class PokemonEntityMixin {
     @Shadow(remap = false)
     public abstract Pokemon getPokemon();
-
-    @Shadow(remap = false)
-    public abstract LivingEntity getOwner();
 
     @Shadow(remap = false)
     public abstract UUID getBattleId();
@@ -55,9 +51,9 @@ public abstract class PokemonEntityMixin {
     @Inject(method = "tick", at = @At("TAIL"), remap = false)
     private void inject$tick() {
         if(this.getTicksLived() > 10 && this.isBattleClone()) {
-            var owner = this.getOwner();
+            var owner = this.getPokemon().getOwnerEntity();
 
-            if(this.getOwner() == null || !owner.isAlive() || BattleRegistry.getBattle(this.getBattleId()) == null) {
+            if(owner == null || !owner.isAlive() || BattleRegistry.getBattle(this.getBattleId()) == null) {
                 this.getPokemon().tryRecallWithAnimation();
             }
         }

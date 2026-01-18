@@ -23,7 +23,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.gitlab.srcmc.rctapi.api.RCTApi;
 import com.gitlab.srcmc.rctapi.api.trainer.Trainer;
@@ -45,7 +44,6 @@ public abstract class PokemonMixin {
     @Inject(method = "<init>*", at = @At("TAIL"), remap = false)
     private void inject$init(CallbackInfo ci) {
         this.self = (Pokemon)(Object)this;
-        PokemonEntity p;
     }
 
     /**
