@@ -4,6 +4,7 @@
 
 **Fixed:**
 
+- *#113* Battles getting stuck when trainers use Tatsugiris `Commander` ability with Dondozo
 - *#112* `PokemonModel(Pokemon)` constructor copying wrong properties
 
 ## [0.14.6-beta] - 2026-01-18

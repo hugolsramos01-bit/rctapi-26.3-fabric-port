@@ -72,67 +72,97 @@ public class RCTBattleAI implements BattleAI {
             }
         });
 
-        if(pkmn.hasPokemon() && moveset != null) {
-            if(RCTApi.getInstances()
-                .map(rct -> rct.getValue().getTrainerRegistry().getByOT(pkmn.getBattlePokemon().getEffectedPokemon()))
-                .filter(t -> t != null && t instanceof TrainerNPC).findFirst().orElse(null) instanceof TrainerNPC trainer)
-            {
-                var battleState = BattleStates.get(pkmn.getBattle());
-                var actorState = battleState.getActorState(pkmn.getActor());
-                var pkmnState = battleState.getPokemonState(pkmn.getBattlePokemon());
-                var gimmicks = trainer.getGimmicks().of(pkmn.getBattlePokemon().getOriginalPokemon());
+        if(canAct(pkmn, moveset)) {
+            if(canUseGimmick(pkmn, moveset)) {
+                if(RCTApi.getInstances()
+                    .map(rct -> rct.getValue().getTrainerRegistry().getByOT(pkmn.getBattlePokemon().getEffectedPokemon()))
+                    .filter(t -> t != null && t instanceof TrainerNPC).findFirst().orElse(null) instanceof TrainerNPC trainer)
+                {
+                    var battleState = BattleStates.get(pkmn.getBattle());
+                    var actorState = battleState.getActorState(pkmn.getActor());
+                    var pkmnState = battleState.getPokemonState(pkmn.getBattlePokemon());
+                    var gimmicks = trainer.getGimmicks().of(pkmn.getBattlePokemon().getOriginalPokemon());
 
-                moveset.setCanDynamax(ModCommon.modLoader().isLoaded("mega_showdown")
-                    && gimmicks.dynamax()
-                    && !actorState.hasGimmick(Gimmick.DYNAMAX.getId())
-                    && !pkmnState.has(Custom.MEGA)
-                    && !pkmnState.has(Custom.TERA)
-                    && !moveset.getCanUltraBurst()
-                    && !moveset.getCanMegaEvo()
-                    && moveset.getCanZMove() == null);
+                    moveset.setCanDynamax(ModCommon.modLoader().isLoaded("mega_showdown")
+                        && gimmicks.dynamax()
+                        && !actorState.hasGimmick(Gimmick.DYNAMAX.getId())
+                        && !pkmnState.has(Custom.MEGA)
+                        && !pkmnState.has(Custom.TERA)
+                        && !moveset.getCanUltraBurst()
+                        && !moveset.getCanMegaEvo()
+                        && moveset.getCanZMove() == null);
 
-                moveset.setCanTerastallize(gimmicks.tera() != null
-                    && !actorState.hasGimmick(Gimmick.TERASTALLIZATION.getId())
-                    && !actorState.hasGimmick(Gimmick.MEGA_EVOLUTION.getId())
-                    && !pkmnState.has(Custom.MEGA)
-                    && !pkmnState.has(Custom.ZMOVE)
-                    && !pkmnState.has(Custom.DYNAMAX)
-                    && !moveset.getCanDynamax()
-                    && !moveset.getCanUltraBurst()
-                    && !moveset.getCanMegaEvo()
-                    && moveset.getCanZMove() == null ? gimmicks.tera() : null);
+                    moveset.setCanTerastallize(gimmicks.tera() != null
+                        && !actorState.hasGimmick(Gimmick.TERASTALLIZATION.getId())
+                        && !actorState.hasGimmick(Gimmick.MEGA_EVOLUTION.getId())
+                        && !pkmnState.has(Custom.MEGA)
+                        && !pkmnState.has(Custom.ZMOVE)
+                        && !pkmnState.has(Custom.DYNAMAX)
+                        && !moveset.getCanDynamax()
+                        && !moveset.getCanUltraBurst()
+                        && !moveset.getCanMegaEvo()
+                        && moveset.getCanZMove() == null ? gimmicks.tera() : null);
 
-                if(!moveset.getCanDynamax()) {
-                    moveset.setMaxMoves(null); // TODO: could this cause issues if transformation would be possible later?
+                    if(!moveset.getCanDynamax()) {
+                        moveset.setMaxMoves(null); // TODO: could this cause issues if transformation would be possible later?
+                    }
                 }
             }
-        }
 
-        var builder = ResponseBuilder
-            .create(pkmn, moveset, forceSwitch)
-            .margin(this.rng.nextDouble(this.maxSelectMargin))
-            .random(this.rng);
+            var builder = ResponseBuilder
+                .create(pkmn, moveset, forceSwitch)
+                .margin(this.rng.nextDouble(this.maxSelectMargin))
+                .random(this.rng);
 
-        builder.suggestMoves(candidates -> candidates
-            .filter(pair -> !(pair.second instanceof ActiveBattlePokemon targetPkmn) || targetPkmn.isAlive())
-            .map(pair -> {
-                if(pair.second instanceof ActiveBattlePokemon targetPkmn) {
-                    return new Choice<>(String.format("MOVE %s -> %s", pair.first.id, targetPkmn.getBattlePokemon().getName().getString()), pair, 1.0 - evalMove(pkmn.getBattlePokemon(), targetPkmn.getBattlePokemon(), pair.first));
+            if(canUseMove(pkmn, moveset)) {
+                builder.suggestMoves(candidates -> candidates
+                    .filter(pair -> !(pair.second instanceof ActiveBattlePokemon targetPkmn) || targetPkmn.isAlive())
+                    .map(pair -> {
+                        if(pair.second instanceof ActiveBattlePokemon targetPkmn) {
+                            return new Choice<>(String.format("MOVE %s -> %s", pair.first.id, targetPkmn.getBattlePokemon().getName().getString()), pair, 1.0 - evalMove(pkmn.getBattlePokemon(), targetPkmn.getBattlePokemon(), pair.first));
+                        }
+
+                        // non or multi-target move
+                        return new Choice<>(String.format("MOVE %s -> <multi/none>", pair.first.id), pair, 1.0 - evalMove(pkmn.getBattlePokemon(), null, pair.first));
+                    }));
+            }
+
+            if(canUseItem(pkmn, moveset)) {
+                builder.suggestItems(candidates -> candidates
+                    .map(pair -> new Choice<>(String.format("ITEM %s -> %s", pair.first.getItemName(), pair.second.getName().getString()), pair, 1.0 - evalItem(pair.first, pair.second))));
+            }
+
+            if(forceSwitch || canSwitch(pkmn, moveset)) {
+                if(forceSwitch || !pkmn.hasPokemon() || !BattleEffects.Pokemon.State.trapped(pkmn.getBattlePokemon())) {
+                    builder.suggestSwitches(candidates -> candidates
+                        .map(bp -> new Choice<>(String.format("SWITCH %s -> %s", pkmn.isAlive() ? pkmn.getBattlePokemon().getName().getString() : "<dead>", bp.getName().getString()), bp, 1.0 - evalSwitch(pkmn, bp))));
                 }
+            }
 
-                // non or multi-target move
-                return new Choice<>(String.format("MOVE %s -> <multi/none>", pair.first.id), pair, 1.0 - evalMove(pkmn.getBattlePokemon(), null, pair.first));
-            }));
-
-        builder.suggestItems(candidates -> candidates
-            .map(pair -> new Choice<>(String.format("ITEM %s -> %s", pair.first.getItemName(), pair.second.getName().getString()), pair, 1.0 - evalItem(pair.first, pair.second))));
-
-        if(forceSwitch || !pkmn.hasPokemon() || !BattleEffects.Pokemon.State.trapped(pkmn.getBattlePokemon())) {
-            builder.suggestSwitches(candidates -> candidates
-                .map(bp -> new Choice<>(String.format("SWITCH %s -> %s", pkmn.isAlive() ? pkmn.getBattlePokemon().getName().getString() : "<dead>", bp.getName().getString()), bp, 1.0 - evalSwitch(pkmn, bp))));
+            return builder.response();
         }
 
-        return builder.response();
+        return ResponseBuilder.pass(pkmn).response();
+    }
+
+    private static boolean canAct(ActiveBattlePokemon pkmn, ShowdownMoveset moveset) {
+        return !pkmn.hasPokemon() || !pkmn.getBattlePokemon().getEffectedPokemon().getAbility().getName().equals("commander") || pkmn.getSidePokemon().stream().filter(p -> p != pkmn && p.hasPokemon()).noneMatch(p -> p.getBattlePokemon().getEffectedPokemon().getSpecies().showdownId().equals("dondozo"));
+    }
+
+    private static boolean canUseGimmick(ActiveBattlePokemon pkmn, ShowdownMoveset moveset) {
+        return canUseMove(pkmn, moveset);
+    }
+
+    private static boolean canUseMove(ActiveBattlePokemon pkmn, ShowdownMoveset moveset) {
+        return moveset != null && pkmn.hasPokemon();
+    }
+
+    private static boolean canUseItem(ActiveBattlePokemon pkmn, ShowdownMoveset moveset) {
+        return pkmn.hasPokemon();
+    }
+
+    private static boolean canSwitch(ActiveBattlePokemon pkmn, ShowdownMoveset moveset) {
+        return true;
     }
 
     private double evalMove(BattlePokemon from, BattlePokemon to, InBattleMove move) {

@@ -74,6 +74,13 @@ public class ResponseBuilder {
         return builder;
     }
 
+    public static ResponseBuilder pass(ActiveBattlePokemon pkmn) {
+        var builder = new ResponseBuilder();
+        builder.pkmn = pkmn;
+        builder.response = PassActionResponse.INSTANCE;
+        return builder;
+    }
+
     private static void selectMoves(ActiveBattlePokemon pkmn, ResponseBuilder builder) {
         // all possible move usages
         if(builder.moveset != null) {
