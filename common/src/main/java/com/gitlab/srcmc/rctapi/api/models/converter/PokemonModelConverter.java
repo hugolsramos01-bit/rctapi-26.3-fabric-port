@@ -13,6 +13,8 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
 
     @Override
     public Pokemon toTarget(PokemonModel model, RCTErrors<RCTException> errors) {
-        return this.propertiesConverter.toTarget(model, errors).create();
+        var pokemon = new Pokemon();
+        this.propertiesConverter.toTarget(model, errors).apply(pokemon);
+        return pokemon;
     }
 }
