@@ -243,13 +243,13 @@ public class PokemonModel implements Serializable {
      * @param pokemon Pokemon to copy.
      */
     public PokemonModel(Pokemon pokemon) {
-        this.species = pokemon.getSpecies().getName();
+        this.species = pokemon.getSpecies().resourceIdentifier.toString();
         this.nickname = pokemon.getNickname() != null ? Text.literal(pokemon.getNickname().getString()) : Text.empty();
         this.gender = pokemon.getGender().getSerializedName();
         this.level = pokemon.getLevel();
         this.nature = pokemon.getNature().getName().toString();
-        this.ability = pokemon.getAbility().getName();
-        this.moveset = pokemon.getMoveSet().getMoves().stream().map(m -> m.getName()).collect(Collectors.toSet());
+        this.ability = pokemon.getAbility().getName(); // showdown id
+        this.moveset = pokemon.getMoveSet().getMoves().stream().map(m -> m.getName()).collect(Collectors.toSet()); // showdown ids
         this.ivs = new StatsModel();
         this.ivs.hp = pokemon.getIvs().getOrDefault(Stats.HP);
         this.ivs.atk = pokemon.getIvs().getOrDefault(Stats.ATTACK);

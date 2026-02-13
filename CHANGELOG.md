@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.14.7-beta] - 2026-02-13
+
+**Fixed:**
+
+- *#112* `PokemonModel(Pokemon)` constructor copying wrong properties
+
 ## [0.14.6-beta] - 2026-01-18
 
 **Added:**
