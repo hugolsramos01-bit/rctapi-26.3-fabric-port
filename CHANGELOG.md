@@ -4,7 +4,8 @@
 
 **Added:**
 
-- *#115* `Debug#setActive(int)` static method to configure active debug contexts (not recommended to activate in release builds)
+- *#116* `Debug#setActive(int)` static method to configure active debug contexts (not recommended to activate in release builds)
+- *#115* `PokemonPropertiesModelConverter`: Convert `PokemonModel` to `PokemonProperties` (thanks Gito)
 
 **Changed:**
 
