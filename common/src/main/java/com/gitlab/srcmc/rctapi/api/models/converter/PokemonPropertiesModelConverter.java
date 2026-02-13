@@ -8,9 +8,7 @@ import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies;
 import com.cobblemon.mod.common.api.pokemon.stats.Stats;
 import com.cobblemon.mod.common.api.types.tera.TeraTypes;
-import com.cobblemon.mod.common.pokemon.EVs;
 import com.cobblemon.mod.common.pokemon.Gender;
-import com.cobblemon.mod.common.pokemon.IVs;
 import com.gitlab.srcmc.rctapi.api.errors.RCTError;
 import com.gitlab.srcmc.rctapi.api.errors.RCTErrors;
 import com.gitlab.srcmc.rctapi.api.errors.RCTException;
@@ -20,7 +18,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Defines a conversion from {@link PokemonModel} to {@link PokemonProperties}.
@@ -30,22 +27,22 @@ public class PokemonPropertiesModelConverter implements Converter<PokemonModel, 
     public PokemonProperties toTarget(PokemonModel model, RCTErrors<RCTException> errors) {
         var properties = new PokemonProperties();
 
-        if (!model.getSpecies().isBlank()) {
+        if(!model.getSpecies().isBlank()) {
             var species = Locations.withNamespace("cobblemon", model.getSpecies());
 
             errors.doif(
-                    PokemonSpecies.getByIdentifier(ResourceLocation.parse(species)),
-                    v -> v != null, v -> properties.setSpecies(v.resourceIdentifier.getPath()),
-                    "invalid species '" + species + "'");
+                PokemonSpecies.getByIdentifier(ResourceLocation.parse(species)) != null,
+                v -> v, v -> properties.setSpecies(species),
+                "invalid species '" + species + "'");
         }
 
-        if (model.getNickname().getLiteral() != null) {
+        if(model.getNickname().getLiteral() != null) {
             properties.setNickname(model.getNickname().getComponent());
         }
 
         var g = Gender.FEMALE.name().equals(model.getGender()) ? Gender.FEMALE
-                : Gender.MALE.name().equals(model.getGender()) ? Gender.MALE
-                : Gender.GENDERLESS;
+            : Gender.MALE.name().equals(model.getGender()) ? Gender.MALE
+            : Gender.GENDERLESS;
 
         properties.setGender(errors.expect(g, v -> {
             try {
@@ -59,40 +56,42 @@ public class PokemonPropertiesModelConverter implements Converter<PokemonModel, 
 
         properties.setLevel(errors.expect(model.getLevel(), v -> v > 0, "invalid level '%s'"));
 
-        if (!model.getNature().isBlank()) {
+        if(!model.getNature().isBlank()) {
             var nature = Locations.withoutNamespace(model.getNature());
 
             errors.doif(
-                    Natures.getNature(nature),
-                    v -> v != null, v -> properties.setNature(v.getName().getPath()),
-                    "invalid nature '" + nature + "'");
+                Natures.getNature(nature) != null,
+                v -> v, v -> properties.setNature(nature),
+                "invalid nature '" + nature + "'");
         }
 
-        if (!model.getAbility().isBlank()) {
+        if(!model.getAbility().isBlank()) {
             var ability = Locations.withoutNamespace(model.getAbility());
 
             errors.doif(
-                    Abilities.get(ability),
-                    v -> v != null, v -> properties.setAbility(v.getName()),
-                    "invalid ability '" + ability + "'");
+                Abilities.get(ability) != null,
+                v -> v, v -> properties.setAbility(ability),
+                "invalid ability '" + ability + "'");
         }
 
-        if (model.getMoveset().size() > 4) {
+        if(model.getMoveset().size() > 4) {
             errors.add(RCTError.of("too many moves " + model.getMoveset().size() + "/4"));
         }
 
-        List<String> moves = new ArrayList<>();
+        var moves = new ArrayList<String>();
+
         model.getMoveset().stream().limit(4).forEach(m -> {
             var move = Locations.withoutNamespace(m);
 
             errors.doif(
-                    Moves.getByName(move),
-                    v -> v != null, v -> moves.add(v.getName()),
-                    "invalid move '" + move + "'");
+                Moves.getByName(move) != null,
+                v -> v, v -> moves.add(move),
+                "invalid move '" + move + "'");
         });
 
+        properties.setMoves(moves);
 
-        IVs ivs = Cobblemon.INSTANCE.getStatProvider().createEmptyIVs(0);
+        var ivs = Cobblemon.INSTANCE.getStatProvider().createEmptyIVs(0);
         ivs.set(Stats.HP, errors.expect(model.getIVs().getHP(), v -> v >= 0 && v <= 31, "invalid hp iv '%s'"));
         ivs.set(Stats.ATTACK, errors.expect(model.getIVs().getAtk(), v -> v >= 0 && v <= 31, "invalid atk iv '%s'"));
         ivs.set(Stats.DEFENCE, errors.expect(model.getIVs().getDef(), v -> v >= 0 && v <= 31, "invalid def iv '%s'"));
@@ -101,7 +100,7 @@ public class PokemonPropertiesModelConverter implements Converter<PokemonModel, 
         ivs.set(Stats.SPEED, errors.expect(model.getIVs().getSpe(), v -> v >= 0 && v <= 31, "invalid spe iv '%s'"));
         properties.setIvs(ivs);
 
-        EVs evs = Cobblemon.INSTANCE.getStatProvider().createEmptyEVs();
+        var evs = Cobblemon.INSTANCE.getStatProvider().createEmptyEVs();
         evs.set(Stats.HP, errors.expect(model.getEVs().getHP(), v -> v >= 0 && v <= 255, "invalid hp ev '%s'"));
         evs.set(Stats.ATTACK, errors.expect(model.getEVs().getAtk(), v -> v >= 0 && v <= 255, "invalid atk ev '%s'"));
         evs.set(Stats.DEFENCE, errors.expect(model.getEVs().getDef(), v -> v >= 0 && v <= 255, "invalid def ev '%s'"));
@@ -114,11 +113,11 @@ public class PokemonPropertiesModelConverter implements Converter<PokemonModel, 
         properties.setAspects(model.getAspects());
         properties.setGmaxFactor(model.getGimmicks().gmax());
 
-        if (model.getGimmicks().tera() != null) {
+        if(model.getGimmicks().tera() != null) {
             var tt = TeraTypes.get(model.getGimmicks().tera());
 
-            if (tt != null) {
-                properties.setTeraType(tt.getName());
+            if(tt != null) {
+                properties.setTeraType(model.getGimmicks().tera());
             } else {
                 errors.add(RCTError.of(String.format("invalid tera type '%s'", model.getGimmicks().tera())));
             }
@@ -127,14 +126,14 @@ public class PokemonPropertiesModelConverter implements Converter<PokemonModel, 
         String item = null;
         var itemValid = false;
 
-        for (var itemId : model.getHeldItems()) {
+        for(var itemId : model.getHeldItems()) {
             item = Locations.withNamespace("cobblemon", itemId);
             var rl = ResourceLocation.parse(item);
 
-            if (BuiltInRegistries.ITEM.containsKey(rl)) {
+            if(BuiltInRegistries.ITEM.containsKey(rl)) {
                 var stack = BuiltInRegistries.ITEM.get(rl).getDefaultInstance();
 
-                if (!stack.isEmpty()) {
+                if(!stack.isEmpty()) {
                     properties.setHeldItem(rl.toString());
                     itemValid = true;
                 } else {
@@ -145,7 +144,7 @@ public class PokemonPropertiesModelConverter implements Converter<PokemonModel, 
             }
         }
 
-        if (item != null && !itemValid) {
+        if(item != null && !itemValid) {
             errors.add(RCTError.of("invalid held item '" + item + "'"));
         }
 
