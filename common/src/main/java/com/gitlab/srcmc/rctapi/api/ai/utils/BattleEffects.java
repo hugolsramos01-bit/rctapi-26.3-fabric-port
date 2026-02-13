@@ -298,11 +298,11 @@ public class BattleEffects {
 
     // debug function
     public static void dump(BattlePokemon pkmn) {
-        Debug.log(2, () -> ModCommon.LOG.info("CONTEXTS DUMP "
+        Debug.log(Debug.BATTLE_CONTEXTS, () -> ModCommon.LOG.info("CONTEXTS DUMP "
             + pkmn.getName().getString() + ", turn: "
             + BattleStates.get(pkmn.getActor().getBattle()).getPokemonState(pkmn).age(BattleEffects.Custom.TURN)));
 
-        Debug.log(2, () -> {
+        Debug.log(Debug.BATTLE_CONTEXTS, () -> {
             ModCommon.LOG.info("CONTEXT TYPES:");
             pkmn.getContextManager().getBuckets().forEach((t, c) -> {
                 c.forEach(bc -> ModCommon.LOG.info(String.format(
@@ -325,7 +325,7 @@ public class BattleEffects {
             });
         });
 
-        Debug.log(3, () -> {
+        Debug.log(Debug.BATTLE_ACTIONS, () -> {
             ModCommon.LOG.info("MAJOR ACTIONS:");
             pkmn.actor.battle.getMajorBattleActions().values().forEach(msg -> ModCommon.LOG.info(" - " + msg.getRawMessage()));
 

@@ -2,6 +2,14 @@
 
 ## [0.14.7-beta] - 2026-02-13
 
+**Added:**
+
+- *#115* `Debug#setActive(int)` static method to configure active debug contexts (not recommended to activate in release builds)
+
+**Changed:**
+
+- *#114* Adjusted semantics of `Debug` utility (now works with *contexts* instead of *levels*, combine with `|` for multiple)
+
 **Fixed:**
 
 - *#113* Battles getting stuck when trainers use Tatsugiris `Commander` ability with Dondozo

@@ -168,7 +168,7 @@ public class ResponseBuilder {
             ? this.moveset.getGimmicks().get(this.rng.nextInt(this.moveset.getGimmicks().size()))
             : null;
             
-        Debug.log(1, () -> {
+        Debug.log(Debug.AI_CHOICES, () -> {
             ModCommon.LOG.info("[GIMMICKS of " + ((this.pkmn.hasPokemon() ? this.pkmn.getBattlePokemon().getName().getString() : "<dead>") + "]:"));
 
             if(this.moveset != null) {
@@ -217,11 +217,11 @@ public class ResponseBuilder {
     }
 
     public ShowdownActionResponse response(Consumer<ShowdownActionResponse> consumer) {
-        Debug.log(1, "[CHOICES OF %s]:%s",
+        Debug.log(Debug.AI_CHOICES, "[CHOICES OF %s]:%s",
             this.pkmn.isAlive() ? this.pkmn.getBattlePokemon().getName().getString() : "<dead>",
             ", forceMove: " + this.forceMove + ", forceSwitch: " + this.forceSwitch + ", mustChoose: " + this.mustChoose);
 
-        Debug.log(1, () -> this.choices
+        Debug.log(Debug.AI_CHOICES, () -> this.choices
             .stream().sorted()
             .forEach(c -> ModCommon.LOG.info(String.format(" - %s: %.4f, forced: %b, valid: %b", c.name, c.weight, c.forced, c.value.isValid(this.pkmn, this.moveset, this.forceSwitch)))));
 
@@ -243,7 +243,7 @@ public class ResponseBuilder {
     }
 
     public ShowdownActionResponse response() {
-        return this.response(r -> Debug.log(1, "=> RESPONSE: " + r.toString() + ", " + r.toShowdownString(this.pkmn, this.moveset)));
+        return this.response(r -> Debug.log(Debug.AI_CHOICES, "=> RESPONSE: " + r.toString() + ", " + r.toShowdownString(this.pkmn, this.moveset)));
     }
 
     public ResponseBuilder margin(double margin) {

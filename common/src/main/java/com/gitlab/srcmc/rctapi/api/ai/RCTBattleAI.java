@@ -49,7 +49,7 @@ public class RCTBattleAI implements BattleAI {
 
     @Override
     public ShowdownActionResponse choose(ActiveBattlePokemon pkmn, PokemonBattle battle, BattleSide aiSide, ShowdownMoveset moveset, boolean forceSwitch) {
-        Debug.log(1, () -> ModCommon.LOG.info(String.format(
+        Debug.log(Debug.AI_CHOICES, () -> ModCommon.LOG.info(String.format(
             "[REQUEST for %s]: noCancel: %b, wait: %b, must: %b, fitForced: %b, sending: %d, responses: %d, active: %d, forceSwitch: [%s ]",
             pkmn.getActor().getName().getString(),
             pkmn.getActor().getRequest().getNoCancel(),
@@ -62,7 +62,7 @@ public class RCTBattleAI implements BattleAI {
             pkmn.getActor().getRequest().getForceSwitch() != null ? pkmn.getActor().getRequest().getForceSwitch().stream().map(String::valueOf).reduce("", (a, b) -> a + " " + b) : ""
         )));
 
-        Debug.log(2, () -> {
+        Debug.log(Debug.BATTLE_CONTEXTS, () -> {
             if(pkmn.isAlive()) {
                 BattleEffects.dump(pkmn.getBattlePokemon());
                 pkmn.getActor().getSide().getOppositeSide().getActivePokemon()
