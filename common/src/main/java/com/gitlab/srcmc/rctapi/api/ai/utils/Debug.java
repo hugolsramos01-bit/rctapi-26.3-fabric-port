@@ -16,6 +16,11 @@ public final class Debug {
     public static final int AI_CHOICES = 1 << (iota++);
 
     /**
+     * Debug context for detailed pokemon information.
+     */
+    public static final int POKE_INFO = 1 << (iota++);
+
+    /**
      * Debug context for cobblemon battle contexts.
      */
     public static final int BATTLE_CONTEXTS = 1 << (iota++);

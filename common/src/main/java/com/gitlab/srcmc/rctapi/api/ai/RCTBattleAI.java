@@ -3,6 +3,7 @@ package com.gitlab.srcmc.rctapi.api.ai;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.ai.BattleAI;
 import com.cobblemon.mod.common.api.moves.Moves;
+import com.cobblemon.mod.common.api.pokemon.stats.Stats;
 import com.cobblemon.mod.common.battles.*;
 import com.cobblemon.mod.common.battles.ShowdownMoveset.Gimmick;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
@@ -61,6 +62,43 @@ public class RCTBattleAI implements BattleAI {
             pkmn.getActor().getRequest().getActive() != null ? pkmn.getActor().getRequest().getActive().size() : 0,
             pkmn.getActor().getRequest().getForceSwitch() != null ? pkmn.getActor().getRequest().getForceSwitch().stream().map(String::valueOf).reduce("", (a, b) -> a + " " + b) : ""
         )));
+
+        Debug.log(Debug.POKE_INFO, () -> {
+            if(pkmn.hasPokemon()) {
+                var ep = pkmn.getBattlePokemon().getEffectedPokemon();
+                ModCommon.LOG.info(String.format("[POKE INFO, %s]:"
+                    + "\n- species: %s"
+                    + "\n- nickname: %s"
+                    + "\n- gender: %s"
+                    + "\n- ability: %s"
+                    + "\n- nature: %s"
+                    + "\n- moves: [%s]"
+                    + "\n- EVs: [%s]"
+                    + "\n- IVs: [%s]"
+                    + "\n- heldItem: %s"
+                    + "\n- aspects: [%s]"
+                    + "\n- tera: %s"
+                    + "\n- dynamax: %d"
+                    + "\n- gmax: %b"
+                    + "\n- shiny: %b",
+                    pkmn.getActor().getName().getString(),
+                    ep.getSpecies().resourceIdentifier.toString(),
+                    String.valueOf(ep.getNickname()),
+                    ep.getGender().name(),
+                    ep.getAbility().getName(),
+                    ep.getNature().getName().toString(),
+                    ep.getMoveSet().getMoves().stream().map(m -> m.getName()).reduce((a, b) -> a + ", " + b).orElse(""),
+                    Stats.getEntries().stream().map(s -> String.format("%s=%d", s.name(), ep.getEvs().get(s))).reduce((a, b) -> a + ", " + b).orElse(""),
+                    Stats.getEntries().stream().map(s -> String.format("%s=%d", s.name(), ep.getIvs().get(s))).reduce((a, b) -> a + ", " + b).orElse(""),
+                    String.valueOf(ep.getHeldItem$common()),
+                    ep.getAspects().stream().reduce((a, b) -> a + ", " + b).orElse(""),
+                    ep.getTeraType().getName(),
+                    ep.getDmaxLevel(),
+                    ep.getGmaxFactor(),
+                    ep.getShiny()
+                ));
+            }
+        });
 
         Debug.log(Debug.BATTLE_CONTEXTS, () -> {
             if(pkmn.isAlive()) {
