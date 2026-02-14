@@ -21,6 +21,11 @@ import java.util.ArrayList;
 
 /**
  * Defines a conversion from {@link PokemonModel} to {@link PokemonProperties}.
+ * 
+ * Important: Using {@link PokemonProperties#apply()} or {@link PokemonProperties#create()} to
+ * initialize a {@link Pokemon} will override any configured moves with the level-up (or random)
+ * moves for that pokemon! Use {@link PokemonModelConverter#toTarget(PokemonModel, RCTErrors)}
+ * instead to avoid this.
  */
 public class PokemonPropertiesModelConverter implements Converter<PokemonModel, PokemonProperties> {
     @Override

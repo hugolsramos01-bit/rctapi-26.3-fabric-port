@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.14.8-beta] - 2026-02-14
+
+**Fixed:**
+
+- *#117* Oversight from previous change leading to trainer pokemon having *random* movesets
+
 ## [0.14.7-beta] - 2026-02-13
 
 **Added:**
