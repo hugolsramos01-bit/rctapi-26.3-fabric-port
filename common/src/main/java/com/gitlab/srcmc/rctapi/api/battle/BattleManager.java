@@ -310,9 +310,6 @@ public class BattleManager {
                 .filter(a -> a instanceof PlayerBattleActor).map(a -> (PlayerBattleActor)a)
                 .forEach(a -> a.setBattleTheme(battleTheme));
 
-            // TODO: remove debugging
-            ModCommon.LOG.info("BATTLE_THEME: " + battleTheme);
-
             // start the battle
             BattleRegistry.startBattle(
                 battleFormat.getCobblemonBattleFormat(),
