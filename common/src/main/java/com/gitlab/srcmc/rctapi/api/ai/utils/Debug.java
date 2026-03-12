@@ -1,53 +1,84 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.ai.utils;
 
 import com.gitlab.srcmc.rctapi.ModCommon;
 
-// Method calls can be easily stripped from bytecode (see https://gitlab.com/srcjava/jcut).
+/**
+ * Simple debug utility.
+ * 
+ * (Maybe one day use https://gitlab.com/srcjava/jcut, for now to unsafe/untested).
+ */
 public final class Debug {
-    // 0: no logging, 1: log ai choices, 2: log battle contexts, 3: log battle actions
-    private final static int LEVEL = 0;
+    private static int iota; // (guess my fav language ;))
 
-    public static void log(Action action) {
-        log(0, action);
+    /**
+     * Debug context for rct ai choices.
+     */
+    public static final int AI_CHOICES = 1 << (iota++);
+
+    /**
+     * Debug context for detailed pokemon information.
+     */
+    public static final int POKE_INFO = 1 << (iota++);
+
+    /**
+     * Debug context for cobblemon battle contexts.
+     */
+    public static final int BATTLE_CONTEXTS = 1 << (iota++);
+
+    /**
+     * Debug context for showdown battle actions.
+     */
+    public static final int BATTLE_ACTIONS = 1 << (iota++);
+
+    // active contexts
+    private static int context;
+
+    /**
+     * Sets the active debug contexts. Use the binary or-operator ('|') to
+     * activate multiple contexts. Provide 0 to disable all debug logging.
+     * 
+     * @param context Active debug contexts.
+     */
+    public static void setContexts(int context) {
+        Debug.context = context;
     }
 
-    public static void log(int level, Action action) {
-        if(LEVEL >= level) {
+    /**
+     * Performs the provided action if any of the given debug contexts is active.
+     * 
+     * @param context Required debug context to perform the action.
+     * @param action Action to perform.
+     * @see also {@link Debug#setContexts(int)}
+     */
+    public static void log(int context, Action action) {
+        if(isActive(context)) {
             action.perform();
         }
     }
 
-    public static void log(String format, Object... args) {
-        log(0, format, args);
-    }
-
-    public static void log(int level, String format, Object... args) {
-        if(LEVEL >= level) {
+    /**
+     * Logs the provided message if any of the given debug contexts is active.
+     * 
+     * @param context Required debug context to log the message.
+     * @param format Format string.
+     * @param args Format string args.
+     * @see also {@link Debug#setContexts(int)}
+     */
+    public static void log(int context, String format, Object... args) {
+        if(isActive(context)) {
             ModCommon.LOG.info(String.format(format, args));
         }
     }
 
+    @FunctionalInterface
     public interface Action {
         void perform();
     }
 
     private Debug() {
+    }
+
+    private static boolean isActive(int context) {
+        return (context & Debug.context) != 0;
     }
 }

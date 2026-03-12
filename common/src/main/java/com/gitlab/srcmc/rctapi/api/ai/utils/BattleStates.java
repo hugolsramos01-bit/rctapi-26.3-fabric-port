@@ -1,20 +1,3 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.ai.utils;
 
 import java.util.HashMap;
@@ -26,8 +9,6 @@ import java.util.UUID;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.pokemon.PokemonPropertyExtractor;
-import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
-import com.cobblemon.mod.common.battles.ShowdownActionResponse;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 
@@ -36,7 +17,6 @@ import com.cobblemon.mod.common.pokemon.Pokemon;
  */
 public final class BattleStates {
     public static class ActorState {
-        private final Map<ActiveBattlePokemon, ShowdownActionResponse> responses = new HashMap<>();
         private final Set<BattlePokemon> switchChoices = new HashSet<>();
         private final Set<String> gimmicks = new HashSet<>();
 
@@ -63,26 +43,9 @@ public final class BattleStates {
         public boolean willBeSwitchedIn(BattlePokemon pkmn) {
             return this.switchChoices.contains(pkmn);
         }
-
-        public void setResponse(ActiveBattlePokemon pkmn, ShowdownActionResponse response) {
-            if(response != null) {
-                this.responses.put(pkmn, response);
-            } else {
-                this.responses.remove(pkmn);
-            }
-        }
-
-        public ShowdownActionResponse getResponse(ActiveBattlePokemon pkmn) {
-            return this.responses.get(pkmn);
-        }
-
-        public boolean hasResponse(ActiveBattlePokemon pkmn) {
-            return this.responses.containsKey(pkmn);
-        }
         
         public void nextRequest() {
             this.switchChoices.clear();
-            this.responses.clear();
         }
     }
 
@@ -134,6 +97,15 @@ public final class BattleStates {
             }
 
             this.effects |= e.mask();
+        }
+
+        public boolean expire(BattleEffects.Custom e) {
+            if(this.has(e)) {
+                this.turnEffectCounters.put(e, new int[]{0});
+                return true;
+            }
+
+            return false;
         }
 
         public void onSwitch(BattlePokemon target) {

@@ -1,20 +1,3 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.battle;
 
 import java.util.HashSet;
@@ -63,23 +46,36 @@ public class BattleContextValidator {
             }
         }
 
+        for(var trainers : List.of(context.getParticipants1(), context.getParticipants2())) {
+            for(var trainer : trainers) {
+                var it = RCTApi.getInstances().map(e -> e.getValue()).iterator();
+
+                while(it.hasNext()) {
+                    var bm = it.next().getBattleManager();
+                    var bs = bm.getStates().stream().filter(b -> b.isParticipating(trainer)).findFirst().orElse(null);
+
+                    if(bs != null) {
+                        var actor = bs.getBattle().getActor(trainer.getEntity().getUUID());
+
+                        if(actor != null) {
+                            errors.getParticipantErrors().get(actor).add(AlreadyInBattleError.Companion.alreadyInBattle(actor));
+                        } else {
+                            // fallback
+                            errors.getGeneralErrors().add(BattleStartError.Companion.canceledByEvent(Component.literal(String.format("%s is already in a battle!", trainer.getName().getComponent().getString()))));
+                        }
+
+                        break;
+                    }
+                }
+            }
+        }
+
         for(var side : List.of(context.getBattleSide1(), context.getBattleSide2())) {
             if(side.getActors().length != actorsPersSide) {
                 errors.getGeneralErrors().add(BattleStartError.Companion.incorrectActorCount(actorsPersSide, side.getActors().length));
             }
 
             for(var actor : side.getActors()) {
-                var it = RCTApi.getInstances().map(e -> e.getValue()).iterator();
-
-                while(it.hasNext()) {
-                    var bm = it.next().getBattleManager();                    
-
-                    if(bm.getStates().stream().anyMatch(bs -> bs.getBattle().getActor(actor.getUuid()) != null)) {
-                        errors.getParticipantErrors().get(actor).add(AlreadyInBattleError.Companion.alreadyInBattle(actor));
-                        break;
-                    }
-                }
-
                 if(actor instanceof EntityBackedBattleActor entityBacked && entityBacked.getEntity() != null && !entityBacked.getEntity().getTags().contains(TrainerNPC.DUMMY_TAG) && entityBacked.getEntity().isAlive()) {
                     // TODO: Apparently doesn't work (does Cobblemon force tick the chunk?) -> potential workaround: check distance between actors?
                     if(!entityBacked.getEntity().level().isLoaded(entityBacked.getEntity().blockPosition())) {

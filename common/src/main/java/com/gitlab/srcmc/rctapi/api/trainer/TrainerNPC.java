@@ -1,26 +1,11 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.trainer;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+
 import org.jetbrains.annotations.NotNull;
 
 import com.cobblemon.mod.common.api.battles.model.ai.BattleAI;
@@ -246,7 +231,8 @@ public class TrainerNPC implements Trainer {
         var copy = new Pokemon[team.length];
 
         for(int i = 0; i < team.length; i++) {
-            copy[i] = team[i].clone(true, null);
+            copy[i] = new Pokemon();
+            copy[i].copyFrom(team[i]);
         }
 
         return copy;
@@ -277,7 +263,7 @@ public class TrainerNPC implements Trainer {
      * Small utility to map available {@link Gimmicks} to pokemon from a {@link TrainerNPC}.
      */
     public static class GimmicksMap {
-        private Map<Pokemon, Gimmicks> map;
+        private Map<UUID, Gimmicks> map;
 
         public GimmicksMap() {
             this.map = new HashMap<>();
@@ -288,12 +274,12 @@ public class TrainerNPC implements Trainer {
         }
 
         public Pokemon to(Pokemon p, Gimmicks g) {
-            this.map.put(p, g);
+            this.map.put(p.getUuid(), g);
             return p;
         }
 
         public Gimmicks of(Pokemon p) {
-            return this.map.computeIfAbsent(p, k -> new Gimmicks());
+            return this.map.computeIfAbsent(p.getUuid(), k -> new Gimmicks());
         }
 
         @Override

@@ -1,20 +1,3 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.battle;
 
 import java.util.ArrayList;
@@ -25,8 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
-import java.util.stream.Stream;
 
+import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
+import com.cobblemon.mod.common.pokemon.properties.BattleCloneProperty;
+import com.cobblemon.mod.common.pokemon.properties.UncatchableProperty;
 import org.jetbrains.annotations.NotNull;
 import com.cobblemon.mod.common.CobblemonSounds;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
@@ -98,7 +83,7 @@ public class BattleManager {
      * @param participant1 First participating {@link Trainer}.
      * @param participant2 Second participating {@link Trainer}.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -117,7 +102,7 @@ public class BattleManager {
      * @param participant2 Second participating {@link Trainer}.
      * @param battleRules {@link BattleRules} applied to the battle.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -136,7 +121,7 @@ public class BattleManager {
      * @param participant1 First participating {@link Trainer}.
      * @param participant2 Second participating {@link Trainer}.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -152,7 +137,7 @@ public class BattleManager {
      * @param participant2 Second participating {@link Trainer}.
      * @param battleRules {@link BattleRules} applied to the battle.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -171,7 +156,7 @@ public class BattleManager {
      * @param participant1 First participating {@link Trainer}.
      * @param participant2 Second participating {@link Trainer}.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -187,7 +172,7 @@ public class BattleManager {
      * @param participant2 Second participating {@link Trainer}.
      * @param battleRules {@link BattleRules} applied to the battle.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -208,7 +193,7 @@ public class BattleManager {
      * @param participant1_l Participating {@link Trainer} for the second team on the left side.
      * @param participant2_r Participating {@link Trainer} for the second team on the right side.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -231,7 +216,7 @@ public class BattleManager {
      * @param participant2_r Participating {@link Trainer} for the second team on the right side.
      * @param battleRules {@link BattleRules} applied to the battle.
      * @return True if a battle was started.
-     * @see also {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}
+     * @see also {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}
      * @deprecated The return type is possibly going to be changed to {@link UUID}.
      */
     @Deprecated(since = "0.11.0")
@@ -253,19 +238,34 @@ public class BattleManager {
      * 
      * @param participants1 List of {@link Trainer} participants for one side.
      * @param participants2 List of {@link Trainer} participants for the other side.
-     * @param battleFormat {@link BattleFormat} to use.
+     * @param battleFormat {@link BattleFormatProvider} to use.
      * @param battleRules {@link BattleRules} enforced on the battle.
      * @return {@link UUID} of the started battle or null on failure.
-     * @deprecated Use {@link BattleManager#startBattleBattle(List, List, BattleFormat, BattleRules)} instead.
+     * @deprecated Use {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)} instead.
      */
     @Deprecated(since = "0.11.0")
+    public boolean start(
+        @NotNull List<Trainer> participants1,
+        @NotNull List<Trainer> participants2,
+        @NotNull BattleFormatProvider battleFormat,
+        @NotNull BattleRules battleRules)
+    {
+        return this.startBattle(participants1, participants2, battleFormat, battleRules) != null;
+    }
+
+    /**
+     * For backwards compat.
+     * 
+     * @deprecated Use {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)} instead.
+     */
+    @Deprecated(since = "0.14.6")
     public boolean start(
         @NotNull List<Trainer> participants1,
         @NotNull List<Trainer> participants2,
         @NotNull BattleFormat battleFormat,
         @NotNull BattleRules battleRules)
     {
-        return this.startBattle(participants1, participants2, battleFormat, battleRules) != null;
+        return this.start(participants1, participants2, (BattleFormatProvider)battleFormat, battleRules);
     }
 
     /**
@@ -276,18 +276,18 @@ public class BattleManager {
      * 
      * @param participants1 List of {@link Trainer} participants for one side.
      * @param participants2 List of {@link Trainer} participants for the other side.
-     * @param battleFormat {@link BattleFormat} to use.
+     * @param battleFormat {@link BattleFormatProvider} to use.
      * @param battleRules {@link BattleRules} enforced on the battle.
      * @return {@link UUID} of the started battle or null on failure.
      */
     public UUID startBattle(
         @NotNull List<Trainer> participants1,
         @NotNull List<Trainer> participants2,
-        @NotNull BattleFormat battleFormat,
+        @NotNull BattleFormatProvider battleFormat,
         @NotNull BattleRules battleRules)
     {
-        var side1 = toBattleSide(participants1);
-        var side2 = toBattleSide(participants2);
+        var side1 = toBattleSide(participants1, battleFormat, battleRules);
+        var side2 = toBattleSide(participants2, battleFormat, battleRules);
         var errors = this.validator.validate(new ErroredBattleStart(), new BattleContext(participants1, participants2, side1, side2, battleFormat));
         var uuid = new UUID[]{null};
 
@@ -338,6 +338,22 @@ public class BattleManager {
         }
 
         return uuid[0];
+    }
+
+
+    /**
+     * For backwards compat.
+     * 
+     * @deprecated Use {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)} instead.
+     */
+    @Deprecated(since = "0.14.6")
+    public UUID startBattle(
+        @NotNull List<Trainer> participants1,
+        @NotNull List<Trainer> participants2,
+        @NotNull BattleFormat battleFormat,
+        @NotNull BattleRules battleRules)
+    {
+        return this.startBattle(participants1, participants2, (BattleFormatProvider)battleFormat, battleRules);
     }
 
     /**
@@ -430,7 +446,7 @@ public class BattleManager {
 
     /**
      * Retrieves the {@link BattleState} for an ongoing {@link PokemonBattle} that was
-     * previously started with {@link BattleManager#startBattle(List, List, BattleFormat, BattleRules)}.
+     * previously started with {@link BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}.
      * 
      * @param battleId UUID of the {@link PokemonBattle}.
      * @return The {@link BattleState} or null of no such battle is active.
@@ -440,9 +456,9 @@ public class BattleManager {
     }
 
     /**
-     * Retrieves a unmodiable collection of all {@link BattleState}s of all ongoing
-     * {@link PokemonBattle}s that were previously started with {@link
-     * BattleManager#startBattle(List, List, BattleFormat, BattleRules)}.
+     * Retrieves a unmodifiable collection of all {@link BattleState}s for all
+     * ongoing {@link PokemonBattle}s that were previously started with {@link
+     * BattleManager#startBattle(List, List, BattleFormatProvider, BattleRules)}.
      * 
      * @return Collection of active {@link BattleState}s.
      */
@@ -530,14 +546,19 @@ public class BattleManager {
         }
     }
 
-    private static BattleSide toBattleSide(List<Trainer> participants) {
+    private static BattleSide toBattleSide(List<Trainer> participants, BattleFormatProvider format, BattleRules rules) {
         var battleActors = new ArrayList<BattleActor>();
+        var adjustLevel = format.getCobblemonBattleFormat().getAdjustLevel();
 
         for(var participant : participants) {
             if(participant instanceof TrainerPlayer trainerPlayer) {
-                battleActors.add(toBattleActor(trainerPlayer));
-            } else if(participant instanceof TrainerNPC aiParticipant) {
-                battleActors.add(toBattleActor(aiParticipant));
+                var actor = toBattleActor(trainerPlayer, adjustLevel > 0);
+                initParty(actor, rules.getHealPlayers(), rules.getAdjustPlayerLevels() ? adjustLevel : 0);
+                battleActors.add(actor);
+            } else if(participant instanceof TrainerNPC trainerNPC) {
+                var actor = toBattleActor(trainerNPC);
+                initParty(actor, true, rules.getAdjustNPCLevels() ? adjustLevel : 0);
+                battleActors.add(actor);
             } else {
                 // note: registering trainers with the TrainerRegistry will already check if battle
                 // participants extend from TrainerPlayer or TrainerNPC and throw an exception if
@@ -551,12 +572,24 @@ public class BattleManager {
         return new BattleSide(battleActors.toArray(new BattleActor[battleActors.size()]));
     }
 
-    private static List<BattlePokemon> toBattlePokemons(Pokemon... pokemons) {
-        return toBattlePokemons(false, pokemons);
-    }
-
-    private static List<BattlePokemon> toBattlePokemons(boolean clone, Pokemon... pokemons) {
+    private static List<BattlePokemon> toBattlePokemons(boolean isPlayer, boolean clone, Pokemon... pokemons) {
         var battlePokemons = new ArrayList<BattlePokemon>();
+        PlayerPartyStore tempPlayerStore = null;
+
+        // The player owner UUID is obtained from the player storage.
+        // Hence, we need a temporary player storage to mark the pokemon
+        // as player owned if we clone the pokemon, this is to avoid
+        // cloned player pokemon dropping their own items upon death,
+        // thus allowing item duplication.
+        if(isPlayer && clone) {
+            var playerUUID = pokemons[0].getOwnerUUID();
+
+            if(playerUUID == null) {
+                throw new NullPointerException("Player UUID doesn't exist");
+            }
+
+            tempPlayerStore = new PlayerPartyStore(playerUUID);
+        }
 
         for(var pokemon : pokemons) {
             if(!pokemon.isFainted()) {
@@ -564,8 +597,18 @@ public class BattleManager {
                 Function1<? super PokemonEntity, Unit> post;
 
                 if(clone) {
-                    effected = pokemon.clone(true, null); // TODO: Cobblemon 1.7 something something... (see clone() description)
-                    post = entity -> { entity.recallWithAnimation(); return Unit.INSTANCE; };
+                    effected = pokemon.clone(true, null);
+                    BattleCloneProperty.INSTANCE.isBattleClone().apply(effected);
+                    UncatchableProperty.INSTANCE.uncatchable().apply(effected);
+
+                    if(isPlayer) {
+                        tempPlayerStore.add(effected);
+                    }
+
+                    post = entity -> {
+                        entity.recallWithAnimation();
+                        return Unit.INSTANCE;
+                    };
                 } else {
                     effected = pokemon;
                     post = entity -> Unit.INSTANCE;
@@ -578,15 +621,33 @@ public class BattleManager {
         return battlePokemons;
     }
 
-    private static BattleActor toBattleActor(TrainerPlayer participant) {
-        return new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(participant.getTeam()));
+    private static void initParty(BattleActor actor, boolean heal, int adjustLevel) {
+        if(adjustLevel > 0 || heal) {
+            for(var pokemon : actor.getPokemonList()) {
+                var effected = pokemon.getEffectedPokemon();
+
+                if(adjustLevel > 0) {
+                    effected.setLevel(adjustLevel); // keep hp ratio
+                }
+
+                if(heal) {
+                    effected.heal();
+                }
+            }
+        }
+    }
+
+    private static BattleActor toBattleActor(TrainerPlayer participant, boolean clone) {
+        var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(true, clone, participant.getTeam()));
+        actor.setBattleTheme(CobblemonSounds.PVN_BATTLE.getLocation()); // TODO: look up trainer battle theme first
+        return actor;
     }
 
     private static BattleActor toBattleActor(TrainerNPC participant) {
         return new TrainerEntityBattleActor(
             participant.getName(), participant.getEntity(),
             participant.getEntity().getUUID(),
-            toBattlePokemons(true, participant.getTeam()),
+            toBattlePokemons(false, true, participant.getTeam()),
             participant.getBag().clone(),
             participant.getBattleAI());
     }

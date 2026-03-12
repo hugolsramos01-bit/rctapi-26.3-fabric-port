@@ -1,20 +1,3 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.battle;
 
 import java.util.Collections;
@@ -38,7 +21,7 @@ import com.gitlab.srcmc.rctapi.api.trainer.Trainer;
 public class BattleState {
     private final Map<UUID, ActorState> actorStates = new HashMap<>();
     private final PokemonBattle battle;
-    private final BattleFormat format;
+    private final BattleFormatProvider format;
     private final BattleRules rules;
     private final List<Trainer> participants1;
     private final List<Trainer> participants2;
@@ -48,14 +31,14 @@ public class BattleState {
      * Creates a new battle state for the given {@link PokemonBattle}.
      * 
      * @param battle {@link PokemonBattle} referenced by this battle state.
-     * @param format {@link BattleFormat} of the battle.
+     * @param format {@link BattleFormatProvider} for the battle.
      * @param rules {@link BattleRules} enforced on the battle.
      * @param participants1 Trainer participants from the first side.
      * @param participants2 Trainer participants from the second side.
      */
     public BattleState(
         @NotNull PokemonBattle battle,
-        @NotNull BattleFormat format,
+        @NotNull BattleFormatProvider format,
         @NotNull BattleRules rules,
         @NotNull List<Trainer> participants1,
         @NotNull List<Trainer> participants2)
@@ -68,12 +51,28 @@ public class BattleState {
     }
 
     /**
-     * Retrieves the {@link BattleFormat} defined for the battle.
+     * For backwards compat.
      * 
-     * @return {@link BattleFormat} of the battle.
+     * @deprecated Use {@link BattleState#BattleState(PokemonBattle, BattleFormatProvider, BattleRules, List, List)} instead.
+     */
+    @Deprecated(since = "0.14.6-beta")
+    public BattleState(
+        @NotNull PokemonBattle battle,
+        @NotNull BattleFormat format,
+        @NotNull BattleRules rules,
+        @NotNull List<Trainer> participants1,
+        @NotNull List<Trainer> participants2)
+    {
+        this(battle, (BattleFormatProvider)format, rules, participants1, participants2);
+    }
+
+    /**
+     * Retrieves the {@link BattleFormatProvider} defined for the battle.
+     * 
+     * @return {@link BattleFormatProvider} of the battle.
      */
     @NotNull
-    public BattleFormat getFormat() {
+    public BattleFormatProvider getFormat() {
         return this.format;
     }
 
@@ -126,6 +125,17 @@ public class BattleState {
     @NotNull
     public List<Trainer> getParticipants2() {
         return this.participants2;
+    }
+
+    /**
+     * Reports if the {@link Trainer} is participating in the battle associated to this
+     * state by checking if it is either contained by participants1 or participants2.
+     * 
+     * @param trainer {@link Trainer} to check for participation in the battle.
+     * @return True if trainer participates in the battle,
+     */
+    public boolean isParticipating(Trainer trainer) {
+        return this.participants1.contains(trainer) || this.participants2.contains(trainer);
     }
 
     /**

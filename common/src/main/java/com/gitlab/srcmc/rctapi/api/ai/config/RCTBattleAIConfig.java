@@ -1,20 +1,3 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.ai.config;
 
 import com.gitlab.srcmc.rctapi.ModCommon;
@@ -30,7 +13,7 @@ public record RCTBattleAIConfig(
 {
     private static final double DEFAULT_MOVE_BIAS = 1.0;
     private static final double DEFAULT_STATUS_MOVE_BIAS = 0.85;
-    private static final double DEFAULT_SWITCH_BIAS = 0.85;
+    private static final double DEFAULT_SWITCH_BIAS = 0.5;
     private static final double DEFAULT_ITEM_BIAS = 0.85;
     private static final double DEFAULT_MAX_SELECT_MARGIN = 0.25;
 

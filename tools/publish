@@ -204,6 +204,20 @@ mod_id=$(get_mod_id)
 
 curseforge_url=https://minecraft.curseforge.com
 
+# mod loader types (see: https://docs.curseforge.com/rest-api/#tocS_ModLoaderType)
+function modLoaderTypeId() {
+    case "$1" in
+        common)
+            echo '4, 6' ;;
+        forge)
+            echo 1 ;;
+        fabric)
+            echo 4 ;;
+        neoforge)
+            echo 6 ;;
+    esac
+}
+
 # curseforge will give an error response if a certain version id has an invalid
 # type (output $minecraft_version_ids to inspect what type the id had)
 minecraft_version_type_backlist=( "1", "615" )
@@ -261,7 +275,7 @@ metadata=$(echo "{
     \"changelogType\": \"markdown\",
     \"gameVersions\": [$minecraft_version_ids],
     \"releaseType\": \"$release_type\",
-    \"modLoaderType\": \"${mod_loader^}\"
+    \"modLoaderType\": [$(modLoaderTypeId $mod_loader)]
 }" | jq .)
 
         mod_archive="./$mod_loader/build/libs/$mod_id-$mod_loader-$minecraft_version-$mod_version.jar"

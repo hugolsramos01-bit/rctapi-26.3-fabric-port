@@ -1,20 +1,3 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.ai.utils;
 
 import com.cobblemon.mod.common.CobblemonItems;
@@ -39,8 +22,14 @@ public class BattleEffects {
         PROTECT(1<<6, 1, true),
         MEGA(1<<7),
         TERA(1<<8),
-        DYNAMAX(1<<9),
-        ZMOVE(1<<10);
+        DYNAMAX(1<<9, 2, true),
+        ZMOVE(1<<10),
+        USED_DAMAGE(1<<11, Integer.MAX_VALUE, true),
+        USED_STATUS(1<<12, Integer.MAX_VALUE, true),
+        USED_HEAL(1<<13, Integer.MAX_VALUE, true),
+        USED_CURE(1<<14, Integer.MAX_VALUE, true),
+        USED_BUFF(1<<15, Integer.MAX_VALUE, true),
+        USED_MALUS(1<<16, Integer.MAX_VALUE, true);
 
         private long mask;
 
@@ -309,11 +298,11 @@ public class BattleEffects {
 
     // debug function
     public static void dump(BattlePokemon pkmn) {
-        Debug.log(2, () -> ModCommon.LOG.info("CONTEXTS DUMP "
+        Debug.log(Debug.BATTLE_CONTEXTS, () -> ModCommon.LOG.info("CONTEXTS DUMP "
             + pkmn.getName().getString() + ", turn: "
             + BattleStates.get(pkmn.getActor().getBattle()).getPokemonState(pkmn).age(BattleEffects.Custom.TURN)));
 
-        Debug.log(2, () -> {
+        Debug.log(Debug.BATTLE_CONTEXTS, () -> {
             ModCommon.LOG.info("CONTEXT TYPES:");
             pkmn.getContextManager().getBuckets().forEach((t, c) -> {
                 c.forEach(bc -> ModCommon.LOG.info(String.format(
@@ -336,7 +325,7 @@ public class BattleEffects {
             });
         });
 
-        Debug.log(3, () -> {
+        Debug.log(Debug.BATTLE_ACTIONS, () -> {
             ModCommon.LOG.info("MAJOR ACTIONS:");
             pkmn.actor.battle.getMajorBattleActions().values().forEach(msg -> ModCommon.LOG.info(" - " + msg.getRawMessage()));
 

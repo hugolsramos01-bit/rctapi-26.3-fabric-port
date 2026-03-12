@@ -1,20 +1,3 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi;
 
 import org.slf4j.Logger;
@@ -34,6 +17,8 @@ import com.gitlab.srcmc.rctapi.api.ai.utils.BattleEffects;
 import com.gitlab.srcmc.rctapi.api.ai.utils.BattleStates;
 import com.gitlab.srcmc.rctapi.api.battle.BattleManager;
 import com.gitlab.srcmc.rctapi.api.trainer.TrainerNPC;
+import com.gitlab.srcmc.rctapi.api.util.Tasks;
+
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.server.MinecraftServer;
 
@@ -43,6 +28,7 @@ import net.minecraft.server.MinecraftServer;
 public class ModCommon {
     public static final String MOD_ID = "rctapi";
     public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
+    public static final Tasks SERVER_TASKS = new Tasks();
     private static IModLoader modLoader = modId -> false;
 
     public static void init(IModLoader modLoader) {
@@ -64,6 +50,7 @@ public class ModCommon {
 
     static void handleServerTick(MinecraftServer server) {
         BattleManager.tick();
+        SERVER_TASKS.execute();
     }
 
     static void handleTerastallization(TerastallizationEvent e) {

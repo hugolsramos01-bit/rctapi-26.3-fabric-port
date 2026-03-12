@@ -1,20 +1,3 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.ai.utils;
 
 import java.util.ArrayList;
@@ -64,20 +47,15 @@ public class ResponseBuilder {
     private ShowdownActionResponse response;
 
     public static ResponseBuilder create(ActiveBattlePokemon pkmn, ShowdownMoveset moveset, boolean forceSwitch) {
-        var actorSt = BattleStates.get(pkmn.getBattle()).getActorState(pkmn.getActor());
-        var response = actorSt.getResponse(pkmn);
         var builder = new ResponseBuilder();
+        var request = pkmn.getActor().getRequest();
         builder.mustChoose = pkmn.getActor().getMustChoose();
         builder.forceSwitch = forceSwitch;
         builder.forceMove = false;
         builder.moveset = moveset;
         builder.pkmn = pkmn;
 
-        if(response != null && response.isValid(pkmn, moveset, forceSwitch)) {
-            builder.response = response;
-        }
-
-        if(builder.response == null && (forceSwitch || !pkmn.getActor().getRequest().getForceSwitch().contains(true))) {
+        if(!request.getWait() && (forceSwitch || !request.getForceSwitch().contains(true))) {
             if(!builder.forceSwitch) {
                 if(pkmn.hasPokemon()) {
                     selectMoves(pkmn, builder); // might set builder.forceMove to true
@@ -93,6 +71,13 @@ public class ResponseBuilder {
             }
         }
 
+        return builder;
+    }
+
+    public static ResponseBuilder pass(ActiveBattlePokemon pkmn) {
+        var builder = new ResponseBuilder();
+        builder.pkmn = pkmn;
+        builder.response = PassActionResponse.INSTANCE;
         return builder;
     }
 
@@ -121,12 +106,13 @@ public class ResponseBuilder {
     }
 
     private static void selectSwitches(ActiveBattlePokemon pkmn, ResponseBuilder builder) {
-        var actorSt = BattleStates.get(pkmn.getBattle()).getActorState(pkmn.getActor());
+        // var actorSt = BattleStates.get(pkmn.getBattle()).getActorState(pkmn.getActor());
 
         // all possible switches
         builder.switchCandidates = () -> pkmn.getActor()
             .getPokemonList().stream()
-            .filter(p -> p.canBeSentOut() && !actorSt.willBeSwitchedIn(p));
+            .filter(p -> p.canBeSentOut());
+            // .filter(p -> p.canBeSentOut() && !actorSt.willBeSwitchedIn(p));
     }
 
     private static void selectItemUsages(ActiveBattlePokemon pkmn, ResponseBuilder builder) {
@@ -140,18 +126,19 @@ public class ResponseBuilder {
     }
 
     public ResponseBuilder suggestSwitches(Function<Stream<BattlePokemon>, Stream<Choice<BattlePokemon>>> consumer) {
-        var actorSt = BattleStates.get(this.pkmn.getBattle()).getActorState(this.pkmn.getActor());
+        // var actorSt = BattleStates.get(this.pkmn.getBattle()).getActorState(this.pkmn.getActor());
 
         consumer.apply(this.switchCandidates.get()).forEach(choice -> {
             var response = new SwitchActionResponse(choice.value.getUuid());
 
             this.choices.add(new Choice<>(
                 choice.name, response, choice.weight, () -> {
-                    actorSt.setWillBeSwitchedIn(choice.value);
-                    actorSt.setResponse(this.pkmn, response);
+                    // actorSt.setWillBeSwitchedIn(choice.value);
+                    choice.value.setWillBeSwitchedIn(true);
 
                     if(this.pkmn.hasPokemon()) {
-                        actorSt.setWillBeSwitchedIn(this.pkmn.getBattlePokemon(), false);
+                        // actorSt.setWillBeSwitchedIn(this.pkmn.getBattlePokemon(), false);
+                        this.pkmn.getBattlePokemon().setWillBeSwitchedIn(false);
                     }
                 }));
         });
@@ -161,8 +148,6 @@ public class ResponseBuilder {
 
     public ResponseBuilder suggestItems(Function<Stream<Pair<BagItem, BattlePokemon>>, Stream<Choice<Pair<BagItem, BattlePokemon>>>> consumer) {
         if(this.pkmn.getActor() instanceof TrainerEntityBattleActor actor) {
-            var actorSt = BattleStates.get(this.pkmn.getBattle()).getActorState(this.pkmn.getActor());
-
             consumer.apply(this.itemCandidates.get()).forEach(choice -> {
                 var response = new ForcePassActionResponse();
 
@@ -171,7 +156,6 @@ public class ResponseBuilder {
                         var item = choice.value.first;
                         var pkmn = choice.value.second;
                         this.pkmn.getActor().forceChoose(new BagItemActionResponse(actor.getBag().use(item), pkmn, pkmn.getUuid().toString()));
-                        actorSt.setResponse(this.pkmn, response);
                     }, true));
             });
         }
@@ -184,7 +168,7 @@ public class ResponseBuilder {
             ? this.moveset.getGimmicks().get(this.rng.nextInt(this.moveset.getGimmicks().size()))
             : null;
             
-        Debug.log(1, () -> {
+        Debug.log(Debug.AI_CHOICES, () -> {
             ModCommon.LOG.info("[GIMMICKS of " + ((this.pkmn.hasPokemon() ? this.pkmn.getBattlePokemon().getName().getString() : "<dead>") + "]:"));
 
             if(this.moveset != null) {
@@ -201,9 +185,10 @@ public class ResponseBuilder {
 
         consumer.apply(this.moveCandidates.get()).forEach(choice -> {
             var move = choice.value.first;
-            var moveInstance = Moves.getByName(move.id); // nulll for 'recharge' and similar
+            var moveInstance = Moves.getByName(move.id); // null for 'recharge' and similar
             var target = choice.value.second;
-            var gimmickId = (moveInstance != null && gimmick != null && (!Gimmick.Z_POWER.equals(gimmick) || move.getGimmickMove() != null)) ? gimmick.getId() : null;
+            var dynamaxed = this.pkmn.hasPokemon() && BattleStates.get(this.pkmn.getBattle()).getPokemonState(this.pkmn.getBattlePokemon()).has(Custom.DYNAMAX);
+            var gimmickId = dynamaxed ? Gimmick.DYNAMAX.getId() : ((moveInstance != null && gimmick != null && (!Gimmick.Z_POWER.equals(gimmick) || move.getGimmickMove() != null)) ? gimmick.getId() : null);
             var max = Gimmick.DYNAMAX.getId().equals(gimmickId);
             var status = moveInstance == null ? false : Moves.getByName(move.id).getDamageCategory().equals(DamageCategories.INSTANCE.getSTATUS());
             var response = new MoveActionResponse(move.id, ((!max || !status) && target != null) ? target.getPNX() : null, gimmickId);
@@ -212,7 +197,9 @@ public class ResponseBuilder {
                 response, choice.weight, () -> {
                     if(this.pkmn.hasPokemon() && gimmickId != null) {
                         if(Gimmick.DYNAMAX.getId().equals(gimmickId)) {
-                            battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.DYNAMAX);
+                            if(!dynamaxed) {
+                                battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.DYNAMAX);
+                            }
                         } else if(Gimmick.MEGA_EVOLUTION.getId().equals(gimmickId)) {
                             battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.MEGA);
                         } else if(Gimmick.TERASTALLIZATION.getId().equals(gimmickId)) {
@@ -223,8 +210,6 @@ public class ResponseBuilder {
                         
                         actorSt.addGimmick(gimmickId);
                     }
-                    
-                    actorSt.setResponse(this.pkmn, response);
                 })); // TODO: getSideState()?
         });
 
@@ -232,11 +217,11 @@ public class ResponseBuilder {
     }
 
     public ShowdownActionResponse response(Consumer<ShowdownActionResponse> consumer) {
-        Debug.log(1, "[CHOICES OF %s]:%s",
+        Debug.log(Debug.AI_CHOICES, "[CHOICES OF %s]:%s",
             this.pkmn.isAlive() ? this.pkmn.getBattlePokemon().getName().getString() : "<dead>",
             ", forceMove: " + this.forceMove + ", forceSwitch: " + this.forceSwitch + ", mustChoose: " + this.mustChoose);
 
-        Debug.log(1, () -> this.choices
+        Debug.log(Debug.AI_CHOICES, () -> this.choices
             .stream().sorted()
             .forEach(c -> ModCommon.LOG.info(String.format(" - %s: %.4f, forced: %b, valid: %b", c.name, c.weight, c.forced, c.value.isValid(this.pkmn, this.moveset, this.forceSwitch)))));
 
@@ -244,7 +229,7 @@ public class ResponseBuilder {
             .filter(c -> c.forced || c.value.isValid(this.pkmn, this.moveset, this.forceSwitch))
             .toList();
 
-        var response = this.response != null
+        var response = this.response != null // && this.pkmn.hasPokemon() // shouldn't be necessary
             ? this.response
             : choices.isEmpty()
                 ? this.forceMove && this.mustChoose && this.pkmn.hasPokemon()
@@ -258,7 +243,7 @@ public class ResponseBuilder {
     }
 
     public ShowdownActionResponse response() {
-        return this.response(r -> Debug.log(1, "=> RESPONSE: " + r.toString() + ", " + r.toShowdownString(this.pkmn, this.moveset)));
+        return this.response(r -> Debug.log(Debug.AI_CHOICES, "=> RESPONSE: " + r.toString() + ", " + r.toShowdownString(this.pkmn, this.moveset)));
     }
 
     public ResponseBuilder margin(double margin) {

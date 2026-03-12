@@ -1,20 +1,3 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.models;
 
 import java.io.Serializable;
@@ -260,13 +243,13 @@ public class PokemonModel implements Serializable {
      * @param pokemon Pokemon to copy.
      */
     public PokemonModel(Pokemon pokemon) {
-        this.species = pokemon.getSpecies().getName();
+        this.species = pokemon.getSpecies().resourceIdentifier.toString();
         this.nickname = pokemon.getNickname() != null ? Text.literal(pokemon.getNickname().getString()) : Text.empty();
         this.gender = pokemon.getGender().getSerializedName();
         this.level = pokemon.getLevel();
         this.nature = pokemon.getNature().getName().toString();
-        this.ability = pokemon.getAbility().getName();
-        this.moveset = pokemon.getMoveSet().getMoves().stream().map(m -> m.getName()).collect(Collectors.toSet());
+        this.ability = pokemon.getAbility().getName(); // showdown id
+        this.moveset = pokemon.getMoveSet().getMoves().stream().map(m -> m.getName()).collect(Collectors.toSet()); // showdown ids
         this.ivs = new StatsModel();
         this.ivs.hp = pokemon.getIvs().getOrDefault(Stats.HP);
         this.ivs.atk = pokemon.getIvs().getOrDefault(Stats.ATTACK);

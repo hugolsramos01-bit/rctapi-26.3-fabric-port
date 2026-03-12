@@ -1,28 +1,19 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.ai.utils;
 
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
+import org.apache.commons.lang3.stream.Streams;
+
+import com.cobblemon.mod.common.CobblemonItems;
+import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.moves.Move;
 import com.cobblemon.mod.common.api.moves.categories.DamageCategories;
 import com.cobblemon.mod.common.battles.InBattleMove;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
+import com.cobblemon.mod.common.item.berry.BerryItem;
+import com.gitlab.srcmc.rctapi.api.ai.utils.BattleEffects.Custom;
 
 public enum MoveType {
     DAMAGE, STATUS, HEAL, CURE, BUFF, MALUS;
@@ -41,19 +32,64 @@ public enum MoveType {
 
     public static MoveType of(Move move) {
         var mt = MOVE_TYPES.get(move.getName());
+        return mt == null ? (DamageCategories.INSTANCE.getSTATUS().getName().equals(move.getDamageCategory().getName()) ? STATUS : DAMAGE) : mt;
+    }
 
-        return mt == null
-            ? (DamageCategories.INSTANCE.getSTATUS().getName().equals(move.getDamageCategory().getName())
-                ? STATUS
-                : DAMAGE) : mt;
+    public static MoveType of(String moveId) {
+        var mt = MOVE_TYPES.get(moveId);
+        return mt == null ? STATUS : mt;
+    }
+
+    public static Custom toEffect(MoveType t) {
+        switch(t) {
+            case DAMAGE:
+                return Custom.USED_DAMAGE;
+            case HEAL:
+                return Custom.USED_HEAL;
+            case CURE:
+                return Custom.USED_CURE;
+            case BUFF:
+                return Custom.USED_BUFF;
+            case MALUS:
+                return Custom.USED_MALUS;
+            default:
+                return Custom.USED_STATUS;
+        }
     }
 
     public static double eval(BattlePokemon from, BattlePokemon to, String moveId) {
         return MOVE_EVALUATORS.getOrDefault(moveId, (f, t, m) -> 1.0).eval(from, to, null);
     }
 
-    public static void handle(String moveId, BattlePokemon from, BattlePokemon to) {
-        MOVE_HANDLERS.getOrDefault(moveId, (f, t) -> {}).handle(from, to);
+    public static double eval(BattlePokemon from, BattlePokemon to, MoveType moveType) {
+        return MOVE_TYPE_EVALUATORS.getOrDefault(moveType, (f, t, m) -> 1.0).eval(from, to, null);
+    }
+
+    public static void handle(String moveId, BattlePokemon from, BattlePokemon to, boolean hasHit) {
+        if(hasHit) {
+            MOVE_HANDLERS.getOrDefault(moveId, (f, t) -> {}).handle(from, to);
+        }
+
+        registerUsedMoveType(moveId, from);
+    }
+
+    private static void registerUsedMoveType(String moveId, BattlePokemon pkmn) {
+        var ps = BattleStates.get(pkmn.getActor().getBattle()).getPokemonState(pkmn);
+        var ef = toEffect(of(moveId));
+
+        // add effect on first use
+        if(!ps.has(ef)) {
+            ps.add(ef);
+        }
+
+        // expire other 'use' effects
+        for(var mt : MoveType.values()) {
+            var oef = toEffect(mt);
+
+            if(ef != oef) {
+                ps.expire(oef);
+            }
+        }
     }
 
     private static boolean ability(BattlePokemon p, String... names) {
@@ -67,6 +103,20 @@ public enum MoveType {
 
         return false;
     }
+
+    private static List<BattlePokemon> alive(BattleActor a) {
+        return Stream.of(a.getSide().getActors()).flatMap(b -> b.getPokemonList().stream()).filter(p -> p.getHealth() > 0).toList();
+    }
+
+    // custom evaluation for move 'types'
+    private static final Map<MoveType, Evaluator> MOVE_TYPE_EVALUATORS = Map.<MoveType, Evaluator>ofEntries(
+        Map.<MoveType, Evaluator>entry(MoveType.BUFF, (from, to, move) -> 1.0),
+        Map.<MoveType, Evaluator>entry(MoveType.CURE, (from, to, move) -> 1.0),
+        Map.<MoveType, Evaluator>entry(MoveType.DAMAGE, (from, to, move) -> 1.0),
+        Map.<MoveType, Evaluator>entry(MoveType.HEAL, (from, to, move) -> 1.0),
+        Map.<MoveType, Evaluator>entry(MoveType.MALUS, (from, to, move) -> ability(to, "clearbody") ? 0.0 : 1.0 / Math.max(1.0, from.getFacedOpponents().stream().map(opp -> TypeChart.getEffectiveness(opp, from)).max(Double::compare).orElse(0.0))),
+        Map.<MoveType, Evaluator>entry(MoveType.STATUS, (from, to, move) -> 1.0 / Math.max(1.0, from.getFacedOpponents().stream().map(opp -> TypeChart.getEffectiveness(opp, from)).max(Double::compare).orElse(0.0)))
+    );
 
     // custom move evaluations
     private static final Map<String, Evaluator> MOVE_EVALUATORS = Map.<String, Evaluator>ofEntries(
@@ -101,6 +151,7 @@ public enum MoveType {
         Map.<String, Evaluator>entry("spiderweb", (from, to, move) -> BattleEffects.Pokemon.State.trapped(to) ? 0.0 : 1.0),
         Map.<String, Evaluator>entry("block", (from, to, move) -> BattleEffects.Pokemon.State.trapped(to) ? 0.0 : 1.0),
         Map.<String, Evaluator>entry("fakeout", (from, to, move) -> BattleStates.get(from.actor.battle).getPokemonState(from).age(BattleEffects.Custom.TURN) > 1 ? 0.0 : 1.75),
+        Map.<String, Evaluator>entry("firstimpression", (from, to, move) -> BattleStates.get(from.actor.battle).getPokemonState(from).age(BattleEffects.Custom.TURN) > 1 ? 0.0 : 1.75),
         Map.<String, Evaluator>entry("tailwind", (from, to, move) -> BattleEffects.Side.Tailwind.tailwind(from) ? 0.0 : 1.0),
         Map.<String, Evaluator>entry("gravity", (from, to, move) -> BattleEffects.Field.Gravity.gravity(from) ? 0.0 : 1.0),
         Map.<String, Evaluator>entry("trickroom", (from, to, move) -> BattleEffects.Field.Room.trickroom(from) ? 0.0 : 1.0),
@@ -118,7 +169,7 @@ public enum MoveType {
         Map.<String, Evaluator>entry("kingsshield", (from, to, move) -> BattleStates.get(from.actor.battle).getPokemonState(from).has(BattleEffects.Custom.PROTECT) ? 0.15 : 1.0),
         Map.<String, Evaluator>entry("banefulbunker", (from, to, move) -> BattleStates.get(from.actor.battle).getPokemonState(from).has(BattleEffects.Custom.PROTECT) ? 0.15 : 1.0),
         Map.<String, Evaluator>entry("taunt", (from, to, move) -> BattleEffects.Pokemon.Volatile.taunt(to) ? 0 : 1.0),
-        //PARALYSIS https://bulbapedia.bulbagarden.net/wiki/Paralysis_(status_condition)#Prevention TODO: leafguard + harshsunlight, etc.
+        // PARALYSIS https://bulbapedia.bulbagarden.net/wiki/Paralysis_(status_condition)#Prevention TODO: leafguard + harshsunlight, etc.
         Map.<String, Evaluator>entry("glare", (from, to, move) -> (BattleEffects.Pokemon.Status.any(to) || TypeChart.is(to, TypeChart.ELECTRIC) || ability(to, "limber", "comatose", "purifyingsalt")) ? 0 : 1.0),
         Map.<String, Evaluator>entry("stunspore", (from, to, move) -> (BattleEffects.Pokemon.Status.any(to) || TypeChart.is(to, TypeChart.ELECTRIC | TypeChart.GRASS) || ability(to, "limber", "comatose", "purifyingsalt")) ? 0 : 1.0),
         Map.<String, Evaluator>entry("thunderwave", (from, to, move) -> (BattleEffects.Pokemon.Status.any(to) || TypeChart.is(to, TypeChart.ELECTRIC | TypeChart.GROUND) || ability(to, "limber", "comatose", "purifyingsalt")) ? 0 : 1.0),
@@ -141,13 +192,33 @@ public enum MoveType {
         Map.<String, Evaluator>entry("sleeptalk", (from, to, move) -> (BattleEffects.Pokemon.Status.slp(from) || ability(from, "comatose")) ? 1.0 : 0.0),
         Map.<String, Evaluator>entry("snore", (from, to, move) -> (BattleEffects.Pokemon.Status.slp(from) || ability(from, "comatose")) ? 1.0 : 0.0),
         // SACRIFICE https://bulbapedia.bulbagarden.net/wiki/Category:Moves_that_cause_the_user_to_faint
-        Map.<String, Evaluator>entry("explosion", (from, to, move) -> ability(to, "damp") ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
-        Map.<String, Evaluator>entry("mistyexplosion", (from, to, move) -> ability(to, "damp") ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
-        Map.<String, Evaluator>entry("selfdestruct", (from, to, move) -> ability(to, "damp") ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
-        Map.<String, Evaluator>entry("lunardance", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
-        Map.<String, Evaluator>entry("finalgambit", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
-        Map.<String, Evaluator>entry("memento", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
-        Map.<String, Evaluator>entry("healingwish", (from, to, move) -> 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))
+        Map.<String, Evaluator>entry("explosion", (from, to, move) -> (ability(to, "damp") || alive(from.actor).size() < 2) ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
+        Map.<String, Evaluator>entry("mistyexplosion", (from, to, move) -> (ability(to, "damp") || alive(from.actor).size() < 2) ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
+        Map.<String, Evaluator>entry("selfdestruct", (from, to, move) -> (ability(to, "damp") || alive(from.actor).size() < 2) ? 0.0 : (1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth()))),
+        Map.<String, Evaluator>entry("lunardance", (from, to, move) -> alive(from.actor).size() < 2 ? 0.0 : 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
+        Map.<String, Evaluator>entry("finalgambit", (from, to, move) -> alive(from.actor).size() < 2 ? 0.0 : 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
+        Map.<String, Evaluator>entry("memento", (from, to, move) -> alive(from.actor).size() < 2 ? 0.0 : 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
+        Map.<String, Evaluator>entry("healingwish", (from, to, move) -> alive(from.actor).size() < 2 ? 0.0 : 1.0 - 0.5 * (from.getHealth() / (double)from.getMaxHealth())),
+        // multi battle moves
+        Map.<String, Evaluator>entry("allyswitch", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("followme", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("ragepowder", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("helpinghand", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("afteryou", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("instruct", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        Map.<String, Evaluator>entry("coaching", (from, to, move) -> from.getActor().getActivePokemon().size() > 1 ? 1.0 : 0.1),
+        // opponent must be asleep
+        Map.<String, Evaluator>entry("dreameater", (from, to, move) -> (BattleEffects.Pokemon.Status.slp(to) || ability(to, "comatose")) ? 1.0 : 0.0),
+        Map.<String, Evaluator>entry("nightmare", (from, to, move) -> (BattleEffects.Pokemon.Status.slp(to) || ability(to, "comatose")) ? 1.0 : 0.0),
+        Map.<String, Evaluator>entry("wakeupslap", (from, to, move) -> (BattleEffects.Pokemon.Status.slp(to) || ability(to, "comatose")) ? 1.75 : 1.0),
+        // held item related
+        Map.<String, Evaluator>entry("acrobatics", (from, to, move) -> (BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty() || from.getEffectedPokemon().heldItem().is(CobblemonItems.FLYING_GEM)) ? 1.75 : 1.0),
+        Map.<String, Evaluator>entry("bestow", (from, to, move) -> (BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty()) ? 0.0 : 1.0),
+        Map.<String, Evaluator>entry("fling", (from, to, move) -> (BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty()) ? 0.0 : 1.0), // TODO: may fail for certain held items (https://bulbapedia.bulbagarden.net/wiki/Fling_(move))
+        Map.<String, Evaluator>entry("switcheroo", (from, to, move) -> ((BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty()) && (BattleStates.get(from.actor.battle).getPokemonState(to).has(Custom.ITEM_ENDED) || to.getEffectedPokemon().heldItem().isEmpty())) ? 0.0 : 1.0), // TODO: may fail for certain held items (https://bulbapedia.bulbagarden.net/wiki/Switcheroo_(move))
+        Map.<String, Evaluator>entry("trick", (from, to, move) -> ((BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty()) && (BattleStates.get(from.actor.battle).getPokemonState(to).has(Custom.ITEM_ENDED) || to.getEffectedPokemon().heldItem().isEmpty())) ? 0.0 : 1.0), // TODO: may fail for certain held items (https://bulbapedia.bulbagarden.net/wiki/Trick_(move))
+        Map.<String, Evaluator>entry("recycle", (from, to, move) -> BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) ? 1.0 : 0.0),
+        Map.<String, Evaluator>entry("teatime", (from, to, move) -> Streams.of(from.actor.battle.getActivePokemon()).anyMatch(p -> p.isAlive() && (p.getBattlePokemon().getEffectedPokemon().heldItem().getItem() instanceof BerryItem) && !BattleStates.get(from.actor.battle).getPokemonState(p.getBattlePokemon()).has(Custom.ITEM_ENDED)) ? 1.0 : 0.0)
     );
 
     // custom move event handlers
@@ -155,7 +226,7 @@ public enum MoveType {
         Map.<String, Handler>entry("wish", (f, t) -> BattleStates.get(f.actor.battle).getPokemonState(f).add(BattleEffects.Custom.WISH)),
         Map.<String, Handler>entry("meanlook", (f, t) -> BattleStates.get(f.actor.battle).getPokemonState(t).add(BattleEffects.Custom.MEANLOOK)),
         Map.<String, Handler>entry("spiderweb", (f, t) -> BattleStates.get(f.actor.battle).getPokemonState(t).add(BattleEffects.Custom.SPIDERWEB)),
-        Map.<String, Handler>entry("block", (f, t) -> BattleStates.get(f.actor.battle).getPokemonState(f).add(BattleEffects.Custom.BLOCK)),
+        Map.<String, Handler>entry("block", (f, t) -> BattleStates.get(f.actor.battle).getPokemonState(t).add(BattleEffects.Custom.BLOCK)),
         Map.<String, Handler>entry("protect", (f, t) -> BattleStates.get(f.actor.battle).getPokemonState(f).add(BattleEffects.Custom.PROTECT)),
         Map.<String, Handler>entry("detect", (f, t) -> BattleStates.get(f.actor.battle).getPokemonState(f).add(BattleEffects.Custom.PROTECT)),
         Map.<String, Handler>entry("endure", (f, t) -> BattleStates.get(f.actor.battle).getPokemonState(f).add(BattleEffects.Custom.PROTECT)),

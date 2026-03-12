@@ -1,20 +1,3 @@
-/*
- * This file is part of Radical Cobblemon Trainers API.
- * Copyright (c) 2025, HDainester, All rights reserved.
- *
- * Radical Cobblemon Trainers API is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Lesser General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
- * FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
- * more details.
- *
- * You should have received a copy of the GNU Lesser General Public License along
- * with Radical Cobblemon Trainers API. If not, see <http://www.gnu.org/licenses/lgpl>.
- */
 package com.gitlab.srcmc.rctapi.api.models.converter;
 
 import com.cobblemon.mod.common.api.Priority;
@@ -102,18 +85,18 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
                 "invalid move '" + move + "'");
         });
 
-        pokemon.setIV(Stats.HP, errors.expect(model.getIVs().getHP(), v -> v >=0 && v <= 31, "invalid hp iv '%s'"));
-        pokemon.setIV(Stats.ATTACK, errors.expect(model.getIVs().getAtk(), v -> v >=0 && v <= 31, "invalid atk iv '%s'"));
-        pokemon.setIV(Stats.DEFENCE, errors.expect(model.getIVs().getDef(), v -> v >=0 && v <= 31, "invalid def iv '%s'"));
-        pokemon.setIV(Stats.SPECIAL_ATTACK, errors.expect(model.getIVs().getSpA(), v -> v >=0 && v <= 31, "invalid spa iv '%s'"));
-        pokemon.setIV(Stats.SPECIAL_DEFENCE, errors.expect(model.getIVs().getSpD(), v -> v >=0 && v <= 31, "invalid spd iv '%s'"));
-        pokemon.setIV(Stats.SPEED, errors.expect(model.getIVs().getSpe(), v -> v >=0 && v <= 31, "invalid spe iv '%s'"));
-        pokemon.setEV(Stats.HP, errors.expect(model.getEVs().getHP(), v -> v >=0 && v <= 255, "invalid hp ev '%s'"));
-        pokemon.setEV(Stats.ATTACK, errors.expect(model.getEVs().getAtk(), v -> v >=0 && v <= 255, "invalid atk ev '%s'"));
-        pokemon.setEV(Stats.DEFENCE, errors.expect(model.getEVs().getDef(), v -> v >=0 && v <= 255, "invalid def ev '%s'"));
-        pokemon.setEV(Stats.SPECIAL_ATTACK, errors.expect(model.getEVs().getSpA(), v -> v >=0 && v <= 255, "invalid spa ev '%s'"));
-        pokemon.setEV(Stats.SPECIAL_DEFENCE, errors.expect(model.getEVs().getSpD(), v -> v >=0 && v <= 255, "invalid spd ev '%s'"));
-        pokemon.setEV(Stats.SPEED, errors.expect(model.getEVs().getSpe(), v -> v >=0 && v <= 255, "invalid spe ev '%s'"));
+        pokemon.setIV(Stats.HP, errors.expect(model.getIVs().getHP(), v -> v >= 0 && v <= 31, "invalid hp iv '%s'"));
+        pokemon.setIV(Stats.ATTACK, errors.expect(model.getIVs().getAtk(), v -> v >= 0 && v <= 31, "invalid atk iv '%s'"));
+        pokemon.setIV(Stats.DEFENCE, errors.expect(model.getIVs().getDef(), v -> v >= 0 && v <= 31, "invalid def iv '%s'"));
+        pokemon.setIV(Stats.SPECIAL_ATTACK, errors.expect(model.getIVs().getSpA(), v -> v >= 0 && v <= 31, "invalid spa iv '%s'"));
+        pokemon.setIV(Stats.SPECIAL_DEFENCE, errors.expect(model.getIVs().getSpD(), v -> v >= 0 && v <= 31, "invalid spd iv '%s'"));
+        pokemon.setIV(Stats.SPEED, errors.expect(model.getIVs().getSpe(), v -> v >= 0 && v <= 31, "invalid spe iv '%s'"));
+        pokemon.setEV(Stats.HP, errors.expect(model.getEVs().getHP(), v -> v >= 0 && v <= 255, "invalid hp ev '%s'"));
+        pokemon.setEV(Stats.ATTACK, errors.expect(model.getEVs().getAtk(), v -> v >= 0 && v <= 255, "invalid atk ev '%s'"));
+        pokemon.setEV(Stats.DEFENCE, errors.expect(model.getEVs().getDef(), v -> v >= 0 && v <= 255, "invalid def ev '%s'"));
+        pokemon.setEV(Stats.SPECIAL_ATTACK, errors.expect(model.getEVs().getSpA(), v -> v >= 0 && v <= 255, "invalid spa ev '%s'"));
+        pokemon.setEV(Stats.SPECIAL_DEFENCE, errors.expect(model.getEVs().getSpD(), v -> v >= 0 && v <= 255, "invalid spd ev '%s'"));
+        pokemon.setEV(Stats.SPEED, errors.expect(model.getEVs().getSpe(), v -> v >= 0 && v <= 255, "invalid spe ev '%s'"));
         pokemon.setShiny(model.isShiny());
         pokemon.setForcedAspects(model.getAspects());
         pokemon.setGmaxFactor(model.getGimmicks().gmax());
@@ -136,8 +119,15 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
             var rl = ResourceLocation.parse(item);
 
             if(BuiltInRegistries.ITEM.containsKey(rl)) {
-                pokemon.setHeldItem$common(BuiltInRegistries.ITEM.get(rl).getDefaultInstance());
-                itemValid = true;
+                var stack = BuiltInRegistries.ITEM.get(rl).getDefaultInstance();
+
+                if(!stack.isEmpty()) {
+                    pokemon.setHeldItem$common(stack);
+                    itemValid = true;
+                } else {
+                    item = null;
+                }
+
                 break;
             }
         }

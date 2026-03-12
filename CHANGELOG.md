@@ -1,5 +1,99 @@
 # Changelog
 
+## [0.14.8-beta] - 2026-02-14
+
+**Fixed:**
+
+- *#117* Oversight from previous change leading to trainer pokemon having *random* movesets
+
+## [0.14.7-beta] - 2026-02-13
+
+**Added:**
+
+- *#116* `Debug#setActive(int)` static method to configure active debug contexts (not recommended to activate in release builds)
+- *#115* `PokemonPropertiesModelConverter`: Convert `PokemonModel` to `PokemonProperties` (thanks Gito)
+
+**Changed:**
+
+- *#114* Adjusted semantics of `Debug` utility (now works with *contexts* instead of *levels*, combine with `|` for multiple)
+
+**Fixed:**
+
+- *#113* Battles getting stuck when trainers use Tatsugiris `Commander` ability with Dondozo
+- *#112* `PokemonModel(Pokemon)` constructor copying wrong properties
+
+## [0.14.6-beta] - 2026-01-18
+
+**Added:**
+
+- *#111* Added `BattleFormatProvider` (functional) interface
+
+**Changed:**
+
+- *#110* Changed return type of `BattleState#getFormat()` and `BattleContext#getFormat()` to `BattleFormatProvider`
+- *#109* The (rctapi) `BattleFormat` enum now implements `BattleFormatProvider` (method signature remains unchanged)
+- *#108* Updated `BattleRules`
+  - Added `adjustNPCLevels` property: Decide if npc pokemon levels should be adjusted according to the `adjustLevel` value of the battle format (the default battle formats do not adjust levels)
+  - Added `adjustPlayerLevels` property: Decide if player pokemon levels should be adjusted according to the `adjustLevel` value of the battle format (the default battle formats do not adjust levels)
+  - Added `healPlayers` property: Decide if player pokemon should be healed at the start of a battle
+- *#107* `BattleManager#startBattle(...)` (and overloads) now accept a `BattleFormatProvider` instead of a (rctapi) `BattleFormat` as argument (old overloads still exist but are *deprecated*)
+- *#106* `BattleState` and `BattleContext` now accept a `BattleFormatProvider` in their constructors instead of a (rctapi) `BattleFormat` (old overloads still exist but are *deprecated*)
+
+**Fixed:**
+
+- *#105* Certain max moves of dynamaxed pokemon possibly causing battles to softlock
+- *#104* Tera type `stellar` leading to battle failures if evaluated defensively on the player side
+
+## [0.14.5-beta] - 2025-12-27
+
+**Added:**
+
+- *#103* Added `BattleState#isPaticipating(Trainer)`: Reports if trainer is participating in the associated battle
+
+**Changed:**
+
+- *#102* Adjusted priority for gimmicks dynamax/gmax and tera (tera will now be chosen after the max transformation has ended if both are possible)
+- *#101* Changed default `RCTBattleAIConfig#switchBias` to `0.5` (value is now a bit more impactful, other biases will most likely get reworked in a similar manner)
+- *#100* Improved evaluation for a bunch of moves with certain requirements (e.g. `Ally Switch` or `Trick`) and other minor adjustments to move selection logic
+- *#99* Increased priority of some mixins (to avoid potential conflicts)
+- *#98* Reworked rct battle ai switch evaluation (might require some fine tuning)
+
+**Fixed:**
+
+- *#97* Battle AI attempting to use `First Impression` in arbitrary turns (should only be used in first turn)
+- *#96* Battle AI not avoiding sacrificial moves (e.g. `Explosion`) when on their last pokemon
+- *#95* Battle AI treating the user of the move `Block` as trapped, rather than the target
+- *#94* Duplicate error messages when failing to start a battle
+- *#93* `gimmicks` property of pokemon (tera, dynamax, gmax) not getting applied in battle
+
+## [0.14.4-beta] - 2025-12-11
+
+**Fixed:**
+
+- *#92* Workaround to avoid issue with the Cobblemon showdown interpreter leading to battle instructions getting executed in the wrong order (most commonly triggered by switched-in trainer pokemon getting immediately knocked out). This changes is restricted to battles started by rctapi.
+
+**Removed:**
+
+- *#91* Adhoc fix for issues related to pokemon switching positions (e.g. with "Ally Switch") as it has been fixed recently in Cobblemon itself
+
+## [0.14.3-beta] - 2025-12-05
+
+**Fixed:**
+
+- *#90* Battles tending to get softlocked when AI switches
+
+## [0.14.2-beta] - 2025-12-04
+
+**Fixed:**
+
+- *#89* Different scenarios leading to battles getting softlocked
+
+## [0.14.1-beta] - 2025-12-02
+
+**Changed:**
+
+- *#88* Replaced `Pokemon#clone()` invocations with `Pokemon#copyFrom()` (this might have been the cause for some battle related issues)
+
 ## [0.14.0-beta] - 2025-11-22
 
 **Changed:**
