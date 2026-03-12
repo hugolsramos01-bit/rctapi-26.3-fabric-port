@@ -293,16 +293,16 @@ public class BattleManager {
         var uuid = new UUID[]{null};
 
         if(errors.isEmpty()) {
-            var battleThemes = new HashSet<String>();
+            var battleThemes = new HashSet<ResourceLocation>();
 
-            // find a random battle them from npc battle actors
+            // find a random battle theme from npc battle actors
             Streams.concat(participants1.stream(), participants2.stream())
                 .filter(t -> t instanceof TrainerNPC).map(t -> (TrainerNPC)t)
-                .forEach(t -> battleThemes.addAll(t.getBattleThemes()));
+                .forEach(t -> battleThemes.add(t.getBattleTheme()));
 
             // select a random battle theme (or fall back to PVN_BATTLE)
             var battleTheme = battleThemes.size() > 0
-                ? ResourceLocation.parse(battleThemes.stream().toList().get(this.rng.nextInt(battleThemes.size()))) // TODO: sound event resource is expected (not an audio file)
+                ? battleThemes.stream().toList().get(this.rng.nextInt(battleThemes.size()))
                 : CobblemonSounds.PVN_BATTLE.getLocation();
 
             // set battle theme for all participating players
@@ -340,7 +340,6 @@ public class BattleManager {
 
         return uuid[0];
     }
-
 
     /**
      * For backwards compat.
@@ -640,7 +639,6 @@ public class BattleManager {
 
     private static BattleActor toBattleActor(TrainerPlayer participant, boolean clone) {
         var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(true, clone, participant.getTeam()));
-        actor.setBattleTheme(CobblemonSounds.PVN_BATTLE.getLocation()); // TODO: look up trainer battle theme first
         return actor;
     }
 

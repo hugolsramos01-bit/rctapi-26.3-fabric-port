@@ -1,13 +1,12 @@
 package com.gitlab.srcmc.rctapi.api.trainer;
 
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.cobblemon.mod.common.CobblemonSounds;
 import com.cobblemon.mod.common.api.battles.model.ai.BattleAI;
 import com.cobblemon.mod.common.battles.ShowdownMoveset.Gimmick;
 import com.cobblemon.mod.common.pokemon.OriginalTrainerType;
@@ -17,7 +16,9 @@ import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.models.Gimmicks;
 import com.gitlab.srcmc.rctapi.api.util.Text;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -35,7 +36,7 @@ public class TrainerNPC implements Trainer {
     private Pokemon[] team;
     private GimmicksMap gimmicks;
     private TrainerBag bag;
-    private List<String> battleThemes;
+    private ResourceLocation battleTheme;
     private BattleAI battleAI;
     private LivingEntity entity;
 
@@ -70,12 +71,12 @@ public class TrainerNPC implements Trainer {
      * @param name The name of the trainer.
      * @param team The {@link Pokemon} party of the trainer.
      * @param bag {@link TrainerBag} containing the items a trainer can use per battle.
-     * @param battleThemes List of battle themes that may play for players when fighting this trainer.
+     * @param battleTheme Resource location of a {@link SoundEvent} for audios to play in battles against this trainer.
      * @param battleAI {@link BattleAI} used by this trainer.
      * @param entity {@link LivingEntity} this trainer is (initially) attached to (ideally an entity that never dies).
      */
-    public TrainerNPC(@NotNull String name, @NotNull Pokemon[] team, @NotNull TrainerBag bag, @NotNull List<String> battleThemes, @NotNull BattleAI battleAI, @NotNull LivingEntity entity) {
-        this(Text.literal(name), team, new GimmicksMap(), bag, battleThemes, battleAI, entity);
+    public TrainerNPC(@NotNull String name, @NotNull Pokemon[] team, @NotNull TrainerBag bag, @NotNull ResourceLocation battleTheme, @NotNull BattleAI battleAI, @NotNull LivingEntity entity) {
+        this(Text.literal(name), team, new GimmicksMap(), bag, battleTheme, battleAI, entity);
     }
 
     /**
@@ -102,7 +103,7 @@ public class TrainerNPC implements Trainer {
      * @param entity {@link LivingEntity} this trainer is (initially) attached to (ideally an entity that never dies).
      */
     public TrainerNPC(@NotNull Text name, @NotNull Pokemon[] team, @NotNull GimmicksMap gimmicks, @NotNull TrainerBag bag, @NotNull BattleAI battleAI, @NotNull LivingEntity entity) {
-        this(name, team, gimmicks, bag, List.of(), battleAI, entity);
+        this(name, team, gimmicks, bag, CobblemonSounds.PVN_BATTLE.getLocation(), battleAI, entity);
     }
 
     /**
@@ -112,16 +113,16 @@ public class TrainerNPC implements Trainer {
      * @param team The {@link Pokemon} party of the trainer.
      * @param gimmicks The {@link Pokemon} party of the trainer.
      * @param bag {@link TrainerBag} containing the items a trainer can use per battle.
-     * @param battleThemes List of battle themes that may play for players when fighting this trainer.
+     * @param battleTheme Resource location of a {@link SoundEvent} for audios to play in battles against this trainer.
      * @param battleAI {@link BattleAI} used by this trainer.
      * @param entity {@link LivingEntity} this trainer is (initially) attached to (ideally an entity that never dies).
      */
-    public TrainerNPC(@NotNull Text name, @NotNull Pokemon[] team, @NotNull GimmicksMap gimmicks, @NotNull TrainerBag bag, @NotNull List<String> battleThemes, @NotNull BattleAI battleAI, @NotNull LivingEntity entity) {
+    public TrainerNPC(@NotNull Text name, @NotNull Pokemon[] team, @NotNull GimmicksMap gimmicks, @NotNull TrainerBag bag, @NotNull ResourceLocation battleTheme, @NotNull BattleAI battleAI, @NotNull LivingEntity entity) {
         this.name = name;
         this.team = team;
         this.gimmicks = gimmicks;
         this.bag = bag;
-        this.battleThemes = Collections.unmodifiableList(battleThemes);
+        this.battleTheme = battleTheme;
         this.battleAI = battleAI;
         this.setEntity(entity);
     }
@@ -136,7 +137,7 @@ public class TrainerNPC implements Trainer {
         this.name = other.name;
         this.team = copyTeam(other.team);
         this.bag = other.bag;
-        this.battleThemes = other.battleThemes;
+        this.battleTheme = other.battleTheme;
         this.battleAI = other.battleAI;
         this.gimmicks = new GimmicksMap(other.gimmicks);
         this.setEntity(other.entity);
@@ -173,15 +174,14 @@ public class TrainerNPC implements Trainer {
     }
 
     /**
-     * List of resource locations for battle themes that may play
-     * for players when fighting this trainer. If none are defined
-     * {@link CobblemonSounds#PVN_BATTLE#getLocation()} will be used.
+     * Retrieves the resource location of a {@link SoundEvent} for audios to play in
+     * battles against this trainer. The default values is {@link CobblemonSounds#PVN_BATTLE}.getLocation().
      * 
-     * @return List of battle themes.
+     * @return Resource location of a {@link SoundEvent} for audios to play in battles.
      */
     @NotNull
-    public List<String> getBattleThemes() {
-        return this.battleThemes;
+    public ResourceLocation getBattleTheme() {
+        return this.battleTheme;
     }
 
     /**

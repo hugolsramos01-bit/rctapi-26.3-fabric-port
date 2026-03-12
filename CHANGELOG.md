@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.14.9-beta] - 2026-03-12
+
+**Changed:**
+
+- *#118* Trainers now support custom sound events. Use the `battleTheme` property to assign a custom resource location (falls back to `battle.pvn.default` if unset). Refer to [the docs](https://srcmc.gitlab.io/rct/docs/latest/configuration/resource_pack/battle_themes/) for more info
+
 ## [0.14.8-beta] - 2026-02-14
 
 **Fixed:**
