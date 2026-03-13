@@ -13,7 +13,8 @@
 #   to the README to see how project properties affect the structure of the project.
 
 TOOLS_PATH="${TOOLS_PATH:-tools}"
-sub_projects="common fabric forge neoforge"
+sub_projects="common fabric neoforge"
+license_key="mcoml"
 
 # keys of fields in gradle.properties
 mod_name_key="mod_name="
@@ -40,6 +41,7 @@ read -e -i "$old_mod_version"     -p "  Version     : " new_mod_version
 read -e -i "$old_mod_description" -p "  Description : " new_mod_description
 read -e -i "$old_mod_group"       -p "  Maven Group : " new_mod_group
 read -e -i "$sub_projects"        -p "  Sub Projects: " sub_projects
+read -e -i "$license_key"         -p "  License     : " license_key
 
 # sanity check
 echo "This script might modify several files and the struture of the project"
@@ -73,7 +75,7 @@ for project in ${sub_projects}; do
         -e s/"MOD_ID\s*=\s*\".*\"\s*;"/"MOD_ID = \"$new_mod_id\";"/ "$old_package_path_project/ModCommon.java" 2> /dev/null
 
     echo "- updating/adding license headers in source files of project '$project'"
-    "$TOOLS_PATH"/licensify LGPL3 "$new_mod_name" "$new_mod_author" $old_source_files_project
+    "$TOOLS_PATH"/licensify "$license_key" "$new_mod_name" "$new_mod_author" $old_source_files_project
     
     mv "$project/src/main/resources/$old_mod_id.mixins.json" "$project/src/main/resources/$new_mod_id.mixins.json" 2> /dev/null
     mv "$project/src/main/resources/$old_mod_id.mixins.refmap.json" "$project/src/main/resources/$new_mod_id.mixins.refmap.json" 2> /dev/null
@@ -89,6 +91,9 @@ for project in ${sub_projects}; do
         fi
     fi
 done
+
+# full text license
+LICENSE_FILE=LICENSE.txt LICENSE_FILES_OLD="LICENSE.txt LICENSE.md" "$TOOLS_PATH"/licensify "$license_key" "$new_mod_name" "$new_mod_author"
 
 # final feedback
 echo "---------------------------------------------------------------"
