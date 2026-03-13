@@ -1,6 +1,8 @@
 # Changelog
 
-## [0.14.9-beta] - 2026-03-12
+As of version `0.15.0-beta`, RCTApi may only be redistributed under the terms of the [MCOML License](https://gitlab.com/srcmc/rct/api/-/raw/1.21.1/LICENSE.txt?ref_type=heads).
+
+## [0.15.0-beta] - 2026-03-13
 
 **Changed:**
 
