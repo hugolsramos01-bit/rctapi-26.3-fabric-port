@@ -309,15 +309,11 @@ public class RCTBattleAI implements BattleAI {
 
     private static final int STATUS_WEIGHT = 8;
     private static final int BOOSTS_WEIGHT = 6;
-    private static final int STATS_WEIGHT = 12;
     private static final int TYPING_WEIGHT = 48;
-    private static final int LEVEL_WEIGHT = 12;
     private static final int HEALTH_WEIGHT = 6;
 
     private static final double STATUS_FACTOR = 0.5;
     private static final double BOOSTS_FACTOR = 0.5;
-    private static final double HEALTH_FACTOR = 0.33;
-    private static final double LEVEL_FACTOR = 0.33;
     private static final double DMAX_FACTOR = 0.25;
     
     private static final double MAX_TYPE_EFFECTIVENESS = 2.0;
@@ -340,17 +336,11 @@ public class RCTBattleAI implements BattleAI {
         // deltas.add(BattleEffects.Pokemon.Status.any(to) ? gaussNorm(0.5, DEFAULT_SIG3) : 0.0);
         
         // (s)atk/(s)def and type effectiveness
-        var fromEP = from.hasPokemon() ? BattleStates.getTransformationOrEffected(from.getBattlePokemon()) : null;
+        // var fromEP = from.hasPokemon() ? BattleStates.getTransformationOrEffected(from.getBattlePokemon()) : null;
         var toEP = BattleStates.getTransformationOrEffected(to);
-        
-        var atkFrom = fromEP != null ? fromEP.getAttack() : 0;
-        var spaFrom = fromEP != null ? fromEP.getSpecialAttack() : 0;
-        var defFrom = fromEP != null ? fromEP.getAttack() : 0;
-        var spdFrom = fromEP != null ? fromEP.getSpecialAttack() : 0;
-        var atkTo = toEP.getAttack();
-        var spaTo = toEP.getSpecialAttack();
-        var defTo = toEP.getAttack();
-        var spdTo = toEP.getSpecialAttack();
+
+        var oppStatsAll = new int[]{0};
+        var oppCount = new int[]{0};
 
         to.getActor().getSide().getOppositeSide().getActivePokemon().stream().filter(ActiveBattlePokemon::hasPokemon).forEach(pkmn -> {
             // type effectiveness 'from' vs opponent and oppend vs 'from'
@@ -368,38 +358,18 @@ public class RCTBattleAI implements BattleAI {
             deltas.add(efd, TYPING_WEIGHT);
 
             // opponent stats
-            var oppEP = pkmn.hasPokemon() ? BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon()) : null;
-            double atkOpp = oppEP != null ? oppEP.getAttack() : 0;
-            double spaOpp = oppEP != null ? oppEP.getSpecialAttack() : 0;
-            double defOpp = oppEP != null ? oppEP.getAttack() : 0;
-            double spdOpp = oppEP != null ? oppEP.getSpecialAttack() : 0;
-
-            // stats of 'from' relative to opponent
-            var atkFromN = defOpp > 0 ? Math.min(1.0, atkFrom / defOpp) : 1.0;
-            var spaFromN = spdOpp > 0 ? Math.min(1.0, spaFrom / spdOpp) : 1.0;
-            var defFromN = atkOpp > 0 ? Math.min(1.0, defFrom / atkOpp) : 1.0;
-            var spdFromN = spaOpp > 0 ? Math.min(1.0, spdFrom / spaOpp) : 1.0;
-
-            // stats of 'to' relative to opponent
-            var atkToN = defOpp > 0 ? Math.min(1.0, atkTo / defOpp) : 1.0;
-            var spaToN = spdOpp > 0 ? Math.min(1.0, spaTo / spdOpp) : 1.0;
-            var defToN = atkOpp > 0 ? Math.min(1.0, defTo / atkOpp) : 1.0;
-            var spdToN = spaOpp > 0 ? Math.min(1.0, spdTo / spaOpp) : 1.0;
-            
-            // add stats delta
-            var statsFrom = (atkFromN + spaFromN + defFromN + spdFromN) / 4;
-            var statsTo = (atkToN + spaToN + defToN + spdToN) / 4;
-            var std = gaussClamp(sinPI_2(statsTo - statsFrom), DEFAULT_SIG3, -1.0, 1.0);
-            deltas.add(std, STATS_WEIGHT);
-
-            // add opponent health delta
-            var hld = oppEP != null ? gaussNorm(HEALTH_FACTOR * pkmn.getBattlePokemon().getHealth() / (double)pkmn.getBattlePokemon().getMaxHealth(), this.maxSelectMargin) : 0.0;
-            deltas.add(hld, HEALTH_WEIGHT);
-
-            // add level difference delta ('to' relative to opponent)
-            var ldd = oppEP != null ? gaussNorm(Math.min(1.0, LEVEL_FACTOR * toEP.getLevel() / (double)oppEP.getLevel()), this.maxSelectMargin) : 0.0;
-            deltas.add(ldd, LEVEL_WEIGHT);
+            if(pkmn.hasPokemon()) {
+                var oppEP = BattleStates.getTransformationOrEffected(pkmn.getBattlePokemon());
+                oppStatsAll[0] += oppEP.getAttack() + oppEP.getDefence() + oppEP.getSpecialAttack() + oppEP.getSpecialDefence() + oppEP.getSpeed();
+                oppCount[0]++;
+            }
         });
+
+        // stats average
+        var toStatsAll = toEP.getAttack() + toEP.getDefence() + toEP.getSpecialAttack() + toEP.getSpecialDefence() + toEP.getSpeed();
+        var toStatsAvg = toStatsAll / 5.0;
+        var oppStatsAvg = oppCount[0] > 0 ? oppStatsAll[0] / (oppCount[0] * 5.0) : 0;
+        var statsFactor = oppStatsAvg > 0 ? toStatsAvg / oppStatsAvg : 1.0;
 
         // relative health of 'from'
         var fhCur = (double)(from.hasPokemon() ? from.getBattlePokemon().getHealth() : 0);
@@ -421,7 +391,7 @@ public class RCTBattleAI implements BattleAI {
         // final rating (biased)
         var delta = Math.max(0, deltas.getWeightedSum()) / deltas.getTotalWeight();
         var deltaBiased = gaussClamp(delta, this.switchBias / 2.0, delta, 1.0); // TODO: refactor bias values in other locations (similar to this)
-        var rating = deltaBiased * agef * dmf;
+        var rating = Math.min(1.0, deltaBiased * agef * dmf * statsFactor);
         rating = rngRange(Math.pow(rating, RATING_EXP), rating);
         return rating;
     }

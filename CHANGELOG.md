@@ -6,6 +6,7 @@ As of version `0.15.0-beta`, RCTApi may only be redistributed under the terms of
 
 **Changed:**
 
+- *#119* Adjustemnts to AI switch evaluation to make it less likely for trainers to switch into pokemon with much higher stats
 - *#118* Trainers now support custom sound events. Use the `battleTheme` property to assign a custom resource location (falls back to `battle.pvn.default` if unset). Refer to [the docs](https://srcmc.gitlab.io/rct/docs/latest/configuration/resource_pack/battle_themes/) for more info
 
 ## [0.14.8-beta] - 2026-02-14
