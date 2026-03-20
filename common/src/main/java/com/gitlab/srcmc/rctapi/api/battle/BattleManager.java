@@ -353,7 +353,9 @@ public class BattleManager {
                     return Unit.INSTANCE;
                 });
 
-                this.eventContext.fire(Events.BATTLE_STARTED.create(this.battleStates.put(battle.getBattleId(), new BattleState(battle, battleFormat, battleRules, participants1, participants2))));
+                var state = new BattleState(battle, battleFormat, battleRules, participants1, participants2);
+                this.battleStates.put(battle.getBattleId(), state);
+                this.eventContext.fire(Events.BATTLE_STARTED.create(state));
                 return Unit.INSTANCE;
             });
         } else {
