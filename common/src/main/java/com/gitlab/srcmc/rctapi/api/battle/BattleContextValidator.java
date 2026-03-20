@@ -74,24 +74,32 @@ public class BattleContextValidator {
             }
         }
 
-        Streams.concat(context.getParticipants1().stream(), context.getParticipants2().stream()).filter(trainer -> trainer instanceof TrainerPlayer).forEach(trainer -> {
-            var it = RCTApi.getInstances().map(e -> e.getValue()).iterator();
+        Streams.concat(context.getParticipants1().stream(), context.getParticipants2().stream()).forEach(trainer -> {
+            if(trainer instanceof TrainerPlayer) {
+                var it = RCTApi.getInstances().map(e -> e.getValue()).iterator();
 
-            while(it.hasNext()) {
-                var bm = it.next().getBattleManager();
-                var bs = bm.getStates().stream().filter(b -> b.isParticipating(trainer)).findFirst().orElse(null);
+                while(it.hasNext()) {
+                    var bm = it.next().getBattleManager();
+                    var bs = bm.getStates().stream().filter(b -> b.isParticipating(trainer)).findFirst().orElse(null);
 
-                if(bs != null) {
-                    var actor = bs.getBattle().getActor(trainer.getEntity().getUUID());
+                    if(bs != null) {
+                        var actor = bs.getBattle().getActor(trainer.getEntity().getUUID());
 
-                    if(actor != null) {
-                        errors.getParticipantErrors().get(actor).add(AlreadyInBattleError.Companion.alreadyInBattle(actor));
-                    } else {
-                        // fallback
-                        errors.getGeneralErrors().add(BattleStartError.Companion.canceledByEvent(Component.literal(String.format("%s is already in a battle!", trainer.getName().getComponent().getString()))));
+                        if(actor != null) {
+                            errors.getParticipantErrors().get(actor).add(AlreadyInBattleError.Companion.alreadyInBattle(actor));
+                        } else {
+                            // fallback
+                            errors.getGeneralErrors().add(BattleStartError.Companion.canceledByEvent(Component.literal(String.format("%s is already in a battle!", trainer.getName().getComponent().getString()))));
+                        }
+
+                        break;
                     }
+                }
+            } else if(trainer instanceof TrainerNPC npc) {
+                var e = npc.getEntity();
 
-                    break;
+                if(npc.getBattleInstances().stream().anyMatch(bi -> e.equals(bi.entity()))) {
+                    errors.getGeneralErrors().add(BattleStartError.Companion.canceledByEvent(Component.literal(String.format("%s is already in a battle!", trainer.getName().getComponent().getString()))));
                 }
             }
         });
