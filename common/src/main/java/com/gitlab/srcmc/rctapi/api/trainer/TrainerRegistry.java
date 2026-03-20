@@ -33,13 +33,17 @@ import java.util.Set;
 import org.jetbrains.annotations.NotNull;
 
 import com.cobblemon.mod.common.pokemon.Pokemon;
+import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 import com.gitlab.srcmc.rctapi.api.errors.RCTErrors;
 import com.gitlab.srcmc.rctapi.api.errors.RCTException;
+import com.gitlab.srcmc.rctapi.api.events.Event;
 import com.gitlab.srcmc.rctapi.api.events.EventContext;
 import com.gitlab.srcmc.rctapi.api.events.Events;
 import com.gitlab.srcmc.rctapi.api.models.TrainerModel;
 import com.gitlab.srcmc.rctapi.api.models.converter.PokemonModelConverter;
 import com.gitlab.srcmc.rctapi.api.models.converter.TrainerModelConverter;
+import com.google.common.collect.Streams;
+
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -83,6 +87,20 @@ public class TrainerRegistry {
     public TrainerRegistry(@NotNull String id, @NotNull EventContext eventContext) {
         this.id = id;
         this.eventContext = eventContext;
+        this.eventContext.register(Events.BATTLE_STARTED, this::handleBattleStarted);
+        this.eventContext.register(Events.BATTLE_ENDED, this::handleBattleEnded);
+    }
+
+    private void handleBattleStarted(Event<BattleState> event) {
+        Streams.concat(event.getValue().getParticipants1().stream(), event.getValue().getParticipants2().stream())
+            .filter(t -> t instanceof TrainerNPC).map(t -> (TrainerNPC)t)
+            .forEach(t -> t.onBattleStarted(event.getValue().getBattle())); // registers battle instances
+    }
+
+    private void handleBattleEnded(Event<BattleState> event) {
+        Streams.concat(event.getValue().getParticipants1().stream(), event.getValue().getParticipants2().stream())
+            .filter(t -> t instanceof TrainerNPC).map(t -> (TrainerNPC)t)
+            .forEach(t -> t.onBattleEnded(event.getValue().getBattle())); // unregisters battle instances
     }
 
     /**

@@ -27,12 +27,15 @@
 package com.gitlab.srcmc.rctapi.api.trainer;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import com.cobblemon.mod.common.CobblemonSounds;
+import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.ai.BattleAI;
 import com.cobblemon.mod.common.battles.ShowdownMoveset.Gimmick;
 import com.cobblemon.mod.common.pokemon.OriginalTrainerType;
@@ -65,6 +68,7 @@ public class TrainerNPC implements Trainer {
     private ResourceLocation battleTheme;
     private BattleAI battleAI;
     private LivingEntity entity;
+    private HashMap<UUID, BattleInstance> battleInstances = new HashMap<>();
 
     /**
      * Constructs a new {@link TrainerNPC}.
@@ -201,7 +205,7 @@ public class TrainerNPC implements Trainer {
 
     /**
      * Retrieves the resource location of a {@link SoundEvent} for audios to play in
-     * battles against this trainer. The default values is {@link CobblemonSounds#PVN_BATTLE}.getLocation().
+     * battles against this trainer. The default value is {@link CobblemonSounds#PVN_BATTLE}.getLocation().
      * 
      * @return Resource location of a {@link SoundEvent} for audios to play in battles.
      */
@@ -233,9 +237,44 @@ public class TrainerNPC implements Trainer {
         return this.team;
     }
 
+    /**
+     * Retrieves the most recent {@link LivingEntity} this trainer was attached to.
+     * 
+     * @return {@link LivingEntity} this trainer was attached to.
+     */
     @Override @NotNull
     public LivingEntity getEntity() {
         return this.entity;
+    }
+
+    /**
+     * Retrieves the {@link LivingEntity} this trainer was attached to when the
+     * provided {@link PokemonBattle} was started.
+     * 
+     * @param battle An ongoing {@link PokemonBattle} the trainer might be attending to.
+     * @return {@link LivingEntity} the trainer was attached. Falls back to {@link TrainerNPC#getEntity()} if the trainer is not a participant of the provided battle.
+     */
+    @NotNull
+    public LivingEntity getEntity(@Nullable PokemonBattle battle) {
+        if(battle != null) {
+            var bi = this.battleInstances.get(battle.getBattleId());
+
+            if(bi != null) {
+                return bi.entity();
+            }
+        }
+
+        return this.getEntity();
+    }
+
+    /**
+     * Retrieves all ongoing {@link BattleInstance}s for this trainer (in no particular order).
+     * 
+     * @return List of active {@link BattleInstance}s.
+     */
+    @NotNull
+    public List<BattleInstance> getBattleInstances() {
+        return List.copyOf(this.battleInstances.values());
     }
 
     void initTeam(String otId) {
@@ -245,6 +284,16 @@ public class TrainerNPC implements Trainer {
             pkmn.setOriginalTrainerType$common(OriginalTrainerType.NPC);
             pkmn.getCustomProperties().add(UncatchableProperty.INSTANCE.uncatchable());
         }
+    }
+
+    void onBattleStarted(PokemonBattle battle) {
+        if(this.battleInstances.put(battle.getBattleId(), new BattleInstance(battle)) != null) {
+            ModCommon.LOG.warn(String.format("The same trainer '%s' may not occur multiple times in one battle (%s).", this.getName(), battle.getBattleId()));
+        }
+    }
+
+    void onBattleEnded(PokemonBattle battle) {
+        this.battleInstances.remove(battle.getBattleId());
     }
 
     //////////////////////////////////////////////
@@ -316,6 +365,34 @@ public class TrainerNPC implements Trainer {
         @Override
         public boolean equals(Object obj) {
             return (obj instanceof GimmicksMap other) && this.map.equals(other.map);
+        }
+    }
+
+    /**
+     * A new battle instance will be instantiated for a {@link TrainerNPC} whenever
+     * they are attending a new {@link PokemonBattle}.
+     */
+    public class BattleInstance {
+        private final PokemonBattle battle;
+        private final LivingEntity entity;
+
+        private BattleInstance(PokemonBattle battle) {
+            this.battle = battle;
+            this.entity = TrainerNPC.this.getEntity();
+        }
+
+        /**
+         * @return {@link PokemonBattle} the {@link TrainerNPC} is attending to.
+         */
+        public PokemonBattle battle() {
+            return this.battle;
+        }
+
+        /**
+         * @return {@link LivingEntity} the {@link TrainerNPC} was attached to at the start of this {@link BattleInstance#battle()}.
+         */
+        public LivingEntity entity() {
+            return this.entity;
         }
     }
 }
