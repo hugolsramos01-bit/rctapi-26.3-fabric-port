@@ -34,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.gitlab.srcmc.rctapi.api.RCTApi;
-import com.gitlab.srcmc.rctapi.api.trainer.Trainer;
+import com.gitlab.srcmc.rctapi.api.trainer.TrainerNPC;
 
 import net.minecraft.world.entity.LivingEntity;
 
@@ -59,12 +59,11 @@ public abstract class PokemonMixin {
      * Look up entity from trainers registered to this api.
      */
     @Inject(method = "getOwnerEntity", at = @At("RETURN"), remap = false, cancellable = true)
-    private void injectGetOwnerEntity(CallbackInfoReturnable<LivingEntity> cir) {
+    private void inject$getOwnerEntity(CallbackInfoReturnable<LivingEntity> cir) {
         if(cir.getReturnValue() == null) {
-            Trainer npc;
-
-            if((npc = RCTApi.getInstances().map(e -> e.getValue().getTrainerRegistry().getByOT(this.self)).dropWhile(n -> n == null).findFirst().orElse(null)) != null) {
-                cir.setReturnValue(npc.getEntity());
+            if(RCTApi.getInstances().map(e -> e.getValue().getTrainerRegistry().getByOT(this.self)).dropWhile(n -> !(n instanceof TrainerNPC)).findFirst().orElse(null) instanceof TrainerNPC npc) {
+                var entity = this.self.getEntity();
+                cir.setReturnValue(npc.getEntity(entity != null ? entity.getBattle() : null));
             }
         }
     }

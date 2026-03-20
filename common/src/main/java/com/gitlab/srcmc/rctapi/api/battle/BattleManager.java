@@ -595,8 +595,9 @@ public class BattleManager {
         return new BattleSide(battleActors.toArray(new BattleActor[battleActors.size()]));
     }
 
-    private static List<BattlePokemon> toBattlePokemons(boolean isPlayer, boolean clone, Pokemon... pokemons) {
+    private static List<BattlePokemon> toBattlePokemons(Trainer trainer, boolean clone) {
         var battlePokemons = new ArrayList<BattlePokemon>();
+        var isPlayer = (trainer instanceof TrainerPlayer);
         PlayerPartyStore tempPlayerStore = null;
 
         // The player owner UUID is obtained from the player storage.
@@ -605,7 +606,7 @@ public class BattleManager {
         // cloned player pokemon dropping their own items upon death,
         // thus allowing item duplication.
         if(isPlayer && clone) {
-            var playerUUID = pokemons[0].getOwnerUUID();
+            var playerUUID = trainer.getTeam()[0].getOwnerUUID();
 
             if(playerUUID == null) {
                 throw new NullPointerException("Player UUID doesn't exist");
@@ -614,7 +615,7 @@ public class BattleManager {
             tempPlayerStore = new PlayerPartyStore(playerUUID);
         }
 
-        for(var pokemon : pokemons) {
+        for(var pokemon : trainer.getTeam()) {
             if(!pokemon.isFainted()) {
                 Pokemon effected;
                 Function1<? super PokemonEntity, Unit> post;
@@ -661,7 +662,7 @@ public class BattleManager {
     }
 
     private static BattleActor toBattleActor(TrainerPlayer participant, boolean clone) {
-        var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(true, clone, participant.getTeam()));
+        var actor = new PlayerBattleActor(participant.getPlayer().getUUID(), toBattlePokemons(participant, clone));
         return actor;
     }
 
@@ -669,7 +670,7 @@ public class BattleManager {
         return new TrainerEntityBattleActor(
             participant.getName(), participant.getEntity(),
             participant.getEntity().getUUID(),
-            toBattlePokemons(false, true, participant.getTeam()),
+            toBattlePokemons(participant, true),
             participant.getBag().clone(),
             participant.getBattleAI());
     }

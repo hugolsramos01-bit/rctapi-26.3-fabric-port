@@ -6,12 +6,15 @@ As of version `0.15.0-beta`, RCTApi may only be redistributed under the terms of
 
 **Added:**
 
-- *#121* `BattleInstance`: Associates a `TrainerNPC` with a `PokemonBattle` and the `LivingEntity` it was attached to at the start of that battle
-- *#120* `TrainerNPC#getBattleInstances()`: Retrieves a list of all active `BattleInstance`s the trainer is attending to
+- *#122* `BattleInstance`: Associates a `TrainerNPC` with a `PokemonBattle` and the `LivingEntity` it was attached to at the start of that battle
+- *#121* `TrainerNPC#getBattleInstances()`: Retrieves a list of all active `BattleInstance`s the trainer is attending to
 
 **Changed:**
 
-- *#119* Adjustments to the battle AI switch evaluation, which makes it less likely for trainers to switch into pokemon with much higher stats
+- *#120* Adjustments to the battle AI switch evaluation, which makes it less likely for trainers to switch into pokemon with much higher stats
+- *#119* Trainers may now attend to multiple battles at the same time
+  - This was possible in an older version of the API (with unexpected side effects) but was never an intended feature, now it is
+  - The entity the trainer was attached to **at the start of a battle** is stored to ensure recall animations of pokemon will always point towards that entity
 - *#118* Trainers now support custom sound events. Use the `battleTheme` property to assign a custom resource location (falls back to `battle.pvn.default` if unset). Refer to [the docs](https://srcmc.gitlab.io/rct/docs/latest/configuration/resource_pack/battle_themes/) for more info
 
 ## [0.14.8-beta] - 2026-02-14

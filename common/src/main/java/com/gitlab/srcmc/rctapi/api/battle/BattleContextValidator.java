@@ -37,6 +37,8 @@ import com.cobblemon.mod.common.battles.ErroredBattleStart;
 import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
 import com.gitlab.srcmc.rctapi.api.RCTApi;
 import com.gitlab.srcmc.rctapi.api.trainer.TrainerNPC;
+import com.gitlab.srcmc.rctapi.api.trainer.TrainerPlayer;
+import com.google.common.collect.Streams;
 
 import net.minecraft.network.chat.Component;
 
@@ -72,29 +74,27 @@ public class BattleContextValidator {
             }
         }
 
-        for(var trainers : List.of(context.getParticipants1(), context.getParticipants2())) {
-            for(var trainer : trainers) {
-                var it = RCTApi.getInstances().map(e -> e.getValue()).iterator();
+        Streams.concat(context.getParticipants1().stream(), context.getParticipants2().stream()).filter(trainer -> trainer instanceof TrainerPlayer).forEach(trainer -> {
+            var it = RCTApi.getInstances().map(e -> e.getValue()).iterator();
 
-                while(it.hasNext()) {
-                    var bm = it.next().getBattleManager();
-                    var bs = bm.getStates().stream().filter(b -> b.isParticipating(trainer)).findFirst().orElse(null);
+            while(it.hasNext()) {
+                var bm = it.next().getBattleManager();
+                var bs = bm.getStates().stream().filter(b -> b.isParticipating(trainer)).findFirst().orElse(null);
 
-                    if(bs != null) {
-                        var actor = bs.getBattle().getActor(trainer.getEntity().getUUID());
+                if(bs != null) {
+                    var actor = bs.getBattle().getActor(trainer.getEntity().getUUID());
 
-                        if(actor != null) {
-                            errors.getParticipantErrors().get(actor).add(AlreadyInBattleError.Companion.alreadyInBattle(actor));
-                        } else {
-                            // fallback
-                            errors.getGeneralErrors().add(BattleStartError.Companion.canceledByEvent(Component.literal(String.format("%s is already in a battle!", trainer.getName().getComponent().getString()))));
-                        }
-
-                        break;
+                    if(actor != null) {
+                        errors.getParticipantErrors().get(actor).add(AlreadyInBattleError.Companion.alreadyInBattle(actor));
+                    } else {
+                        // fallback
+                        errors.getGeneralErrors().add(BattleStartError.Companion.canceledByEvent(Component.literal(String.format("%s is already in a battle!", trainer.getName().getComponent().getString()))));
                     }
+
+                    break;
                 }
             }
-        }
+        });
 
         for(var side : List.of(context.getBattleSide1(), context.getBattleSide2())) {
             if(side.getActors().length != actorsPersSide) {
