@@ -244,7 +244,9 @@ public enum MoveType {
         Map.<String, Evaluator>entry("switcheroo", (from, to, move) -> ((BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty()) && (BattleStates.get(from.actor.battle).getPokemonState(to).has(Custom.ITEM_ENDED) || to.getEffectedPokemon().heldItem().isEmpty())) ? 0.0 : 1.0), // TODO: may fail for certain held items (https://bulbapedia.bulbagarden.net/wiki/Switcheroo_(move))
         Map.<String, Evaluator>entry("trick", (from, to, move) -> ((BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) || from.getEffectedPokemon().heldItem().isEmpty()) && (BattleStates.get(from.actor.battle).getPokemonState(to).has(Custom.ITEM_ENDED) || to.getEffectedPokemon().heldItem().isEmpty())) ? 0.0 : 1.0), // TODO: may fail for certain held items (https://bulbapedia.bulbagarden.net/wiki/Trick_(move))
         Map.<String, Evaluator>entry("recycle", (from, to, move) -> BattleStates.get(from.actor.battle).getPokemonState(from).has(Custom.ITEM_ENDED) ? 1.0 : 0.0),
-        Map.<String, Evaluator>entry("teatime", (from, to, move) -> Streams.of(from.actor.battle.getActivePokemon()).anyMatch(p -> p.isAlive() && (p.getBattlePokemon().getEffectedPokemon().heldItem().getItem() instanceof BerryItem) && !BattleStates.get(from.actor.battle).getPokemonState(p.getBattlePokemon()).has(Custom.ITEM_ENDED)) ? 1.0 : 0.0)
+        Map.<String, Evaluator>entry("teatime", (from, to, move) -> Streams.of(from.actor.battle.getActivePokemon()).anyMatch(p -> p.isAlive() && (p.getBattlePokemon().getEffectedPokemon().heldItem().getItem() instanceof BerryItem) && !BattleStates.get(from.actor.battle).getPokemonState(p.getBattlePokemon()).has(Custom.ITEM_ENDED)) ? 1.0 : 0.0),
+        // requires target to switch to (and positive stat changes for 'batonpass')
+        Map.<String, Evaluator>entry("batonpass", (from, to, move) -> (from.getActor().getPokemonList().stream().anyMatch(BattlePokemon::canBeSentOut) && BattleEffects.Pokemon.Boost.avg(from) > 0) ? 1.0 : 0.0)
     );
 
     // custom move event handlers
