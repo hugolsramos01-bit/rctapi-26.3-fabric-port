@@ -14,7 +14,7 @@
  * 
  * When sharing binaries, you must adhere to a few more rules. Either:
  * 
- *   (a) your derivative work differs by at least 40% from the original or
+ *   (a) your derivative work differs sufficiently from the original or
  *   (b) you have received written permission from all Project Owners
  * 
  * Radical Cobblemon Trainers API is distributed in the hope that it will be useful, but WITHOUT
