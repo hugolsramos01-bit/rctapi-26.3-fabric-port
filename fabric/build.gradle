@@ -41,8 +41,17 @@ dependencies {
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 
+    // rctmod
+    modRuntimeOnly "curse.maven:rctmod-1009534:$rootProject.rctmod_fabric_version"
+
+    // tbcs
+    modRuntimeOnly "curse.maven:tbcs-1172731:$rootProject.tbcs_fabric_version"
+
     // carpet
     modRuntimeOnly "curse.maven:carpet-349239:$rootProject.carpet_fabric_version"
+
+    // fcap
+    modRuntimeOnly "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:$rootProject.fcap_fabric_version"
 }
 
 tasks.named('runClient') {
