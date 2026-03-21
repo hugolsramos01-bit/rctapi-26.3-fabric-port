@@ -300,8 +300,10 @@ public class RCTBattleAI implements BattleAI {
                 : potion == PotionType.MAX_POTION ? to.getMaxHealth()
                 : potion == PotionType.FULL_RESTORE ? to.getMaxHealth() : 0;
 
+            // chance increases the longer the pokemon is on the field (max chance after 3 turns)
+            var turnFactor = to.isSentOut() ? gaussNorm(Math.min(1.0, BattleStates.get(to.getActor().battle).getPokemonState(to).age(BattleEffects.Custom.TURN) / 3.0)) : 1.0;
             var estHeal = (Math.min(to.getMaxHealth(), to.getHealth() + amount) - to.getHealth())/(double)amount;
-            return Math.min(1.0, (amount/(double)to.getMaxHealth()) * (1.0 - to.getHealth()/(double)to.getMaxHealth())*Math.min(1.0, estHeal * (to.isSentOut() ? 1 : 0.75) * (BattleEffects.Pokemon.Status.any(to) && potion.getCuresStatus() ? 1.25 : 1)) * this.itemBias);
+            return turnFactor * Math.min(1.0, (amount/(double)to.getMaxHealth()) * (1.0 - to.getHealth()/(double)to.getMaxHealth())*Math.min(1.0, estHeal * (to.isSentOut() ? 1 : 0.75) * (BattleEffects.Pokemon.Status.any(to) && potion.getCuresStatus() ? 1.25 : 1)) * this.itemBias);
         }
 
         return 0;
