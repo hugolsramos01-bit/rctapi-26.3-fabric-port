@@ -292,9 +292,9 @@ public class BattleEffects {
             public static boolean hail(BattlePokemon pkmn) { return has(pkmn, "hail"); }
             public static boolean snow(BattlePokemon pkmn) { return has(pkmn, "snow"); }
             public static boolean fog(BattlePokemon pkmn) { return has(pkmn, "fog"); }
-            public static boolean extremelyharshsunlight(BattlePokemon pkmn) { return has(pkmn, "extremelyharshsunlight"); }
-            public static boolean heavyrain(BattlePokemon pkmn) { return has(pkmn, "heavyrain"); }
-            public static boolean strongwinds(BattlePokemon pkmn) { return has(pkmn, "strongwinds"); }
+            public static boolean extremelyharshsunlight(BattlePokemon pkmn) { return has(pkmn, "desolateland"); }
+            public static boolean heavyrain(BattlePokemon pkmn) { return has(pkmn, "primordialsea"); }
+            public static boolean strongwinds(BattlePokemon pkmn) { return has(pkmn, "deltastream"); }
             public static boolean shadowaura(BattlePokemon pkmn) { return has(pkmn, "shadowaura"); }
 
             private static boolean has(BattlePokemon pkmn, String weatherId) {

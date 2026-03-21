@@ -37,6 +37,11 @@ public final class Debug {
     private static int iota; // (guess my fav language ;))
 
     /**
+     * Default debug context.
+     */
+    public static final int CUSTOM = 1 << (iota++);
+
+    /**
      * Debug context for rct ai choices.
      */
     public static final int AI_CHOICES = 1 << (iota++);
@@ -57,7 +62,7 @@ public final class Debug {
     public static final int BATTLE_ACTIONS = 1 << (iota++);
 
     // active contexts
-    private static int context;
+    private static int context = CUSTOM;
 
     /**
      * Sets the active debug contexts. Use the binary or-operator ('|') to
@@ -67,6 +72,16 @@ public final class Debug {
      */
     public static void setContexts(int context) {
         Debug.context = context;
+    }
+
+    /**
+     * Performs the provided action if in the default debug context CUSTOM.
+     * 
+     * @param action Action to perform.
+     * @see also {@link Debug#setContexts(int)}
+     */
+    public static void log(Action action) {
+        log(CUSTOM, action);
     }
 
     /**
@@ -80,6 +95,17 @@ public final class Debug {
         if(isActive(context)) {
             action.perform();
         }
+    }
+
+    /**
+     * Logs the provided message in the default debug context CUSTOM.
+     * 
+     * @param format Format string.
+     * @param args Format string args.
+     * @see also {@link Debug#setContexts(int)}
+     */
+    public static void log(String format, Object... args) {
+        log(CUSTOM, format, args);
     }
 
     /**

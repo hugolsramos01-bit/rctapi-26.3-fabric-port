@@ -27,11 +27,9 @@
 package com.gitlab.srcmc.rctapi.api.ai.utils;
 
 import java.util.Random;
-import com.cobblemon.mod.common.api.battles.interpreter.BattleContext.Type;
 import com.cobblemon.mod.common.api.moves.Move;
 import com.cobblemon.mod.common.api.moves.categories.DamageCategories;
 import com.cobblemon.mod.common.api.pokemon.stats.Stats;
-import com.cobblemon.mod.common.api.pokemon.status.Statuses;
 import com.cobblemon.mod.common.api.types.ElementalType;
 import com.cobblemon.mod.common.api.types.ElementalTypes;
 import com.cobblemon.mod.common.battles.InBattleMove;
@@ -44,8 +42,6 @@ import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
  */
 public class PokeMath {
     private static final Random RANDOM = new Random();
-    private static final String WEATHER_SUN = "sunny";
-    private static final String WEATHER_RAIN = "raining";
 
     private static double damage(
         int attackerLevel,
@@ -55,7 +51,9 @@ public class PokeMath {
         boolean physical,
         boolean multiTarget,
         boolean rain,
+        boolean heavyRain,
         boolean sun,
+        boolean extremeSun,
         boolean parentalBond,
         boolean glaiveRush,
         boolean burn,
@@ -67,6 +65,14 @@ public class PokeMath {
         BattlePokemon attacker,
         BattlePokemon defender)
     {
+        if(extremeSun && moveType.equals(ElementalTypes.WATER)) {
+            return 0;
+        }
+
+        if(heavyRain && moveType.equals(ElementalTypes.FIRE)) {
+            return 0;
+        }
+
         var attackerEp = BattleStates.getTransformationOrEffected(attacker);
         var attackerPrimaryType = attackerEp.getPrimaryType();
         var attackerSecondaryType = attackerEp.getSecondaryType();
@@ -123,16 +129,7 @@ public class PokeMath {
         }
 
         var isPhysicalMove = damageCategory.equals(DamageCategories.INSTANCE.getPHYSICAL().getName());
-        var isAttackerBurned = false;
-        var statusContainer = attacker.getEffectedPokemon().getStatus();
-        // Note: ContextManager rework is planned
-        var weather = attacker.getContextManager().get(Type.WEATHER);
-        var status = attacker.getContextManager().get(Type.STATUS);
         var acc = move.getAccuracy()/100;
-
-        if(statusContainer != null && !statusContainer.isExpired()) {
-            isAttackerBurned = statusContainer.getStatus().equals(Statuses.BURN);
-        }
 
         // accuracy factor is a custom modification
         return (int)Math.ceil((acc + RANDOM.nextDouble() * (1.0 - acc)) * damage(
@@ -141,16 +138,18 @@ public class PokeMath {
             BattleStates.getTransformationOrEffected(defender).getStat(isPhysicalMove ? Stats.DEFENCE : Stats.SPECIAL_DEFENCE),
             move.getPower(),
             isPhysicalMove,
-            false, // multiTarget
-            weather != null && weather.stream().anyMatch(c -> c.getId().equals(WEATHER_RAIN)),
-            weather != null && weather.stream().anyMatch(c -> c.getId().equals(WEATHER_SUN)),
-            false, // parentalBond
-            false, // glaiveRush
-            isAttackerBurned,
-            false, // zmove
-            false, // reflect
-            false, // lightscreen
-            status != null && !status.isEmpty(),
+            false, // multiTarget (TODO: checking if a move is a multi-target move is not sufficient, if there is only one target this will not count)
+            BattleEffects.Field.Weather.rain(attacker),
+            BattleEffects.Field.Weather.heavyrain(attacker),
+            BattleEffects.Field.Weather.harshsunlight(attacker),
+            BattleEffects.Field.Weather.extremelyharshsunlight(attacker),
+            false, // parentalBond (TODO: similar issue as with multiTarget)
+            false, // glaiveRush (TODO: requires to keep track of opponent move usage)
+            BattleEffects.Pokemon.Status.brn(attacker),
+            false, // zmove (TODO: not sure how to reliably confirm z-move usage, might require some hardcoding)
+            BattleEffects.Side.Screen.reflect(defender),
+            BattleEffects.Side.Screen.lightscreen(defender),
+            BattleEffects.Pokemon.Status.any(attacker),
             move.getName().equals("hiddenpower") ? TypeChart.getHiddenPowerType(attacker) : move.getType(),
             attacker,
             defender));
