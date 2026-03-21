@@ -33,7 +33,6 @@ import java.util.function.BinaryOperator;
 
 import org.apache.commons.lang3.function.TriFunction;
 
-import com.cobblemon.mod.common.api.abilities.Ability;
 import com.cobblemon.mod.common.api.moves.Move;
 import com.cobblemon.mod.common.api.moves.Moves;
 import com.cobblemon.mod.common.api.pokemon.stats.Stats;
@@ -50,17 +49,6 @@ public final class TypeChart {
     private static final double SUPER_EFFECTIVE = 2;
     private static final double NOT_VERY_EFFECTIVE = 0.5;
     private static final double IMMUNE = 0;
-
-    /**
-     * No hiddedpower support. Use {@link TypeChart#getHiddenPowerType(BattlePokemon)}
-     * and {@link TypeChart#getEffectiveness(ElementalType, BattlePokemon)} instead.
-     * 
-     * @deprecated This overload will be removed in 0.14.
-     */
-    @Deprecated(since = "0.13.5")
-    public static double getEffectiveness(InBattleMove move, BattlePokemon defender) {
-        return getEffectiveness(getMove(move).getType(), defender);
-    }
 
     /**
      * Accumulates the effectiveness of all type combinations by multiplying the
@@ -151,15 +139,6 @@ public final class TypeChart {
      */
     public static double getAverageEffectiveness(BattlePokemon attacker, BattlePokemon defender) {
         return getEffectiveness(attacker, defender, 0.0, (e1, e2) -> e1 + e2, (n1, n2, e) -> n1 > 0 && n2 > 0 ? e / (n1 * n2) : 0.0);
-    }
-
-    /**
-     * @return 1.0
-     * @deprecated This overload will be removed in 0.14.
-     */
-    @Deprecated(since = "0.11.1")
-    public static double getEffectiveness(ElementalType attackerType, ElementalType defenderPrimaryType, ElementalType defenderSecondaryType, Ability defenderAbility) {
-        return 1.0;
     }
 
     private static double getEffectiveness(ElementalType attackerType, ElementalType defenderType, BattlePokemon defender) {
