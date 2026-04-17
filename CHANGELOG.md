@@ -2,6 +2,12 @@
 
 As of version `0.15.0-beta`, RCTApi may only be redistributed under the terms of the [MCOML License](https://gitlab.com/srcmc/rct/api/-/raw/1.21.1/LICENSE.txt?ref_type=heads).
 
+## [0.15.1-beta] - 2026-04-16
+
+**Fixed:**
+
+- *#129* Trainers attempting to use multiple gimmicks at the same time, that are not permitted to be used together in one battle, if they have more than one pokemon on the field (e.g. mega + mega or zmove + zmove)
+
 ## [0.15.0-beta] - 2026-03-21
 
 **Added:**

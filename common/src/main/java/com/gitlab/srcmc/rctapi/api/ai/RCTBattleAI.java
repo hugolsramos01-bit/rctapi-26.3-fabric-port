@@ -136,14 +136,15 @@ public class RCTBattleAI implements BattleAI {
             }
         });
 
+        var battleState = BattleStates.get(pkmn.getBattle());
+        var actorState = battleState.getActorState(pkmn.getActor());
+
         if(canAct(pkmn, moveset)) {
             if(canUseGimmick(pkmn, moveset)) {
                 if(RCTApi.getInstances()
                     .map(rct -> rct.getValue().getTrainerRegistry().getByOT(pkmn.getBattlePokemon().getEffectedPokemon()))
                     .filter(t -> t != null && t instanceof TrainerNPC).findFirst().orElse(null) instanceof TrainerNPC trainer)
                 {
-                    var battleState = BattleStates.get(pkmn.getBattle());
-                    var actorState = battleState.getActorState(pkmn.getActor());
                     var pkmnState = battleState.getPokemonState(pkmn.getBattlePokemon());
                     var gimmicks = trainer.getGimmicks().of(pkmn.getBattlePokemon().getOriginalPokemon());
 
@@ -167,10 +168,45 @@ public class RCTBattleAI implements BattleAI {
                         && !moveset.getCanMegaEvo()
                         && moveset.getCanZMove() == null ? gimmicks.tera() : null);
 
+                    // check for other choices with the same gimmick and disable current choice if other already attempts to use it
+                    if(moveset.getCanDynamax() || moveset.getCanTerastallize() != null || moveset.getCanMegaEvo() || moveset.getCanZMove() != null || moveset.getCanUltraBurst()) {
+                        for(var other : actorState.getSelectedMoveSets(battle)) {
+                            if(moveset.getCanTerastallize() != null) {
+                                if(other.getCanTerastallize() != null) {
+                                    moveset.setCanTerastallize(null);
+                                }
+                            }
+
+                            if(moveset.getCanDynamax()) {
+                                if(other.getCanDynamax()) {
+                                    moveset.setCanDynamax(false);
+                                }
+                            }
+
+                            if(moveset.getCanMegaEvo()) {
+                                if(other.getCanMegaEvo()) {
+                                    moveset.setCanMegaEvo(false);
+                                }
+                            }
+
+                            if(moveset.getCanZMove() != null || moveset.getCanUltraBurst()) {
+                                if(other.getCanZMove() != null || other.getCanUltraBurst()) {
+                                    moveset.setCanZMove(null);
+                                    moveset.setCanUltraBurst(false);
+                                }
+                            }
+                        }
+                    }
+                    
                     if(!moveset.getCanDynamax()) {
                         moveset.setMaxMoves(null); // TODO: could this cause issues if transformation would be possible later?
                     }
                 }
+            }
+
+            // stored until next turn (only matters in battle formats with more than one pokemon on the field per actor)
+            if(pkmn.hasPokemon()) {
+                actorState.addSelectedMoveSet(battle, moveset);
             }
 
             var builder = ResponseBuilder

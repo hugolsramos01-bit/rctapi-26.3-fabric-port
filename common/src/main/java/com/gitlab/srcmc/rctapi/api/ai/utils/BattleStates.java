@@ -26,8 +26,11 @@
  */
 package com.gitlab.srcmc.rctapi.api.ai.utils;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -35,6 +38,7 @@ import java.util.UUID;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.pokemon.PokemonPropertyExtractor;
+import com.cobblemon.mod.common.battles.ShowdownMoveset;
 import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 
@@ -45,6 +49,7 @@ public final class BattleStates {
     public static class ActorState {
         private final Set<BattlePokemon> switchChoices = new HashSet<>();
         private final Set<String> gimmicks = new HashSet<>();
+        private final Map<Integer, List<ShowdownMoveset>> movesets = new HashMap<>();
 
         public void addGimmick(String showdownId) {
             this.gimmicks.add(showdownId);
@@ -52,6 +57,21 @@ public final class BattleStates {
 
         public boolean hasGimmick(String showdownId) {
             return this.gimmicks.contains(showdownId);
+        }
+
+        public void addSelectedMoveSet(PokemonBattle battle, ShowdownMoveset moveset) {
+            this.movesets.compute(battle.getTurn(), (k, v) -> {
+                if(v == null) {
+                    v = new ArrayList<>();
+                }
+
+                v.add(moveset);
+                return v;
+            });
+        }
+
+        public List<ShowdownMoveset> getSelectedMoveSets(PokemonBattle battle) {
+            return Collections.unmodifiableList(this.movesets.getOrDefault(battle.getTurn(), List.of()));
         }
 
         public void setWillBeSwitchedIn(BattlePokemon pkmn) {
