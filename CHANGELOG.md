@@ -2,6 +2,12 @@
 
 As of version `0.15.0-beta`, RCTApi may only be redistributed under the terms of the [MCOML License](https://gitlab.com/srcmc/rct/api/-/raw/1.21.1/LICENSE.txt?ref_type=heads).
 
+## [0.15.2-beta] - 2026-04-19
+
+**Fixed:**
+
+- *#130* Battle error related to oversight in fix *#129* (*multi gimmick usage fix*)
+
 ## [0.15.1-beta] - 2026-04-17
 
 **Fixed:**

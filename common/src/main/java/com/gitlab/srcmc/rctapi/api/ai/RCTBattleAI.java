@@ -204,17 +204,15 @@ public class RCTBattleAI implements BattleAI {
                 }
             }
 
-            // stored until next turn (only matters in battle formats with more than one pokemon on the field per actor)
-            if(pkmn.hasPokemon()) {
-                actorState.addSelectedMoveSet(battle, moveset);
-            }
-
             var builder = ResponseBuilder
                 .create(pkmn, moveset, forceSwitch)
                 .margin(this.rng.nextDouble(this.maxSelectMargin))
                 .random(this.rng);
 
             if(canUseMove(pkmn, moveset)) {
+                // stored until next turn (only matters in battle formats with more than one pokemon on the field per actor)
+                actorState.addSelectedMoveSet(battle, moveset);
+
                 builder.suggestMoves(candidates -> candidates
                     .filter(pair -> !(pair.second instanceof ActiveBattlePokemon targetPkmn) || targetPkmn.isAlive())
                     .map(pair -> {
