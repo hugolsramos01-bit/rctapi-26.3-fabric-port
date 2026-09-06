@@ -2,6 +2,12 @@ plugins {
     id "org.jetbrains.kotlin.jvm" version "2.2.20"
 }
 
+loom {
+    mixin {
+        defaultRefmapName.set("${mod_id}.refmap.json")
+    }
+}
+
 architectury {
     common rootProject.enabled_platforms.split(',')
 }
@@ -18,5 +24,12 @@ dependencies {
     modApi "com.cobblemon:mod:$rootProject.cobblemon_version"
 
     implementation "org.jetbrains.kotlin:kotlin-reflect:2.2.20"
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_stdlib_version"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:$rootProject.kotlin_stdlib_version"
+
+    // Fabric JUnit Loader see: https://docs.fabricmc.net/develop/automatic-testing#setting-up-fabric-loader-junit (tests only)
+    testImplementation "net.fabricmc:fabric-loader-junit:$rootProject.fabric_loader_version"
+}
+
+test {
+	useJUnitPlatform()
 }

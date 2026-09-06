@@ -8,8 +8,12 @@ architectury {
     minecraft = project.minecraft_version
 }
 
+ext {
+    generatedResources = file("common/src/generated/resources")
+}
+
 allprojects {
-    group = rootProject.maven_group
+    group = rootProject.group_id
     version = rootProject.mod_version
 }
 
@@ -23,7 +27,13 @@ subprojects {
         archivesName = "$rootProject.mod_id-$project.name-$rootProject.minecraft_version"
     }
 
+    loom {
+        silentMojangMappingsLicense()
+    }
+
     repositories {
+        mavenCentral()
+        
         // Add repositories to retrieve artifacts from in here.
         // You should only use this when depending on other mods because
         // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
@@ -85,28 +95,5 @@ subprojects {
             // The repositories here will be used for publishing your artifact, not for
             // retrieving dependencies.
         }
-    }
-
-    // Strips debug code
-    task jcut {
-        doLast {
-            def args
-
-            if(System.getProperty("os.name").toLowerCase().contains("win")) {
-                args = ['cmd', '/c']
-            } else {
-                args = ['bash', '-c']
-            }
-
-            project.exec {
-                workingDir = file("$buildDir")
-                // environment 'CLASSPATH', configurations.compileClasspath.asPath
-                commandLine args << 'jcut' << '-v' << '-p' << "classes/java/main" << '-m' << 'com.gitlab.srcmc.rctapi.api.ai.utils.Debug#log'
-            }
-        }
-    }
-
-    if(project.hasProperty('release')) {
-        compileJava.finalizedBy jcut
     }
 }

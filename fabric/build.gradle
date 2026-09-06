@@ -30,28 +30,69 @@ dependencies {
 
     // Fabric API. This is technically optional, but you probably want it anyway.
     modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
+    modRuntimeOnly "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
 
     // Architectury API. This is optional, and you can comment it out if you don't need it.
     modImplementation "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
+    modRuntimeOnly "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
 
+    // Cobblemon
     modImplementation "com.cobblemon:fabric:$rootProject.cobblemon_version"
+    modRuntimeOnly "com.cobblemon:fabric:$rootProject.cobblemon_version"
 
     implementation "org.jetbrains.kotlin:kotlin-reflect:2.2.20"
-
+    
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 
-    // rctmod
+    // Radical Cobblemon Trainers (tests only)
     modRuntimeOnly "curse.maven:rctmod-1009534:$rootProject.rctmod_fabric_version"
 
-    // tbcs
-    modRuntimeOnly "curse.maven:tbcs-1172731:$rootProject.tbcs_fabric_version"
+    // Trainer Battle Commands (tests only)
+    modRuntimeOnly "curse.maven:tbcs-1172731:${tbcs_fabric_version}"
 
-    // carpet
+    // Carpet (tests only)
     modRuntimeOnly "curse.maven:carpet-349239:$rootProject.carpet_fabric_version"
 
-    // fcap
+    // Forge Conig API Port (tests only)
     modRuntimeOnly "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:$rootProject.fcap_fabric_version"
+
+    // Mod Menu (tests only)
+    modRuntimeOnly "curse.maven:modmenu-308702:${modmenu_version}"
+
+    // MaLiLib + LiteMatica (tests only)
+    modRuntimeOnly "curse.maven:malilib-303119:${malilib_version}"
+    modRuntimeOnly "curse.maven:litematica-308892:${litematica_version}"
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+        clearRunDirectory = false // Default is true
+        username = "Dev" // Default is Player0
+		modId = "$rootProject.mod_id"
+		enableGameTests = true // Default is true
+		enableClientGameTests = true // Default is true
+		eula = true // By setting this to true, you agree to the Minecraft EULA.
+	}
+}
+
+processGametestResources {
+    from project(":fabric").sourceSets.gametest.resources
+    
+    filesMatching(['**/*.mods.toml', 'pack.mcmeta', 'fabric.mod.json', '*.mixins.json']) {
+        expand project.properties
+    }
+}
+
+sourceSets {
+    main {
+        // resources.srcDir generatedResources
+        resources {
+            srcDirs generatedResources
+            exclude '.cache'
+        }
+    }
 }
 
 tasks.named('runClient') {
