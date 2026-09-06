@@ -1,6 +1,10 @@
 # Changelog
 
-As of version `0.15.0-beta`, RCTApi may only be redistributed under the terms of the [MCOML License](https://gitlab.com/srcmc/rct/api/-/raw/1.21.1/LICENSE.txt?ref_type=heads).
+## [0.16.0-beta] - 2026-09-06
+
+**Changed:**
+
+- *#131* Min required Cobblemon version to `1.8`
 
 ## [0.15.2-beta] - 2026-04-19
 

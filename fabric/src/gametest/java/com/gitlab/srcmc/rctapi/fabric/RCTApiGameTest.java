@@ -6,8 +6,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 
-import com.gitlab.srcmc.rctapi.ModCommon;
-
 public class RCTApiGameTest {
 	@GameTest(template = "rctapi:platform")
 	public void platform(GameTestHelper context) {

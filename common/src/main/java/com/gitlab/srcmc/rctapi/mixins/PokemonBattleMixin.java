@@ -45,8 +45,6 @@ import com.gitlab.srcmc.rctapi.api.battle.BattleState;
 import com.google.common.collect.Streams;
 
 import kotlin.Pair;
-import kotlin.Unit;
-import kotlin.jvm.functions.Function0;
 
 @Mixin(value = PokemonBattle.class, priority = 7777)
 public abstract class PokemonBattleMixin {
@@ -70,9 +68,6 @@ public abstract class PokemonBattleMixin {
 
     @Shadow(remap = false)
     public abstract ConcurrentLinkedDeque<BattleDispatch> getDispatches();
-
-    @Shadow(remap = false)
-    public abstract List<Function0<Unit>> getAfterDispatches();
 
     @Shadow(remap = false)
     public abstract void checkForInputDispatch();

@@ -123,4 +123,5 @@ fabric/bin/
 neoforge/bin/
 tmp/**/*
 logs/**/*
+.vscode/**/*
 .env

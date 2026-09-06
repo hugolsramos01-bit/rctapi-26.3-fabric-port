@@ -78,8 +78,8 @@ public abstract class BattleActorMixin {
     // Dispatches the update of 'mustChoose = true' for ai battle actors
     // instead of setting it immediately. This avoids possible softlocks
     // in the upkeep phase of multi-battles.
-    @Inject(method = "upkeep", at = @At("TAIL"), remap = false)
-    private void injectUpkeep(CallbackInfo ci) {
+    @Inject(method = "postUpdate", at = @At("TAIL"), remap = false)
+    private void inject$postUpdate(CallbackInfo ci) {
         if(BattleState.findFirst(this.getBattle()) != null) {
             if(this.self instanceof AIBattleActor) {
                 this.setMustChoose(false);

@@ -1,4 +1,4 @@
-package com.gitlab.srcmc.rctapi.fabric;
+package com.gitlab.srcmc.rctapi.fabric.client;
 
 import com.gitlab.srcmc.rctapi.ModCommon;
 

@@ -45,24 +45,24 @@ dependencies {
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 
-    // Radical Cobblemon Trainers (tests only)
-    modRuntimeOnly "curse.maven:rctmod-1009534:$rootProject.rctmod_fabric_version"
+    // // Radical Cobblemon Trainers (tests only)
+    // modRuntimeOnly "curse.maven:rctmod-1009534:$rootProject.rctmod_fabric_version"
 
-    // Trainer Battle Commands (tests only)
-    modRuntimeOnly "curse.maven:tbcs-1172731:${tbcs_fabric_version}"
+    // // Trainer Battle Commands (tests only)
+    // modRuntimeOnly "curse.maven:tbcs-1172731:${tbcs_fabric_version}"
 
-    // Carpet (tests only)
-    modRuntimeOnly "curse.maven:carpet-349239:$rootProject.carpet_fabric_version"
+    // // Carpet (tests only)
+    // modRuntimeOnly "curse.maven:carpet-349239:$rootProject.carpet_fabric_version"
 
-    // Forge Conig API Port (tests only)
-    modRuntimeOnly "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:$rootProject.fcap_fabric_version"
+    // // Forge Conig API Port (tests only)
+    // modRuntimeOnly "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:$rootProject.fcap_fabric_version"
 
-    // Mod Menu (tests only)
-    modRuntimeOnly "curse.maven:modmenu-308702:${modmenu_version}"
+    // // Mod Menu (tests only)
+    // modRuntimeOnly "curse.maven:modmenu-308702:${modmenu_version}"
 
-    // MaLiLib + LiteMatica (tests only)
-    modRuntimeOnly "curse.maven:malilib-303119:${malilib_version}"
-    modRuntimeOnly "curse.maven:litematica-308892:${litematica_version}"
+    // // MaLiLib + LiteMatica (tests only)
+    // modRuntimeOnly "curse.maven:malilib-303119:${malilib_version}"
+    // modRuntimeOnly "curse.maven:litematica-308892:${litematica_version}"
 }
 
 fabricApi {
