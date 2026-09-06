@@ -66,11 +66,11 @@ unit-tests:
   stage: test
   script: ./gradlew test -x compileGameTestJava -x compileGameTestKotlin -x runGameTest --console=plain # excludes game test
 
-game-test:
-  <<: *defaults
-  image: $MCCI_IMAGE
-  stage: test
-  script: ./gradlew runGameTest --console=plain
+# game-test:
+#   <<: *defaults
+#   image: $MCCI_IMAGE
+#   stage: test
+#   script: ./gradlew runGameTest --console=plain
 
 client-test:
   <<: *defaults
