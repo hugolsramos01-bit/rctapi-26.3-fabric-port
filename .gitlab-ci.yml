@@ -80,7 +80,7 @@ unit-tests:
   stage: test
   script: ./gradlew test -x compileGameTestJava -x compileGameTestKotlin -x runGameTest # excludes game test
 
-# game-test:
+# game-tests:
 #   <<: *defaults-cached
 #   stage: test
 #   script: ./gradlew runGameTest
@@ -147,9 +147,9 @@ release-version:
   rules:
     - if: *release_branch_fabric
 
-publish-modrinth-common:
-  <<: *publish-common
-  script: publish-modrinth common
+# publish-modrinth-common:
+#   <<: *publish-common
+#   script: publish-modrinth common
 
 publish-modrinth-neoforge:
   <<: *publish-neoforge
