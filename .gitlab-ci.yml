@@ -4,7 +4,8 @@ stages:
   - metadata
   - build
   - release
-  - publish
+  - publish-api
+  - publish-mod
 
 variables:
   MCCI_IMAGE: registry.gitlab.com/srcmc/templates/mcci:1.2
@@ -128,22 +129,23 @@ release-version:
   rules:
     - if: *release_branch
 
-.publish: &publish
-  <<: *defaults
-  stage: publish
-
 .publish-common: &publish-common
-  <<: *publish
+  <<: *defaults
+  stage: publish-api
   rules:
     - if: *release_branch_common
 
+.publish-mod: &publish-mod
+  <<: *defaults
+  stage: publish-mod
+
 .publish-neoforge: &publish-neoforge
-  <<: *publish
+  <<: *publish-mod
   rules:
     - if: *release_branch_neoforge
 
 .publish-fabric: &publish-fabric
-  <<: *publish
+  <<: *publish-mod
   rules:
     - if: *release_branch_fabric
 
@@ -154,16 +156,10 @@ release-version:
 publish-modrinth-neoforge:
   <<: *publish-neoforge
   script: publish-modrinth neoforge
-  needs:
-    - job: publish-modrinth-common
-      optional: true
 
 publish-modrinth-fabric:
   <<: *publish-fabric
   script: publish-modrinth fabric
-  needs:
-    - job: publish-modrinth-common
-      optional: true
 
 publish-curseforge-common:
   <<: *publish-common
@@ -172,16 +168,10 @@ publish-curseforge-common:
 publish-curseforge-neoforge:
   <<: *publish-neoforge
   script: publish-curseforge neoforge
-  needs:
-    - job: publish-curseforge-common
-      optional: true
 
 publish-curseforge-fabric:
   <<: *publish-fabric
   script: publish-curseforge fabric
-  needs:
-    - job: publish-curseforge-common
-      optional: true
 
 workflow:
   rules: # Pipeline runs for commits on release-candidate or release-branches only.
