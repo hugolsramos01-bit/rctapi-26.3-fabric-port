@@ -104,6 +104,8 @@ build:
       - ./**/build/libs/*-sources.jar
   stage: build
   script: build-release
+  rules:
+    - if: *release_branch
 
 release-version:
   <<: *defaults
