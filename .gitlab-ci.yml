@@ -33,7 +33,11 @@ variables:
 .defaults-cached: &defaults-cached
   <<: *defaults
   cache:
-    key: $CI_COMMIT_SHA
+    key:
+      files:
+        - "**/gradle.properties"
+        - "**/build.gradle"
+      prefix: gradle-$CI_COMMIT_REF_SLUG
     policy: pull
     paths:
       - .gradle/
@@ -52,7 +56,11 @@ refresh-dependencies:
   <<: *defaults
   stage: prepare
   cache:
-    key: $CI_COMMIT_SHA
+    key:
+      files:
+        - "**/gradle.properties"
+        - "**/build.gradle"
+      prefix: gradle-$CI_COMMIT_REF_SLUG
     policy: push
     paths:
       - .gradle/
