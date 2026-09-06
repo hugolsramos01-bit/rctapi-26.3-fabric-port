@@ -68,6 +68,12 @@ refresh-dependencies:
       - fabric/.gradle/
       - neoforge/.gradle/
   script: ./gradlew --refresh-dependencies
+  rules:
+    - when: never
+    - changes:
+        - "**/gradle.properties"
+        - "**/build.gradle"
+        - "**/settings.gradle"
 
 unit-tests:
   <<: *defaults-cached
