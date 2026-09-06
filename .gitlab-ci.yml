@@ -37,7 +37,7 @@ variables:
       files:
         - "**/gradle.properties"
         - "**/build.gradle"
-      prefix: gradle-$CI_COMMIT_REF_SLUG
+      prefix: gradle
     policy: pull
     paths:
       - .gradle/
@@ -60,7 +60,7 @@ refresh-dependencies:
       files:
         - "**/gradle.properties"
         - "**/build.gradle"
-      prefix: gradle-$CI_COMMIT_REF_SLUG
+      prefix: gradle
     policy: pull-push
     paths:
       - .gradle/
