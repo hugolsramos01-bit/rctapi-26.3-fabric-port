@@ -61,7 +61,7 @@ refresh-dependencies:
         - "**/gradle.properties"
         - "**/build.gradle"
       prefix: gradle-$CI_COMMIT_REF_SLUG
-    policy: push
+    policy: pull-push
     paths:
       - .gradle/
       - common/.gradle/
