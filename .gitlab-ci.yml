@@ -74,10 +74,10 @@ unit-tests:
   stage: test
   script: ./gradlew test -x compileGameTestJava -x compileGameTestKotlin -x runGameTest # excludes game test
 
-# game-test:
-#   <<: *defaults-cached
-#   stage: test
-#   script: ./gradlew runGameTest
+game-test:
+  <<: *defaults-cached
+  stage: test
+  script: ./gradlew runGameTest
 
 client-test:
   <<: *defaults-cached
