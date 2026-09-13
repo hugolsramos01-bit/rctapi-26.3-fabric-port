@@ -292,7 +292,7 @@ public class ResponseBuilder {
             this.scriptedChoices = new ArrayList<>();
             this.battleScript.proceed();
         } else if(this.battleScript.hasAction()) {
-            Debug.log(Debug.AI_CHOICES, " -> %s has failed to perform scripted action (%s), aborting battle script", this.pkmn.getActor().getName().getString(), this.battleScript.getAction().type().key());
+            Debug.log(Debug.AI_CHOICES, " -> %s has failed to perform scripted action (%s), aborting battle script", this.pkmn.getActor().getName().getString(), this.battleScript.getAction());
             this.battleScript.abort();
         }
 

@@ -209,8 +209,8 @@ public class RCTBattleAI implements BattleAI {
 
             var builder = ResponseBuilder
                 .create(pkmn, moveset, forceSwitch)
+                .battleScript(battleState.getBattleScript(this.battleScript))
                 .margin(this.rng.nextDouble(this.maxSelectMargin))
-                .battleScript(this.battleScript)
                 .random(this.rng);
 
             if(canUseMove(pkmn, moveset)) {

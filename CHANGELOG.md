@@ -9,11 +9,11 @@
 **Changed:**
 
 - *#132* Added very basic scripting support to `rct` battle AI. The configuration now has a new property, `battleScript`, a list of actions to perform in the provided order:
-  - Available actions are: `move:<moveId>`, `switch:<position>` and `item:<itemId>`
+  - Available actions are: `move:<moveId>` (showdown move id, e.g. `tackle`), `switch:<position>` (`0` - `5`) and `item:<itemId>` (showdown item name, e.g. `potion` or `x_attack`)
   - If the `<type>:` prefix is ommitted a `<moveId>` is assumed
   - Targets are chosen based of the default AI evaluation
   - The AI will fallback to its usual behaviour if a scripted action was not possible (e.g. a pokemon does not have the selected move) or all scripted actions have been performed
-  - There is no validation if an action succeeded
+  - There is no validation if an action succeeded (e.g. it is not possible to distinguish if a move hit or not)
 
 ## [0.16.0-beta] - 2026-09-06
 

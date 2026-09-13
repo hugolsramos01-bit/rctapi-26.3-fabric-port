@@ -189,8 +189,13 @@ public final class BattleStates {
     public static class BattleState {
         private Map<BattlePokemon, PokemonState> pokemonStates = new HashMap<>();
         private Map<BattleActor, ActorState> actorStates = new HashMap<>();
+        private BattleScript battleScript;
 
         private BattleState() {
+        }
+
+        public BattleScript getBattleScript(BattleScript origin) {
+            return this.battleScript != null ? this.battleScript : (this.battleScript = origin.start());
         }
 
         public PokemonState getPokemonState(BattlePokemon pkmn) {

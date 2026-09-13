@@ -28,7 +28,10 @@ package com.gitlab.srcmc.rctapi.api.ai.utils;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.function.Function;
+import java.util.stream.Stream;
+
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
@@ -37,12 +40,23 @@ import com.google.gson.JsonParseException;
 public class BattleScript extends ArrayList<BattleScript.Action> {
     private int index;
 
+    public BattleScript() {
+    }
+
+    protected BattleScript(Collection<BattleScript.Action> source) {
+        super(source);
+    }
+
     public Action getAction() {
         return this.get(this.index);
     }
 
     public boolean hasAction() {
         return this.index < this.size();
+    }
+
+    public BattleScript start() {
+        return new BattleScript(this);
     }
 
     public void proceed() {
@@ -61,6 +75,11 @@ public class BattleScript extends ArrayList<BattleScript.Action> {
         @Override
         public ActionType type() {
             return ActionType.MOVE;
+        }
+
+        @Override
+        public String toString() {
+            return String.format("%s:%s", this.type().key(), this.moveId());
         }
     }
 
@@ -83,6 +102,11 @@ public class BattleScript extends ArrayList<BattleScript.Action> {
         public ActionType type() {
             return ActionType.SWITCH;
         }
+
+        @Override
+        public String toString() {
+            return String.format("%s:%d", this.type().key(), this.position());
+        }
     }
 
     public static class ItemAction implements Action {
@@ -104,6 +128,11 @@ public class BattleScript extends ArrayList<BattleScript.Action> {
         public ActionType type() {
             return ActionType.ITEM;
         }
+
+        @Override
+        public String toString() {
+            return String.format("%s:%s", this.type().key(), this.itemId());
+        }
     }
 
     private static Action parseAction(String s) throws JsonParseException {
@@ -119,7 +148,7 @@ public class BattleScript extends ArrayList<BattleScript.Action> {
                 }
             }
 
-            throw new JsonParseException(String.format("No such action type '%s'", key));
+            throw new JsonParseException(String.format("No such action type '%s'. Use one of: %s", key, Stream.of(ActionType.values()).map(ActionType::key).reduce((a, b) -> a + ", " + b).orElse("<no types defined>")));
         } else {
             return new MoveAction(s);
         }
