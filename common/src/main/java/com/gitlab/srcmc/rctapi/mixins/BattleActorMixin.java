@@ -75,21 +75,22 @@ public abstract class BattleActorMixin {
         this.self = (BattleActor)(Object)this;
     }
 
+    // DEPRECATED since Cobblemon 1.8: Apparently fixed (-> (new) cause of softlock when both sides fainted)
     // Dispatches the update of 'mustChoose = true' for ai battle actors
     // instead of setting it immediately. This avoids possible softlocks
     // in the upkeep phase of multi-battles.
-    @Inject(method = "postUpdate", at = @At("TAIL"), remap = false)
-    private void inject$postUpdate(CallbackInfo ci) {
-        if(BattleState.findFirst(this.getBattle()) != null) {
-            if(this.self instanceof AIBattleActor) {
-                this.setMustChoose(false);
-                this.getBattle().dispatchGo(() -> {
-                    this.setMustChoose(true);
-                    return Unit.INSTANCE;
-                });
-            }
-        }
-    }
+    // @Inject(method = "postUpdate", at = @At("TAIL"), remap = false)
+    // private void inject$postUpdate(CallbackInfo ci) {
+    //     if(BattleState.findFirst(this.getBattle()) != null) {
+    //         if(this.self instanceof AIBattleActor) {
+    //             this.setMustChoose(false);
+    //             this.getBattle().dispatchGo(() -> {
+    //                 this.setMustChoose(true);
+    //                 return Unit.INSTANCE;
+    //             });
+    //         }
+    //     }
+    // }
 
     // Updates active pokemon turn state.
     @Inject(method = "turn", at = @At("HEAD"), remap = false)
