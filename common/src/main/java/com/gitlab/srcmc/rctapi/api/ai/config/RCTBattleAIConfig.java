@@ -26,8 +26,11 @@
  */
 package com.gitlab.srcmc.rctapi.api.ai.config;
 
+import org.jetbrains.annotations.NotNull;
+
 import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.ai.RCTBattleAI;
+import com.gitlab.srcmc.rctapi.api.ai.utils.BattleScript;
 import com.gitlab.srcmc.rctapi.api.util.JTO;
 
 public record RCTBattleAIConfig(
@@ -35,16 +38,18 @@ public record RCTBattleAIConfig(
     Double statusMoveBias,
     Double switchBias,
     Double itemBias,
-    Double maxSelectMargin)
+    Double maxSelectMargin,
+    BattleScript battleScript)
 {
     private static final double DEFAULT_MOVE_BIAS = 1.0;
     private static final double DEFAULT_STATUS_MOVE_BIAS = 0.85;
     private static final double DEFAULT_SWITCH_BIAS = 0.5;
     private static final double DEFAULT_ITEM_BIAS = 0.85;
     private static final double DEFAULT_MAX_SELECT_MARGIN = 0.25;
+    private static final BattleScript DEFAULT_BATTLE_SCRIPT = new BattleScript();
 
     public RCTBattleAIConfig() {
-        this(DEFAULT_MOVE_BIAS, DEFAULT_STATUS_MOVE_BIAS, DEFAULT_SWITCH_BIAS, DEFAULT_ITEM_BIAS, DEFAULT_MAX_SELECT_MARGIN);
+        this(DEFAULT_MOVE_BIAS, DEFAULT_STATUS_MOVE_BIAS, DEFAULT_SWITCH_BIAS, DEFAULT_ITEM_BIAS, DEFAULT_MAX_SELECT_MARGIN, DEFAULT_BATTLE_SCRIPT);
     }
 
     public RCTBattleAIConfig {
@@ -53,6 +58,7 @@ public record RCTBattleAIConfig(
         if(switchBias == null) switchBias =  DEFAULT_SWITCH_BIAS;
         if(itemBias == null) itemBias =  DEFAULT_ITEM_BIAS;
         if(maxSelectMargin == null) maxSelectMargin =  DEFAULT_MAX_SELECT_MARGIN;
+        if(battleScript == null) battleScript = DEFAULT_BATTLE_SCRIPT;
     }
 
     /**
@@ -69,6 +75,7 @@ public record RCTBattleAIConfig(
         private double switchBias = DEFAULT_SWITCH_BIAS;
         private double itemBias = DEFAULT_ITEM_BIAS;
         private double maxSelectMargin = DEFAULT_MAX_SELECT_MARGIN;
+        private BattleScript battleScript = DEFAULT_BATTLE_SCRIPT;
 
         public RCTBattleAIConfig.Builder withMoveBias(double moveBias) {
             this.moveBias = moveBias;
@@ -95,6 +102,11 @@ public record RCTBattleAIConfig(
 
             return this;
         }
+        public RCTBattleAIConfig.Builder withBattleScript(@NotNull BattleScript battleScript) {
+            this.battleScript = battleScript;
+
+            return this;
+        }
 
         public RCTBattleAIConfig build() {
             return new RCTBattleAIConfig(
@@ -102,7 +114,8 @@ public record RCTBattleAIConfig(
                     this.statusMoveBias,
                     this.switchBias,
                     this.itemBias,
-                    this.maxSelectMargin
+                    this.maxSelectMargin,
+                    this.battleScript
             );
         }
     }

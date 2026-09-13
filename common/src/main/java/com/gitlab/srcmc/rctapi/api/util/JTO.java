@@ -58,7 +58,7 @@ import com.google.gson.JsonParser;
 public class JTO<T> implements Serializable {
     private static final long serialVersionUID = 0L;
     private static final Map<TypeToken<?>, Map<String, Parser<?>>> PARSERS = new HashMap<>();
-    private static final Gson GSON = new Gson();
+    private static final Gson GSON = GsonUtil.gsonBuilder().create();
 
     private String type;
     private JsonObject data;

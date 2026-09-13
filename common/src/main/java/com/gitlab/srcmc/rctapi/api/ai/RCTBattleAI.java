@@ -39,6 +39,7 @@ import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.RCTApi;
 import com.gitlab.srcmc.rctapi.api.ai.config.RCTBattleAIConfig;
 import com.gitlab.srcmc.rctapi.api.ai.utils.BattleEffects;
+import com.gitlab.srcmc.rctapi.api.ai.utils.BattleScript;
 import com.gitlab.srcmc.rctapi.api.ai.utils.BattleStates;
 import com.gitlab.srcmc.rctapi.api.ai.utils.Debug;
 import com.gitlab.srcmc.rctapi.api.ai.utils.MoveType;
@@ -60,6 +61,7 @@ public class RCTBattleAI implements BattleAI {
     private double switchBias;
     private double itemBias;
     private double maxSelectMargin;
+    private BattleScript battleScript;
     private Random rng = new Random();
 
     public RCTBattleAI() {
@@ -72,6 +74,7 @@ public class RCTBattleAI implements BattleAI {
         this.switchBias = config.switchBias();
         this.itemBias = config.itemBias();
         this.maxSelectMargin = config.maxSelectMargin();
+        this.battleScript = config.battleScript();
     }
 
     @Override
@@ -207,6 +210,7 @@ public class RCTBattleAI implements BattleAI {
             var builder = ResponseBuilder
                 .create(pkmn, moveset, forceSwitch)
                 .margin(this.rng.nextDouble(this.maxSelectMargin))
+                .battleScript(this.battleScript)
                 .random(this.rng);
 
             if(canUseMove(pkmn, moveset)) {
@@ -379,7 +383,7 @@ public class RCTBattleAI implements BattleAI {
         var oppCount = new int[]{0};
 
         to.getActor().getSide().getOppositeSide().getActivePokemon().stream().filter(ActiveBattlePokemon::hasPokemon).forEach(pkmn -> {
-            // type effectiveness 'from' vs opponent and oppend vs 'from'
+            // type effectiveness 'from' vs opponent and opponent vs 'from'
             var effFromOpp = from.hasPokemon() ? Math.min(1.0, TypeChart.getAverageEffectiveness(from.getBattlePokemon(), pkmn.getBattlePokemon()) / MAX_TYPE_EFFECTIVENESS) : 0.0;
             var effOppFrom = from.hasPokemon() ? Math.min(1.0, TypeChart.getAverageEffectiveness(pkmn.getBattlePokemon(), from.getBattlePokemon()) / MAX_TYPE_EFFECTIVENESS) : 0.0;
 

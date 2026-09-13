@@ -72,6 +72,9 @@ public class ResponseBuilder {
     private double margin;
     private ShowdownActionResponse response;
 
+    private BattleScript battleScript = new BattleScript();
+    private List<Choice<ShowdownActionResponse>> scriptedChoices = new ArrayList<>();
+
     public static ResponseBuilder create(ActiveBattlePokemon pkmn, ShowdownMoveset moveset, boolean forceSwitch) {
         var builder = new ResponseBuilder();
         var request = pkmn.getActor().getRequest();
@@ -156,17 +159,29 @@ public class ResponseBuilder {
 
         consumer.apply(this.switchCandidates.get()).forEach(choice -> {
             var response = new SwitchActionResponse(choice.value.getUuid());
+            var candidate = new Choice<ShowdownActionResponse>(choice.name, response, choice.weight, () -> {
+                // actorSt.setWillBeSwitchedIn(choice.value);
+                choice.value.setWillBeSwitchedIn(true);
 
-            this.choices.add(new Choice<>(
-                choice.name, response, choice.weight, () -> {
-                    // actorSt.setWillBeSwitchedIn(choice.value);
-                    choice.value.setWillBeSwitchedIn(true);
+                if(this.pkmn.hasPokemon()) {
+                    // actorSt.setWillBeSwitchedIn(this.pkmn.getBattlePokemon(), false);
+                    this.pkmn.getBattlePokemon().setWillBeSwitchedIn(false);
+                }
+            });
 
-                    if(this.pkmn.hasPokemon()) {
-                        // actorSt.setWillBeSwitchedIn(this.pkmn.getBattlePokemon(), false);
-                        this.pkmn.getBattlePokemon().setWillBeSwitchedIn(false);
+            if(this.battleScript.hasAction()) {
+                var action = this.battleScript.getAction();
+                
+                if(action.type() == BattleScript.ActionType.SWITCH) {
+                    var scriptedSwitch = (BattleScript.SwitchAction)action;
+
+                    if(choice.value.actor.getPokemonList().indexOf(choice.value) == scriptedSwitch.position()) {
+                        this.scriptedChoices.add(candidate);
                     }
-                }));
+                }
+            }
+
+            this.choices.add(candidate);
         });
         
         return this;
@@ -176,13 +191,25 @@ public class ResponseBuilder {
         if(this.pkmn.getActor() instanceof TrainerEntityBattleActor actor) {
             consumer.apply(this.itemCandidates.get()).forEach(choice -> {
                 var response = new ForcePassActionResponse();
+                var candidate = new Choice<ShowdownActionResponse>(choice.name, response, choice.weight, () -> {
+                    var item = choice.value.first;
+                    var pkmn = choice.value.second;
+                    this.pkmn.getActor().forceChoose(new BagItemActionResponse(actor.getBag().use(item), pkmn, pkmn.getUuid().toString()));
+                }, true);
 
-                this.choices.add(new Choice<>(choice.name,
-                    response, choice.weight, () -> {
-                        var item = choice.value.first;
-                        var pkmn = choice.value.second;
-                        this.pkmn.getActor().forceChoose(new BagItemActionResponse(actor.getBag().use(item), pkmn, pkmn.getUuid().toString()));
-                    }, true));
+                if(this.battleScript.hasAction()) {
+                    var action = this.battleScript.getAction();
+                    
+                    if(action.type() == BattleScript.ActionType.ITEM) {
+                        var scriptedItem = (BattleScript.ItemAction)action;
+
+                        if(choice.value.first.getItemName().equals(scriptedItem.itemId())) {
+                            this.scriptedChoices.add(candidate);
+                        }
+                    }
+                }
+
+                this.choices.add(candidate);
             });
         }
 
@@ -218,34 +245,56 @@ public class ResponseBuilder {
             var max = Gimmick.DYNAMAX.getId().equals(gimmickId);
             var status = moveInstance == null ? false : Moves.getByName(move.id).getDamageCategory().equals(DamageCategories.INSTANCE.getSTATUS());
             var response = new MoveActionResponse(move.id, ((!max || !status) && target != null) ? target.getPNX() : null, gimmickId);
-
-            this.choices.add(new Choice<>(choice.name,
-                response, choice.weight, () -> {
-                    if(this.pkmn.hasPokemon() && gimmickId != null) {
-                        if(Gimmick.DYNAMAX.getId().equals(gimmickId)) {
-                            if(!dynamaxed) {
-                                battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.DYNAMAX);
-                            }
-                        } else if(Gimmick.MEGA_EVOLUTION.getId().equals(gimmickId)) {
-                            battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.MEGA);
-                        } else if(Gimmick.TERASTALLIZATION.getId().equals(gimmickId)) {
-                            battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.TERA);
-                        } else if(Gimmick.Z_POWER.getId().equals(gimmickId) || Gimmick.ULTRA_BURST.getId().equals(gimmickId)) {
-                            battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.ZMOVE);
+            var candidate = new Choice<ShowdownActionResponse>(choice.name, response, choice.weight, () -> {
+                if(this.pkmn.hasPokemon() && gimmickId != null) {
+                    if(Gimmick.DYNAMAX.getId().equals(gimmickId)) {
+                        if(!dynamaxed) {
+                            battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.DYNAMAX);
                         }
-                        
-                        actorSt.addGimmick(gimmickId);
+                    } else if(Gimmick.MEGA_EVOLUTION.getId().equals(gimmickId)) {
+                        battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.MEGA);
+                    } else if(Gimmick.TERASTALLIZATION.getId().equals(gimmickId)) {
+                        battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.TERA);
+                    } else if(Gimmick.Z_POWER.getId().equals(gimmickId) || Gimmick.ULTRA_BURST.getId().equals(gimmickId)) {
+                        battleState.getPokemonState(this.pkmn.getBattlePokemon()).add(Custom.ZMOVE);
                     }
-                })); // TODO: getSideState()?
+                    
+                    actorSt.addGimmick(gimmickId);
+                }
+            });
+
+            if(this.battleScript.hasAction()) {
+                var action = this.battleScript.getAction();
+                
+                if(action.type() == BattleScript.ActionType.MOVE) {
+                    var scriptedMove = (BattleScript.MoveAction)action;
+
+                    if(move.id.equals(scriptedMove.moveId())) {
+                        this.scriptedChoices.add(candidate);
+                    }
+                }
+            }
+
+            this.choices.add(candidate); // TODO: getSideState()?
         });
 
         return this;
     }
 
     public ShowdownActionResponse response(Consumer<ShowdownActionResponse> consumer) {
-        Debug.log(Debug.AI_CHOICES, "[CHOICES OF %s]:%s",
+        Debug.log(Debug.AI_CHOICES, "[CHOICES OF %s]: forceMove: %b, forceSwitch: %b, mustChoose: %b",
             this.pkmn.isAlive() ? this.pkmn.getBattlePokemon().getName().getString() : "<dead>",
-            ", forceMove: " + this.forceMove + ", forceSwitch: " + this.forceSwitch + ", mustChoose: " + this.mustChoose);
+            this.forceMove, this.forceSwitch, this.mustChoose);
+
+        if(this.scriptedChoices.size() > 0) {
+            Debug.log(Debug.AI_CHOICES, " -> Limited to scripted actions (total: %d)", this.scriptedChoices.size());
+            this.choices = this.scriptedChoices;
+            this.scriptedChoices = new ArrayList<>();
+            this.battleScript.proceed();
+        } else if(this.battleScript.hasAction()) {
+            Debug.log(Debug.AI_CHOICES, " -> %s has failed to perform scripted action (%s), aborting battle script", this.pkmn.getActor().getName().getString(), this.battleScript.getAction().type().key());
+            this.battleScript.abort();
+        }
 
         Debug.log(Debug.AI_CHOICES, () -> this.choices
             .stream().sorted()
@@ -272,6 +321,11 @@ public class ResponseBuilder {
         return this.response(r -> Debug.log(Debug.AI_CHOICES, "=> RESPONSE: " + r.toString() + ", " + r.toShowdownString(this.pkmn, this.moveset)));
     }
 
+    public ResponseBuilder battleScript(BattleScript battleScript) {
+        this.battleScript = battleScript;
+        return this;
+    }
+    
     public ResponseBuilder margin(double margin) {
         this.margin = margin;
         return this;

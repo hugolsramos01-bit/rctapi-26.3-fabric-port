@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.16.1-beta] - 2026-09-13
+
+**Added:**
+
+- *#133* `GsonUtil`: Static helpers to create preconfigured *GSON* instances
+
+**Changed:**
+
+- *#132* Added very basic scripting support to `rct` battle AI. The configuration now has a new property, `battleScript`, a list of actions to perform in the provided order:
+  - Available actions are: `move:<moveId>`, `switch:<position>` and `item:<itemId>`
+  - If the `<type>:` prefix is ommitted a `<moveId>` is assumed
+  - Targets are chosen based of the default AI evaluation
+  - The AI will fallback to its usual behaviour if a scripted action was not possible (e.g. a pokemon does not have the selected move) or all scripted actions have been performed
+  - There is no validation if an action succeeded
+
 ## [0.16.0-beta] - 2026-09-06
 
 **Changed:**

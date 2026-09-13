@@ -32,8 +32,8 @@ import java.util.stream.Stream;
 
 import com.gitlab.srcmc.rctapi.api.battle.BattleManager;
 import com.gitlab.srcmc.rctapi.api.events.EventContext;
-import com.gitlab.srcmc.rctapi.api.models.HeldItemsModel;
 import com.gitlab.srcmc.rctapi.api.trainer.TrainerRegistry;
+import com.gitlab.srcmc.rctapi.api.util.GsonUtil;
 import com.gitlab.srcmc.rctapi.api.util.Text;
 import com.google.gson.GsonBuilder;
 
@@ -53,14 +53,14 @@ public class RCTApi {
     }
 
     /**
-     * Constructs a new {@link GsonBuilder} that is preconfigred with type adapters for
+     * Constructs a new {@link GsonBuilder} that is preconfigured with type adapters for
      * classes provided by this api.
      * 
      * @return Configured {@link GsonBuilder}
      * @see Text.Deserializer
      */
     public GsonBuilder gsonBuilder() {
-        return this.configureGsonBuilder(new GsonBuilder());
+        return GsonUtil.configureGsonBuilder(new GsonBuilder());
     }
 
     /**
@@ -72,9 +72,7 @@ public class RCTApi {
      * @see Text.Deserializer
      */
     public GsonBuilder configureGsonBuilder(GsonBuilder builder) {
-        return builder
-            .registerTypeAdapter(Text.class, new Text.Deserializer())
-            .registerTypeAdapter(HeldItemsModel.class, new HeldItemsModel.Deserializer());
+        return GsonUtil.configureGsonBuilder(builder);
     }
 
     /**
