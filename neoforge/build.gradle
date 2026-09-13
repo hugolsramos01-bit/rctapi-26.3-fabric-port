@@ -62,11 +62,11 @@ dependencies {
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')
 
-    // // Radical Cobblemon Trainers (tests only)
-    // modRuntimeOnly "curse.maven:rctmod-1009534:$rootProject.rctmod_neoforge_version"
+    // Radical Cobblemon Trainers (tests only)
+    modRuntimeOnly "curse.maven:rctmod-1009534:$rootProject.rctmod_neoforge_version"
 
-    // // Trainer Battle Commands (tests only)
-    // modRuntimeOnly "curse.maven:tbcs-1172731:$rootProject.tbcs_neoforge_version"
+    // Trainer Battle Commands (tests only)
+    modRuntimeOnly "curse.maven:tbcs-1172731:$rootProject.tbcs_neoforge_version"
 }
 
 tasks.named('runClient') {
