@@ -50,6 +50,11 @@ public final class BattleStates {
         private final Set<BattlePokemon> switchChoices = new HashSet<>();
         private final Set<String> gimmicks = new HashSet<>();
         private final Map<Integer, List<ShowdownMoveset>> movesets = new HashMap<>();
+        private BattleScript battleScript;
+
+        public BattleScript getBattleScript(BattleScript origin) {
+            return this.battleScript != null ? this.battleScript : (this.battleScript = origin.start());
+        }
 
         public void addGimmick(String showdownId) {
             this.gimmicks.add(showdownId);
@@ -189,13 +194,8 @@ public final class BattleStates {
     public static class BattleState {
         private Map<BattlePokemon, PokemonState> pokemonStates = new HashMap<>();
         private Map<BattleActor, ActorState> actorStates = new HashMap<>();
-        private BattleScript battleScript;
 
         private BattleState() {
-        }
-
-        public BattleScript getBattleScript(BattleScript origin) {
-            return this.battleScript != null ? this.battleScript : (this.battleScript = origin.start());
         }
 
         public PokemonState getPokemonState(BattlePokemon pkmn) {
