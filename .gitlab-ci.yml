@@ -29,6 +29,7 @@ variables:
     - git config user.name $BOT_USERNAME
     - git config user.email $BOT_USERNAME-noreply@narnia.bot
     - git lfs install
+    - git pull origin $CI_COMMIT_BRANCH
     - chmod +x gradlew
 
 .defaults-cached: &defaults-cached
