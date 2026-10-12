@@ -37,13 +37,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
-import com.cobblemon.mod.common.api.battles.model.actor.AIBattleActor;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.battles.ActiveBattlePokemon;
 import com.gitlab.srcmc.rctapi.api.ai.utils.BattleStates;
 import com.gitlab.srcmc.rctapi.api.battle.BattleState;
-
-import kotlin.Unit;
 
 /**
  * Restricts usage of bag items based on configurable limits per battle.
@@ -63,17 +60,6 @@ public abstract class BattleActorMixin {
 
     @Shadow(remap = false)
     public abstract void setMustChoose(boolean mustChoose);
-
-    // initialized in all constructors
-    private BattleActor self;
-
-    /**
-     * Keep a reference of this from type BattleActor to avoid repeated casting.
-     */
-    @Inject(method = "<init>*", at = @At("TAIL"), remap = false)
-    private void inject$init(CallbackInfo ci) {
-        this.self = (BattleActor)(Object)this;
-    }
 
     // DEPRECATED since Cobblemon 1.8: Apparently fixed (-> (new) cause of softlock when both sides fainted)
     // Dispatches the update of 'mustChoose = true' for ai battle actors
