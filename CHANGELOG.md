@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.16.2-beta] - 2026-10-12
+
+**Changed:**
+
+- *#136* Bump min required version of Cobblemon to `1.8.2`
+
+**Fixed:**
+
+- *#135* Crashes related to changes in some items in Cobblemon `1.8.2` (e.g. Iron Ball)
+
 ## [0.16.1-beta] - 2026-09-14
 
 **Added:**
