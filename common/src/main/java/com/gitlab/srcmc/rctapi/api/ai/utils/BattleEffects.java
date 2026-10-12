@@ -37,25 +37,27 @@ import com.gitlab.srcmc.rctapi.ModCommon;
 // BattleContext.Type.MISC
 // BattleContext.Type.SPORT
 public class BattleEffects {
+    private static int customEffectsCounter;
+
     // keeps track of custom effects or effects that I could not find anywhere else
     public static enum Custom {
-        TURN(1, Integer.MAX_VALUE, true),
-        BLOCK(1<<1, -1, true),
-        MEANLOOK(1<<2, -1, true),
-        SPIDERWEB(1<<3, -1, true),
-        ITEM_ENDED(1<<4),
-        WISH(1<<5, 1, true, true),
-        PROTECT(1<<6, 1, true),
-        MEGA(1<<7),
-        TERA(1<<8),
-        DYNAMAX(1<<9, 2, true),
-        ZMOVE(1<<10),
-        USED_DAMAGE(1<<11, Integer.MAX_VALUE, true),
-        USED_STATUS(1<<12, Integer.MAX_VALUE, true),
-        USED_HEAL(1<<13, Integer.MAX_VALUE, true),
-        USED_CURE(1<<14, Integer.MAX_VALUE, true),
-        USED_BUFF(1<<15, Integer.MAX_VALUE, true),
-        USED_MALUS(1<<16, Integer.MAX_VALUE, true);
+        TURN(Integer.MAX_VALUE, true),
+        BLOCK(-1, true),
+        MEANLOOK(-1, true),
+        SPIDERWEB(-1, true),
+        ITEM_ENDED(),
+        WISH(1, true, true),
+        PROTECT(1, true),
+        MEGA(),
+        TERA(),
+        DYNAMAX(2, true),
+        ZMOVE(0),
+        USED_DAMAGE(Integer.MAX_VALUE, true),
+        USED_STATUS(Integer.MAX_VALUE, true),
+        USED_HEAL(Integer.MAX_VALUE, true),
+        USED_CURE(Integer.MAX_VALUE, true),
+        USED_BUFF(Integer.MAX_VALUE, true),
+        USED_MALUS(Integer.MAX_VALUE, true);
 
         private long mask;
 
@@ -68,20 +70,20 @@ public class BattleEffects {
         // effect will be passed down to switched pokemon
         private boolean canBePassed;
 
-        private Custom(int mask) {
-            this(mask, -1);
+        private Custom() {
+            this(-1);
         }
 
-        private Custom(int mask, int expires) {
-            this(mask, expires, false);
+        private Custom(int expires) {
+            this(expires, false);
         }
 
-        private Custom(int mask, int expires, boolean isVolatile) {
-            this(mask, expires, isVolatile, false);
+        private Custom(int expires, boolean isVolatile) {
+            this(expires, isVolatile, false);
         }
 
-        private Custom(int mask, int expires, boolean isVolatile, boolean canBePassed) {
-            this.mask = mask;
+        private Custom(int expires, boolean isVolatile, boolean canBePassed) {
+            this.mask = 1 << (customEffectsCounter++);
             this.expires = expires;
             this.isVolatile = isVolatile;
             this.canBePassed = canBePassed;
