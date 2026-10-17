@@ -1,6 +1,6 @@
 plugins {
-    id 'com.github.johnrengelman.shadow'
-    id "org.jetbrains.kotlin.jvm" version "2.2.20"
+    id 'com.gradleup.shadow'
+    id "org.jetbrains.kotlin.jvm" version "2.4.20"
 }
 
 architectury {
@@ -27,46 +27,28 @@ configurations {
 }
 
 dependencies {
-    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+    implementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
 
     // Fabric API. This is technically optional, but you probably want it anyway.
-    modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
+    implementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
 
     // Architectury API. This is optional, and you can comment it out if you don't need it.
-    modImplementation "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
+    implementation "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
 
     // Cobblemon
-    modImplementation "com.cobblemon:fabric:$rootProject.cobblemon_version"
-    implementation "org.jetbrains.kotlin:kotlin-reflect:2.2.20"
+    implementation "com.cobblemon:fabric:$rootProject.cobblemon_version:dev-runtime"
+    implementation "org.jetbrains.kotlin:kotlin-reflect:2.4.20"
     
-    // Cobblemon dev dependencies
-    modRuntimeOnly("org.graalvm.js:js:22.3.0")
-    modRuntimeOnly("org.graalvm.sdk:graal-sdk:22.3.0")
-    modRuntimeOnly("org.graalvm.regex:regex:22.3.0")
-    modRuntimeOnly("org.graalvm.truffle:truffle-api:22.3.0")
-    modRuntimeOnly("com.ibm.icu:icu4j:71.1")
+    // Cobblemon's dev-slim artifact leaves MoLang outside the jar. Graal/Mongo/Kotlin
+    // versions come from Cobblemon's published POM, matching its Java 25 runtime.
+    runtimeOnly "local.com.bedrockk:molang:1.1.20"
 
-    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
-    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
+    implementation(project(':common')) { transitive false }
+    shadowBundle(project(':common')) { transitive = false }
 
-    // Radical Cobblemon Trainers (tests only)
-    modRuntimeOnly "curse.maven:rctmod-1009534:$rootProject.rctmod_fabric_version"
-
-    // Trainer Battle Commands (tests only)
-    modRuntimeOnly "curse.maven:tbcs-1172731:${tbcs_fabric_version}"
-
-    // Carpet (tests only)
-    modRuntimeOnly "curse.maven:carpet-349239:$rootProject.carpet_fabric_version"
-
-    // Forge Conig API Port (tests only)
-    modRuntimeOnly "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:$rootProject.fcap_fabric_version"
-
-    // Mod Menu (tests only)
-    modRuntimeOnly "curse.maven:modmenu-308702:${modmenu_version}"
-
-    // MaLiLib + LiteMatica (tests only)
-    modRuntimeOnly "curse.maven:malilib-303119:${malilib_version}"
-    modRuntimeOnly "curse.maven:litematica-308892:${litematica_version}"
+    // Test mods for Minecraft 1.21.1 are deliberately excluded from the
+    // published runtime metadata; each local test environment can add only
+    // versions compatible with its target Minecraft release.
 }
 
 fabricApi {
@@ -106,8 +88,4 @@ tasks.named('runClient') {
 shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
-}
-
-remapJar {
-    input.set shadowJar.archiveFile
 }

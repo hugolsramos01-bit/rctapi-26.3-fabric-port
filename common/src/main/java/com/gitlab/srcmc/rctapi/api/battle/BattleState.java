@@ -167,55 +167,59 @@ public class BattleState {
     /**
      * Retrieves the winning {@link Trainer} participants of the battle.
      * 
-     * @return List of winning {@link Trainer} participants or empty list if battle has not ended.
+     * @return List of winning {@link Trainer} participants or empty list if the battle has not ended or was a draw.
      */
     @NotNull
     public List<Trainer> getWinners() {
-        return this.battle.getEnded()
-            ? this.battle.getWinners().size() > 0 && battle.getWinners().getFirst().getSide() == battle.getSide1()
-                ? this.participants1
-                : this.participants2
-            : List.of();
+        if(!this.battle.getEnded() || this.battle.getWinners().isEmpty()) {
+            return List.of();
+        }
+
+        return this.battle.getWinners().getFirst().getSide() == this.battle.getSide1()
+            ? this.participants1
+            : this.participants2;
     }
 
     /**
      * Retrieves the losing {@link Trainer} participants of the battle.
      * 
-     * @return List of losing {@link Trainer} participants or empty list if battle has not ended.
+     * @return List of losing {@link Trainer} participants or empty list if the battle has not ended or was a draw.
      */
     @NotNull
     public List<Trainer> getLosers() {
-        return this.battle.getEnded()
-            ? this.battle.getLosers().size() > 0 && battle.getLosers().getFirst().getSide() == battle.getSide1()
-                ? this.participants1
-                : this.participants2
-            : List.of();
+        if(!this.battle.getEnded() || this.battle.getLosers().isEmpty()) {
+            return List.of();
+        }
+
+        return this.battle.getLosers().getFirst().getSide() == this.battle.getSide1()
+            ? this.participants1
+            : this.participants2;
     }
 
     /**
      * Retrieves the battle side of the winning team.
      * 
-     * @return Battle side of winning team or 0 if the battle has not ended.
+     * @return Battle side of winning team or 0 if the battle has not ended or was a draw.
      */
     public int getWinnerSide() {
-        return this.battle.getEnded()
-            ? this.battle.getWinners().size() > 0 && battle.getWinners().getFirst().getSide() == battle.getSide1()
-                ? 1
-                : 2
-            : 0;
+        if(!this.battle.getEnded() || this.battle.getWinners().isEmpty()) {
+            return 0;
+        }
+
+        return this.battle.getWinners().getFirst().getSide() == this.battle.getSide1() ? 1 : 2;
     }
 
     /**
      * Retrieves the battle side of the losing team.
      * 
-     * @return Battle side of losing team or 0 if the battle has not ended.
+     * @return Battle side of losing team or 0 if the battle has not ended or was a draw.
      */
     public int getLoserSide() {
-        return this.battle.getEnded()
-            ? this.battle.getLosers().size() > 0 && battle.getLosers().getFirst().getSide() == battle.getSide1()
-                ? 1
-                : 2
-            : 0;
+        if(!this.battle.getEnded() || this.battle.getLosers().isEmpty()) {
+            return 0;
+        }
+
+        return this.battle.getLosers().getFirst().getSide() == this.battle.getSide1() ? 1 : 2;
     }
 
     /**

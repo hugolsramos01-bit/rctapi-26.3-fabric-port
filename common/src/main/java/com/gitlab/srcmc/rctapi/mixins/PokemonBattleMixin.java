@@ -34,6 +34,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.gen.Invoker;
 
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
@@ -60,8 +61,11 @@ public abstract class PokemonBattleMixin {
     @Shadow(remap = false)
     public abstract Pair<BattleActor, ActiveBattlePokemon> getActorAndActiveSlotFromPNX(String pnx);
 
-    @Shadow(remap = false)
-    abstract boolean checkForfeit();
+    @Invoker(value = "checkForfeit", remap = false)
+    public abstract boolean invoke$checkForfeit();
+
+    @Invoker(value = "checkFleeAttempt", remap = false)
+    public abstract boolean invoke$checkFleeAttempt();
     
     @Shadow(remap = false)
     public abstract int getTurn();
@@ -93,7 +97,12 @@ public abstract class PokemonBattleMixin {
     @Inject(method = "checkForInputDispatch", at = @At("HEAD"), remap = false, cancellable = true)
     private void injectCheckForInputDispatch(CallbackInfo ci) {
         if(BattleState.findFirst(this.self) != null) {
-            if(this.checkForfeit()) {
+            if(this.invoke$checkForfeit()) {
+                ci.cancel();
+                return;
+            }
+
+            if(this.invoke$checkFleeAttempt()) {
                 ci.cancel();
                 return;
             }

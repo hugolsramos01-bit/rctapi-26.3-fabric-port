@@ -41,7 +41,7 @@ import com.gitlab.srcmc.rctapi.api.errors.RCTException;
 import com.gitlab.srcmc.rctapi.api.models.PokemonModel;
 import com.gitlab.srcmc.rctapi.api.util.Locations;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 
@@ -62,7 +62,7 @@ public class PokemonPropertiesModelConverter implements Converter<PokemonModel, 
             var species = Locations.withNamespace("cobblemon", model.getSpecies());
 
             errors.doif(
-                PokemonSpecies.getByIdentifier(ResourceLocation.parse(species)) != null,
+                PokemonSpecies.getByIdentifier(Identifier.parse(species)) != null,
                 v -> v, v -> properties.setSpecies(species),
                 "invalid species '" + species + "'");
         }
@@ -159,10 +159,10 @@ public class PokemonPropertiesModelConverter implements Converter<PokemonModel, 
 
         for(var itemId : model.getHeldItems()) {
             item = Locations.withNamespace("cobblemon", itemId);
-            var rl = ResourceLocation.parse(item);
+            var rl = Identifier.parse(item);
 
             if(BuiltInRegistries.ITEM.containsKey(rl)) {
-                var stack = BuiltInRegistries.ITEM.get(rl).getDefaultInstance();
+                var stack = BuiltInRegistries.ITEM.getValue(rl).getDefaultInstance();
 
                 if(!stack.isEmpty()) {
                     properties.setHeldItem(rl.toString());

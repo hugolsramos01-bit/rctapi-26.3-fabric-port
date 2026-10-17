@@ -101,6 +101,12 @@ public class ModCommon {
     }
 
     static void handleBattleFled(BattleFledEvent event) {
-        BattleStates.notifyBattleEnded(event.getBattle());
+        var battle = event.getBattle();
+        BattleStates.notifyBattleEnded(battle);
+
+        // Cobblemon posts BATTLE_FLED before running the battle's end handlers. Those
+        // handlers enqueue the normal delayed cleanup, so reset it after stop() has
+        // completed to avoid retaining the battle for the full timeout.
+        SERVER_TASKS.register(() -> BattleManager.queryToEnd(battle));
     }
 }

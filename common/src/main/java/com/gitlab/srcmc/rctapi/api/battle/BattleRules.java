@@ -76,7 +76,7 @@ public class BattleRules implements Serializable {
      * @return If {@link TrainerPlayer} pokemon are healed at the start of a battle.
      */
     public boolean getHealPlayers() {
-        return this.adjustPlayerLevels;
+        return this.healPlayers;
     }
 
     /**

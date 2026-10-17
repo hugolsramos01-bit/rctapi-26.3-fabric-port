@@ -71,7 +71,7 @@ import com.gitlab.srcmc.rctapi.api.util.Text;
 import com.google.common.collect.Streams;
 
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -319,7 +319,7 @@ public class BattleManager {
         var uuid = new UUID[]{null};
 
         if(errors.isEmpty()) {
-            var battleThemes = new HashSet<ResourceLocation>();
+            var battleThemes = new HashSet<Identifier>();
 
             // find a random battle theme from npc battle actors
             Streams.concat(participants1.stream(), participants2.stream())
@@ -329,7 +329,7 @@ public class BattleManager {
             // select a random battle theme (or fall back to PVN_BATTLE)
             var battleTheme = battleThemes.size() > 0
                 ? battleThemes.stream().toList().get(this.rng.nextInt(battleThemes.size()))
-                : CobblemonSounds.PVN_BATTLE.getLocation();
+                : CobblemonSounds.PVN_BATTLE.location();
 
             // set battle theme for all participating players
             Streams.concat(Stream.of(side1.getActors()), Stream.of(side2.getActors()))
@@ -420,11 +420,11 @@ public class BattleManager {
                 // attach trainers to the DUMMY_ENTITY if they npcs have died
                 state.getParticipants1().stream()
                     .filter(t -> (t instanceof TrainerNPC n) && !n.getEntity().isAlive()).map(t -> (TrainerNPC)t)
-                    .forEach(t -> t.setEntity(TrainerNPC.getDummyEntity(t.getEntity().getServer())));
+                    .forEach(t -> t.setEntity(TrainerNPC.getDummyEntity(t.getEntity().level().getServer())));
 
                 state.getParticipants2().stream()
                     .filter(t -> (t instanceof TrainerNPC n) && !n.getEntity().isAlive()).map(t -> (TrainerNPC)t)
-                    .forEach(t -> t.setEntity(TrainerNPC.getDummyEntity(t.getEntity().getServer())));
+                    .forEach(t -> t.setEntity(TrainerNPC.getDummyEntity(t.getEntity().level().getServer())));
 
                 // try recall again in case it failed for npcs that have died
                 var it = state.getBattle().getActors().iterator();
@@ -443,6 +443,7 @@ public class BattleManager {
                 this.battleStates.remove(battleId);
                 battleToManager.remove(battleId);
                 this.eventContext.fire(Events.BATTLE_ENDED.create(state));
+                BattleStates.notifyBattleEnded(battle);
                 return true;
             }
         }

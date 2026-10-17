@@ -110,7 +110,7 @@ public class BattleContextValidator {
             }
 
             for(var actor : side.getActors()) {
-                if(actor instanceof EntityBackedBattleActor entityBacked && entityBacked.getEntity() != null && !entityBacked.getEntity().getTags().contains(TrainerNPC.DUMMY_TAG) && entityBacked.getEntity().isAlive()) {
+                if(actor instanceof EntityBackedBattleActor entityBacked && entityBacked.getEntity() != null && !entityBacked.getEntity().entityTags().contains(TrainerNPC.DUMMY_TAG) && entityBacked.getEntity().isAlive()) {
                     // TODO: Apparently doesn't work (does Cobblemon force tick the chunk?) -> potential workaround: check distance between actors?
                     if(!entityBacked.getEntity().level().isLoaded(entityBacked.getEntity().blockPosition())) {
                         errors.getParticipantErrors().get(actor).add(BattleStartError.Companion.canceledByEvent(Component.literal(String.format("%s is too far away (not loaded)", actor.getName().getString()))));

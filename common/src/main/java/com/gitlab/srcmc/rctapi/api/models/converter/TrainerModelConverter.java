@@ -40,7 +40,7 @@ import com.gitlab.srcmc.rctapi.api.trainer.TrainerBag;
 import com.gitlab.srcmc.rctapi.api.trainer.TrainerNPC;
 import com.gitlab.srcmc.rctapi.api.util.Locations;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 
 /**
@@ -91,14 +91,14 @@ public class TrainerModelConverter implements Converter<TrainerModel, TrainerNPC
 
         var battleThemeRaw = model.getBattleTheme();
         var battleTheme = battleThemeRaw.isBlank()
-            ? CobblemonSounds.PVN_BATTLE.getLocation()
+            ? CobblemonSounds.PVN_BATTLE.location()
             : (battleThemeRaw.contains(":")
-                ? ResourceLocation.tryParse(battleThemeRaw)
-                : ResourceLocation.tryParse("cobblemon:" + battleThemeRaw));
+                ? Identifier.tryParse(battleThemeRaw)
+                : Identifier.tryParse("cobblemon:" + battleThemeRaw));
 
         if(battleTheme == null) {
             errors.add(RCTError.of(String.format("invalid resource location for sound event '%s' (falling back to battle.pvn.default)", battleThemeRaw)));
-            battleTheme = CobblemonSounds.PVN_BATTLE.getLocation();
+            battleTheme = CobblemonSounds.PVN_BATTLE.location();
         }
 
         return new TrainerNPC(model.getName(), team, gimmicks, bag, battleTheme, battleAI, TrainerNPC.getDummyEntity(this.server));

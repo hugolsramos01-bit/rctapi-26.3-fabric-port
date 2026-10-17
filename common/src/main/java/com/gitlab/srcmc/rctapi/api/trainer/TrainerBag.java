@@ -34,7 +34,7 @@ import com.cobblemon.mod.common.api.item.PokemonSelectingItem;
 import com.cobblemon.mod.common.item.battle.BagItem;
 import com.cobblemon.mod.common.item.battle.BagItemLike;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * A collection of {@link BagItem}s to be used in battles.
@@ -52,13 +52,13 @@ public class TrainerBag {
      */
     public void add(String itemId, int quantity) {
         if(quantity > 0) {
-            var itemLocation = ResourceLocation.parse(itemId);
+            var itemLocation = Identifier.parse(itemId);
 
             if(!BuiltInRegistries.ITEM.containsKey(itemLocation)) {
                 throw new IllegalArgumentException("invalid item '" + itemId + "'");
             }
 
-            var item = BuiltInRegistries.ITEM.get(itemLocation);
+            var item = BuiltInRegistries.ITEM.getValue(itemLocation);
 
             if(item instanceof BagItemLike bagItemLike) {
                 this.items.put(bagItemLike.getBagItem(item.getDefaultInstance()), quantity);

@@ -119,7 +119,7 @@ public class RCTBattleAI implements BattleAI {
                     ep.getMoveSet().getMoves().stream().map(m -> m.getName()).reduce((a, b) -> a + ", " + b).orElse(""),
                     Stats.getEntries().stream().map(s -> String.format("%s=%d", s.name(), ep.getEvs().get(s))).reduce((a, b) -> a + ", " + b).orElse(""),
                     Stats.getEntries().stream().map(s -> String.format("%s=%d", s.name(), ep.getIvs().get(s))).reduce((a, b) -> a + ", " + b).orElse(""),
-                    String.valueOf(ep.getHeldItem$common()),
+                    String.valueOf(ep.heldItem()),
                     ep.getAspects().stream().reduce((a, b) -> a + ", " + b).orElse(""),
                     ep.getTeraType().getName(),
                     ep.getDmaxLevel(),
@@ -312,7 +312,7 @@ public class RCTBattleAI implements BattleAI {
                 e *= r;
                 break;
             case DAMAGE:
-                var dmg = Math.min(to.getHealth(), PokeMath.damage(from, to, move)) / (double)to.getHealth();
+                var dmg = damageFraction(to.getHealth(), PokeMath.damage(from, to, move));
                 e = !ally ? Math.min(1.0, dmg + (1.0 - rngSin()) * this.maxSelectMargin) * this.moveBias : 0;
                 break;
             default:
@@ -328,6 +328,10 @@ public class RCTBattleAI implements BattleAI {
         var faster = ally || fromEP.getSpeed() >= toEp.getSpeed() || (mvtmp != null && mvtmp.getPriority() > 0);
         var speedFactor = faster ? 1.0 : rngRange(health, 1.0, true);
         return e == 0 ? -1.0 : MoveType.eval(from, to, move.id) * MoveType.eval(from, to, mt) * speedFactor * e;
+    }
+
+    static double damageFraction(int targetHealth, double damage) {
+        return targetHealth > 0 ? Math.min(targetHealth, damage) / targetHealth : 0.0;
     }
 
     private double evalItem(BagItem item, BattlePokemon to) {

@@ -41,7 +41,7 @@ import com.gitlab.srcmc.rctapi.api.errors.RCTException;
 import com.gitlab.srcmc.rctapi.api.models.PokemonModel;
 import com.gitlab.srcmc.rctapi.api.util.Locations;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Defines a conversion from {@link PokemonModel} to {@link Pokemon}.
@@ -55,7 +55,7 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
             var species = Locations.withNamespace("cobblemon", model.getSpecies());
 
             errors.doif(
-                PokemonSpecies.getByIdentifier(ResourceLocation.parse(species)),
+                PokemonSpecies.getByIdentifier(Identifier.parse(species)),
                 v -> v != null, v -> pokemon.setSpecies(v),
                 "invalid species '" + species + "'");
         }
@@ -142,13 +142,13 @@ public class PokemonModelConverter implements Converter<PokemonModel, Pokemon> {
 
         for(var itemId : model.getHeldItems()) {
             item = Locations.withNamespace("cobblemon", itemId);
-            var rl = ResourceLocation.parse(item);
+            var rl = Identifier.parse(item);
 
             if(BuiltInRegistries.ITEM.containsKey(rl)) {
-                var stack = BuiltInRegistries.ITEM.get(rl).getDefaultInstance();
+                var stack = BuiltInRegistries.ITEM.getValue(rl).getDefaultInstance();
 
                 if(!stack.isEmpty()) {
-                    pokemon.setHeldItem$common(stack);
+                    pokemon.swapHeldItem(stack, false, false);
                     itemValid = true;
                 } else {
                     item = null;

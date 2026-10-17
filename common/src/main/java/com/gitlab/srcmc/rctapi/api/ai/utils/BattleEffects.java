@@ -228,7 +228,7 @@ public class BattleEffects {
                         && (BattleStates.get(pkmn.getActor().getBattle()).getPokemonState(pkmn).has(BattleEffects.Custom.BLOCK)
                         || BattleStates.get(pkmn.getActor().getBattle()).getPokemonState(pkmn).has(BattleEffects.Custom.MEANLOOK)
                         || BattleStates.get(pkmn.getActor().getBattle()).getPokemonState(pkmn).has(BattleEffects.Custom.SPIDERWEB)))
-                    || (!pkmn.getEffectedPokemon().getHeldItem$common().is(CobblemonItems.SHED_SHELL)
+                    || (!pkmn.getEffectedPokemon().heldItem().is(CobblemonItems.SHED_SHELL)
                         && ((!BattleStates.getTransformationOrEffected(pkmn).getAbility().getName().equals("shadowtag") && pkmn.getActor().getSide().getOppositeSide().getActivePokemon().stream().filter(p -> p.isAlive()).map(p -> p.getBattlePokemon()).anyMatch(p -> BattleStates.getTransformationOrEffected(p).getAbility().getName().equals("shadowtag")))
                         || (magnetic(pkmn) && pkmn.getActor().getSide().getOppositeSide().getActivePokemon().stream().filter(p -> p.isAlive()).map(p -> p.getBattlePokemon()).anyMatch(p -> BattleStates.getTransformationOrEffected(p).getAbility().getName().equals("magnetpull")))
                         || (!raised(pkmn) && pkmn.getActor().getSide().getOppositeSide().getActivePokemon().stream().filter(p -> p.isAlive()).map(p -> p.getBattlePokemon()).anyMatch(p -> BattleStates.getTransformationOrEffected(p).getAbility().getName().equals("arenatrap")))));

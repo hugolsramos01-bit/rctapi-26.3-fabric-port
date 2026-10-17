@@ -38,18 +38,20 @@ import com.cobblemon.mod.common.CobblemonSounds;
 import com.cobblemon.mod.common.api.battles.model.PokemonBattle;
 import com.cobblemon.mod.common.api.battles.model.ai.BattleAI;
 import com.cobblemon.mod.common.battles.ShowdownMoveset.Gimmick;
-import com.cobblemon.mod.common.pokemon.OriginalTrainerType;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.cobblemon.mod.common.pokemon.properties.UncatchableProperty;
 import com.gitlab.srcmc.rctapi.ModCommon;
 import com.gitlab.srcmc.rctapi.api.models.Gimmicks;
 import com.gitlab.srcmc.rctapi.api.util.Text;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * An ai trainer that is represented by an arbitrary {@link LivingEntity}.
@@ -65,7 +67,7 @@ public class TrainerNPC implements Trainer {
     private Pokemon[] team;
     private GimmicksMap gimmicks;
     private TrainerBag bag;
-    private ResourceLocation battleTheme;
+    private Identifier battleTheme;
     private BattleAI battleAI;
     private LivingEntity entity;
     private HashMap<UUID, BattleInstance> battleInstances = new HashMap<>();
@@ -105,7 +107,7 @@ public class TrainerNPC implements Trainer {
      * @param battleAI {@link BattleAI} used by this trainer.
      * @param entity {@link LivingEntity} this trainer is (initially) attached to (ideally an entity that never dies).
      */
-    public TrainerNPC(@NotNull String name, @NotNull Pokemon[] team, @NotNull TrainerBag bag, @NotNull ResourceLocation battleTheme, @NotNull BattleAI battleAI, @NotNull LivingEntity entity) {
+    public TrainerNPC(@NotNull String name, @NotNull Pokemon[] team, @NotNull TrainerBag bag, @NotNull Identifier battleTheme, @NotNull BattleAI battleAI, @NotNull LivingEntity entity) {
         this(Text.literal(name), team, new GimmicksMap(), bag, battleTheme, battleAI, entity);
     }
 
@@ -133,7 +135,7 @@ public class TrainerNPC implements Trainer {
      * @param entity {@link LivingEntity} this trainer is (initially) attached to (ideally an entity that never dies).
      */
     public TrainerNPC(@NotNull Text name, @NotNull Pokemon[] team, @NotNull GimmicksMap gimmicks, @NotNull TrainerBag bag, @NotNull BattleAI battleAI, @NotNull LivingEntity entity) {
-        this(name, team, gimmicks, bag, CobblemonSounds.PVN_BATTLE.getLocation(), battleAI, entity);
+        this(name, team, gimmicks, bag, CobblemonSounds.PVN_BATTLE.location(), battleAI, entity);
     }
 
     /**
@@ -147,7 +149,7 @@ public class TrainerNPC implements Trainer {
      * @param battleAI {@link BattleAI} used by this trainer.
      * @param entity {@link LivingEntity} this trainer is (initially) attached to (ideally an entity that never dies).
      */
-    public TrainerNPC(@NotNull Text name, @NotNull Pokemon[] team, @NotNull GimmicksMap gimmicks, @NotNull TrainerBag bag, @NotNull ResourceLocation battleTheme, @NotNull BattleAI battleAI, @NotNull LivingEntity entity) {
+    public TrainerNPC(@NotNull Text name, @NotNull Pokemon[] team, @NotNull GimmicksMap gimmicks, @NotNull TrainerBag bag, @NotNull Identifier battleTheme, @NotNull BattleAI battleAI, @NotNull LivingEntity entity) {
         this.name = name;
         this.team = team;
         this.gimmicks = gimmicks;
@@ -210,7 +212,7 @@ public class TrainerNPC implements Trainer {
      * @return Resource location of a {@link SoundEvent} for audios to play in battles.
      */
     @NotNull
-    public ResourceLocation getBattleTheme() {
+    public Identifier getBattleTheme() {
         return this.battleTheme;
     }
 
@@ -281,7 +283,7 @@ public class TrainerNPC implements Trainer {
         for(var pkmn : this.team) {
             pkmn.setOriginalTrainer(otId);
             pkmn.setOriginalTrainerName(this.getName().getComponent().getString());
-            pkmn.setOriginalTrainerType$common(OriginalTrainerType.NPC);
+            pkmn.setOriginalTrainer(otId);
             pkmn.getCustomProperties().add(UncatchableProperty.INSTANCE.uncatchable());
         }
     }
@@ -301,6 +303,11 @@ public class TrainerNPC implements Trainer {
     //////////////////////////////////////////////
 
     private static LivingEntity dummyEntity;
+    private static MinecraftServer dummyServer;
+
+    public static boolean isDummyEntity(LivingEntity entity) {
+        return entity == dummyEntity;
+    }
 
     private static Pokemon[] copyTeam(Pokemon[] team) {
         var copy = new Pokemon[team.length];
@@ -314,21 +321,25 @@ public class TrainerNPC implements Trainer {
     }
 
     public static LivingEntity getDummyEntity(MinecraftServer server) {
-        if(dummyEntity == null || dummyEntity.getServer() != server || !dummyEntity.isAlive()) {
+        if(dummyEntity == null || dummyServer != server || !dummyEntity.isAlive()) {
             if(dummyEntity != null) {
                 dummyEntity.discard();
             }
 
-            var dummy = EntityType.VILLAGER.create(server.overworld());
-            dummy = EntityType.VILLAGER.create(server.overworld());
+            var dummy = (Mob) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse("minecraft:villager"))
+                .create(server.overworld(), EntitySpawnReason.COMMAND);
+            if(dummy == null) {
+                throw new IllegalStateException("Could not create dummy trainer entity");
+            }
             dummy.addTag(TrainerNPC.DUMMY_TAG);
             dummy.setNoGravity(true);
-            dummy.setInvulnerable(true);
+            dummy.setPermanentlyInvulnerable(true);
             dummy.setInvisible(true);
             dummy.setNoAi(true);
             dummy.noPhysics = true;
             dummy.setPos(0, Integer.MAX_VALUE/2, 0);
             dummyEntity = dummy;
+            dummyServer = server;
         }
 
         return dummyEntity;
