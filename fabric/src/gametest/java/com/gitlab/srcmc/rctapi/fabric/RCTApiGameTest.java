@@ -26,21 +26,16 @@
  */
 package com.gitlab.srcmc.rctapi.fabric;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.StructureBlockEntity;
 
 public class RCTApiGameTest {
-	@GameTest(template = "rctapi:platform")
+	@GameTest(structure = "rctapi:platform")
 	public void platform(GameTestHelper context) {
-		if(context.getBlockEntity(BlockPos.ZERO) instanceof StructureBlockEntity strutureBlock) {
-			strutureBlock.placeStructure(context.getLevel());
-		}
-
-		var center = BlockPos.ZERO.above();
-		context.assertBlockPresent(Blocks.GOLD_BLOCK, center);
+		// The test template itself is the 3x1x3 platform; there is no structure-block
+		// block entity at the origin in the 26.3 GameTest resource.
+		context.assertBlockPresent(Blocks.GOLD_BLOCK, 0, 0, 0);
 		context.succeed();
 	}
 }

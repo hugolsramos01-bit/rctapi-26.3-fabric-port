@@ -26,11 +26,23 @@
  */
 package com.gitlab.srcmc.rctapi.fabric.client;
 
-import com.gitlab.srcmc.rctapi.ModCommon;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
 
-public class RCTApiClientGameTest {
-    public RCTApiClientGameTest() {
-        super();
-        ModCommon.LOG.info("Initialized Test Build");
+@SuppressWarnings("UnstableApiUsage")
+public final class RCTApiClientGameTest implements FabricClientGameTest {
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            boolean apiLoaded = context.computeOnClient(client ->
+                    client.level == world.getConnection().getClientLevel()
+                            && FabricLoader.getInstance().isModLoaded("rctapi"));
+            if (!apiLoaded) {
+                throw new AssertionError("RCTAPI did not load with the disposable client world");
+            }
+        }
     }
 }

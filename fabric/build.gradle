@@ -89,3 +89,13 @@ shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
 }
+
+// Architectury Transformer's development javaagent leaks executor threads after
+// Fabric client GameTests shut down. RCTAPI does not declare @ExpectPlatform
+// classes, so the client test can use Dev Launch Injector directly.
+tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+    doFirst {
+        mainClass.set('net.fabricmc.devlaunchinjector.Main')
+        jvmArgs = jvmArgs.findAll { !it.startsWith('-javaagent:') || !it.contains('architectury-transformer') }
+    }
+}
