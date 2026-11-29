@@ -18,6 +18,12 @@ Essas verificações não comprovam uma batalha real com treinadores, outras
 integrações ou multiplayer no candidato 1.8.4. Nenhum binário é publicado por
 esses resultados; os termos de distribuição continuam no [LICENSE.txt](LICENSE.txt).
 
+O JAR local desse candidato também foi carregado em um servidor dedicado
+isolado junto aos candidatos do Cobblemon, Asymmetric Battles 1.5.1 e Raid Dens
+0.14.4; inicialização, `/reload` e encerramento passaram sem jogadores. Com o
+RCT API carregado, os 17 GameTests de servidor do Raid Dens passaram. Isso
+testa coexistência nos cenários da suíte, não uma batalha contra treinador.
+
 ## Alterações
 
 - Toolchain/build e dependências atualizados para 26.3.
