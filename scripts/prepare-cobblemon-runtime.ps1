@@ -74,4 +74,3 @@ $provenance = [ordered]@{
 $provenance.compileSha256 = (Get-FileHash -LiteralPath $provenance.compileArtifact -Algorithm SHA256).Hash.ToLowerInvariant()
 $provenance | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $buildDirectory 'cobblemon-runtime-provenance.json') -Encoding utf8
 Write-Host "Prepared canonical Cobblemon runtime: $runtimePath ($($provenance.sha256))"
-
