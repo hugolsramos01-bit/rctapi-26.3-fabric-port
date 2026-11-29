@@ -1,5 +1,20 @@
 # Radical Cobblemon Trainers - API
 
+> **Experimental Fabric 26.3 source port.** The original RCT API was created
+> by **HDainester** and contributors; its original project is
+> [SRCMC's RCT API](https://gitlab.com/srcmc/rct/api). This community port is
+> based on 0.16.2-beta and targets Minecraft 26.3, Fabric and Cobblemon 1.8.4.
+> It is not an official release. NeoForge has not been ported or validated.
+>
+> The source remains under the original [Mod Community License](LICENSE.txt)
+> (MCOML). It permits sharing source subject to its terms and places additional
+> restrictions on distributing binaries; no public binary release is implied.
+> See [port changes and validation](PORTING-26.3.md).
+
+Related projects: [Cobblemon 1.8.4 / Fabric 26.3](https://github.com/hugolsramos01-bit/cobblemon-26.3-fabric-port/tree/fabric/26.3-cobblemon-1.8.4),
+[Asymmetric Battles 26.3](https://github.com/hugolsramos01-bit/asymmetric-battles-26.3-port),
+and [Raid Dens 26.3](https://github.com/hugolsramos01-bit/cobblemon-raiddens-26.3-fabric-port).
+
 Trainer management and battle API for [Cobblemon](https://cobblemon.com/en).
 
 This API was developed as foundation for the [Radical Cobblemon Trainers](https://gitlab.com/srcmc/rct/mod) mod and as replacement for the discontinued dependency [CobblemonTrainers](https://github.com/davo899/CobblemonTrainers) for Minecraft >= `1.21` and Cobblemon >= `1.6`.

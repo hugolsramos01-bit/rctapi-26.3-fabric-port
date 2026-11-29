@@ -4,9 +4,19 @@ Código original: HDainester e demais autores indicados nos fontes. Alterações
 
 ## Ambiente
 
-Minecraft 26.3, JDK 25, Fabric Loader 0.19.5, Fabric API 0.162.0+26.3, Architectury 22.0.5 e Cobblemon local 1.8.2+26.3.
+Minecraft 26.3, JDK 25, Fabric Loader 0.19.5, Fabric API 0.162.0+26.3 e Architectury 22.0.5. Os resultados históricos abaixo usaram Cobblemon 1.8.2+26.3; o candidato de código agora aponta para Cobblemon 1.8.4+26.3 e precisa ser validado novamente.
 
 O checkout é isolado do projeto/servidor de uso normal. O build ativo contempla Common/Fabric; NeoForge não está validado.
+
+Em 28/11/2026, o candidato com Cobblemon 1.8.4 foi compilado após preparar os
+artefatos do checkout público no Maven local. `:common:test :fabric:shadowJar
+:fabric:runGameTest` passou (quatro testes unitários e dois GameTests de
+servidor obrigatórios), assim como `:fabric:runClientGameTest`, que apenas
+carrega um mundo e confirma que a API está ativa. Um build separado do
+Asymmetric Battles 1.5.1 também compilou com esse JAR como dependência local.
+Essas verificações não comprovam uma batalha real com treinadores, outras
+integrações ou multiplayer no candidato 1.8.4. Nenhum binário é publicado por
+esses resultados; os termos de distribuição continuam no [LICENSE.txt](LICENSE.txt).
 
 ## Alterações
 
@@ -20,7 +30,7 @@ O checkout é isolado do projeto/servidor de uso normal. O build ativo contempla
 
 ## Preparação e validação
 
-Use o script `../rctmod-26.3-port/scripts/prepare-cobblemon-runtime.ps1` com JDK 25 para publicar o runtime completo do Cobblemon isolado no Maven local.
+Com JDK 25, use `scripts/prepare-cobblemon-runtime.ps1 -CobblemonPath <checkout-do-port>` para preparar os artefatos do Cobblemon no Maven local. O script executa Gradle no checkout informado e modifica o repositório Maven local do usuário; revise-o antes de executar. Use um checkout do candidato público 1.8.4/26.3 compatível.
 
 Depois execute:
 
