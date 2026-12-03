@@ -64,6 +64,7 @@ fabricApi {
 }
 
 processGametestResources {
+    inputs.property('modVersion', rootProject.mod_version)
     from project(":fabric").sourceSets.gametest.resources
     
     filesMatching(['**/*.mods.toml', 'pack.mcmeta', 'fabric.mod.json', '*.mixins.json']) {

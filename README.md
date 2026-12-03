@@ -17,6 +17,11 @@ Related projects: [Cobblemon 1.8.4 / Fabric 26.3](https://github.com/hugolsramos
 [RCT Mod 26.3](https://github.com/hugolsramos01-bit/rctmod-26.3-fabric-port),
 and the [community port index](https://github.com/hugolsramos01-bit/cobblemon-26.3-ecosystem).
 
+The `dev.public1` candidate uses a distinct version to avoid confusing it with
+older private builds. On 2 December 2026 it passed the unit tests and two
+required server GameTests against the 1.8.4 development runtime. Its combined
+client/server use with RCT Mod still requires verification.
+
 Trainer management and battle API for [Cobblemon](https://cobblemon.com/en).
 
 This API was developed as foundation for the [Radical Cobblemon Trainers](https://gitlab.com/srcmc/rct/mod) mod and as replacement for the discontinued dependency [CobblemonTrainers](https://github.com/davo899/CobblemonTrainers) for Minecraft >= `1.21` and Cobblemon >= `1.6`.

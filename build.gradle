@@ -73,6 +73,9 @@ subprojects {
     }
 
     processResources {
+        // The expanded Fabric metadata must be regenerated when the mod
+        // version changes, even if no resource file changed.
+        inputs.property('modVersion', rootProject.mod_version)
         from project(":common").sourceSets.main.resources
         
         filesMatching(['**/*.mods.toml', 'pack.mcmeta', 'fabric.mod.json', '*.mixins.json']) {
