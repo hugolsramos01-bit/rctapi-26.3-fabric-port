@@ -8,7 +8,8 @@
 >
 > The source remains under the original [Mod Community License](LICENSE.txt)
 > (MCOML). It permits sharing source subject to its terms and places additional
-> restrictions on distributing binaries; no public binary release is implied.
+> restrictions on distributing binaries. The [public.1 pre-release](https://github.com/hugolsramos01-bit/rctapi-26.3-fabric-port/releases/tag/rctapi-0.16.2-26.3-public.1)
+> is experimental and preserves those terms.
 > See [port changes and validation](PORTING-26.3.md).
 
 Related projects: [Cobblemon 1.8.4 / Fabric 26.3](https://github.com/hugolsramos01-bit/cobblemon-26.3-fabric-port/tree/fabric/26.3-cobblemon-1.8.4),
@@ -19,8 +20,9 @@ and the [community port index](https://github.com/hugolsramos01-bit/cobblemon-26
 
 The `dev.public1` candidate uses a distinct version to avoid confusing it with
 older private builds. On 2 December 2026 it passed the unit tests and two
-required server GameTests against the 1.8.4 development runtime. Its combined
-client/server use with RCT Mod still requires verification.
+required server GameTests against the 1.8.4 development runtime. It also loaded
+with RCT Mod in a separate dedicated-server smoke test. Player-driven battles
+and combined client/server use still require verification.
 
 Trainer management and battle API for [Cobblemon](https://cobblemon.com/en).
 

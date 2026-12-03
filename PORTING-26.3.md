@@ -15,8 +15,9 @@ servidor obrigatórios), assim como `:fabric:runClientGameTest`, que apenas
 carrega um mundo e confirma que a API está ativa. Um build separado do
 Asymmetric Battles 1.5.1 também compilou com esse JAR como dependência local.
 Essas verificações não comprovam uma batalha real com treinadores, outras
-integrações ou multiplayer no candidato 1.8.4. Nenhum binário é publicado por
-esses resultados; os termos de distribuição continuam no [LICENSE.txt](LICENSE.txt).
+integrações ou multiplayer no candidato 1.8.4. Esses resultados históricos não
+comprovam sozinhos uma release; a pré-release `dev.public1` e seus limites são
+descritos no README. Os termos continuam no [LICENSE.txt](LICENSE.txt).
 
 O JAR local desse candidato também foi carregado em um servidor dedicado
 isolado junto aos candidatos do Cobblemon, Asymmetric Battles 1.5.1 e Raid Dens
