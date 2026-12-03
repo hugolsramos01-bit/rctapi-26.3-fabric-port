@@ -13,7 +13,9 @@
 
 Related projects: [Cobblemon 1.8.4 / Fabric 26.3](https://github.com/hugolsramos01-bit/cobblemon-26.3-fabric-port/tree/fabric/26.3-cobblemon-1.8.4),
 [Asymmetric Battles 26.3](https://github.com/hugolsramos01-bit/asymmetric-battles-26.3-port),
-and [Raid Dens 26.3](https://github.com/hugolsramos01-bit/cobblemon-raiddens-26.3-fabric-port).
+[Raid Dens 26.3](https://github.com/hugolsramos01-bit/cobblemon-raiddens-26.3-fabric-port),
+[RCT Mod 26.3](https://github.com/hugolsramos01-bit/rctmod-26.3-fabric-port),
+and the [community port index](https://github.com/hugolsramos01-bit/cobblemon-26.3-ecosystem).
 
 Trainer management and battle API for [Cobblemon](https://cobblemon.com/en).
 
